@@ -171,6 +171,13 @@ landing: {
                         'Yes. Trends, roulette, questions, Bits, and more have overlays: copy the URL and add it as a browser source.'
                 }
             }
+        },
+        users: {
+            title: 'Streamers using the API',
+            subtitle: 'Join streamers who already trust the API on their streams.',
+            noDescription: 'No Twitch description.',
+            loadingAria: 'Loading pioneers',
+            twitchChannelAria: (name: string): string => `${name}'s Twitch channel`
         }
     }
 };

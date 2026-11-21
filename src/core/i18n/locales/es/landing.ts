@@ -171,6 +171,13 @@ landing: {
                         'Sí. Tendencias, ruleta, preguntas, Bits y más tienen overlay: copias la URL y la pegas como fuente de navegador.'
                 }
             }
+        },
+        users: {
+            title: 'Streamers que utilizan la API',
+            subtitle: 'Únete a los streamers que ya confían en la API para sus directos.',
+            noDescription: 'Sin descripción en Twitch.',
+            loadingAria: 'Cargando pioneros',
+            twitchChannelAria: (name: string): string => `Canal de Twitch de ${name}`
         }
     }
 };

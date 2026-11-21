@@ -7,6 +7,7 @@ import { LandingHeader } from './sections/LandingHeader';
 import { LandingHero } from './sections/LandingHero';
 import { LandingFeatures } from './sections/LandingFeatures';
 import { LandingFit } from './sections/LandingFit';
+import { LandingUsers } from './sections/LandingUsers';
 import { LandingFaq } from './sections/LandingFaq';
 import { LandingResources } from './sections/LandingResources';
 
@@ -152,6 +153,7 @@ function LandingPageInner() {
                 <LandingHero legacyReloginNotice={legacyReloginNotice} onLoginClick={openLogin} />
                 <LandingFeatures />
                 <LandingFit />
+                <LandingUsers />
                 <LandingFaq />
                 <LandingResources />
             </div>
