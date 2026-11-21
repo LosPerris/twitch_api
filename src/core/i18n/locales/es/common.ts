@@ -294,7 +294,10 @@ modals: {
             point3: 'Sincronizar y administrar los comandos del chat.',
             disclaimer: 'La conexión es completamente segura mediante Twitch OAuth. No tenemos acceso ni almacenamos tu contraseña. Puedes revocar estos permisos en cualquier momento desde la configuración de conexiones de tu cuenta de Twitch.',
             privacyLink: 'Política de Privacidad',
-            termsLink: 'Términos de Servicio'
+            termsLink: 'Términos de Servicio',
+            acceptPoliciesBefore: 'He leído y acepto la',
+            acceptPoliciesAnd: 'y los',
+            acceptPoliciesAfter: '.'
         },
     }
 };

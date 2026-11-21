@@ -127,7 +127,7 @@ export const modalBody =
 
 /** Primary primero en el DOM → queda a la izquierda. */
 export const modalFooter =
-    'mt-2 flex gap-3 px-6 pt-4 pb-6 bg-bg-secondary border-t border-border-subtle';
+    'mt-2 flex gap-3 border-t border-border-subtle px-6 pt-4 pb-6';
 
 const modalBtnBase =
     'inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[0.8125rem] font-semibold outline-none transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card';
