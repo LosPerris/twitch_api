@@ -1,3 +1,4 @@
+import type { OverlayToolName } from '../core/overlay/keys';
 import type { StoredUser } from './twitch';
 
 declare global {
@@ -16,7 +17,9 @@ declare global {
             apiUser?: StoredUser;
             isApiKeyRequest?: boolean;
             isOverlayReadRequest?: boolean;
-            overlayTool?: 'roulette' | 'trends' | 'questions' | 'bits-roulette';
+            overlayTool?: OverlayToolName;
+            /** Premios firmados en el token de lectura (Ruleta Bits). */
+            overlayPrizes?: string[];
             customRateLimit?: number;
             cspNonce?: string;
             requestId?: string;

@@ -1,12 +1,15 @@
 import type { RouletteUser } from '@/core/types/twitch';
 
-export type OverlayTool = 'roulette' | 'trends' | 'questions' | 'bits-roulette';
+export type OverlayTool = 'roulette' | 'trends' | 'questions' | 'bits-roulette' | 'shoutout';
+
+export type ShoutoutClipMode = 'most_viewed' | 'latest' | 'random';
 
 export const OVERLAY_PAGE_PATHS: Record<OverlayTool, string> = {
     roulette: '/overlay/roulette/',
     trends: '/overlay/trends/',
     questions: '/overlay/questions/',
-    'bits-roulette': '/overlay/bits-roulette/'
+    'bits-roulette': '/overlay/bits-roulette/',
+    shoutout: '/overlay/shoutout/'
 };
 
 export function isRouletteLikeOverlay(tool: OverlayTool): boolean {
@@ -64,11 +67,98 @@ export interface QuestionsOverlayState {
     updatedAt: number;
 }
 
+export type ShoutoutFallbackMode = 'none' | 'avatar';
+export type ShoutoutAnimMode = 'fade' | 'slide' | 'zoom' | 'pop';
+/** Esquinas + bordes + centro (rejilla 3×3) — legacy / migración. */
+export type ShoutoutHudPosition =
+    | 'tl'
+    | 'tc'
+    | 'tr'
+    | 'ml'
+    | 'mc'
+    | 'mr'
+    | 'bl'
+    | 'bc'
+    | 'br';
+/** Posición libre en el canvas (0–100 %, ancla = centro del chip). */
+export type ShoutoutHudOffset = { x: number; y: number };
+export type ShoutoutAvatarSize = 'sm' | 'md' | 'lg';
+export type ShoutoutAvatarShape = 'circle' | 'rounded' | 'square';
+export type ShoutoutFontSize = 'sm' | 'md' | 'lg';
+export type ShoutoutFrameAlign = 'center' | 'tl' | 'tr' | 'bl' | 'br';
+export type ShoutoutFrameStyle = 'card' | 'bleed';
+export type ShoutoutCornerRadius = 'none' | 'sm' | 'md' | 'lg';
+export type ShoutoutAnimSpeed = 'slow' | 'normal' | 'fast';
+
+export interface ShoutoutOverlayLast {
+    id: string;
+    clipId: string;
+    /** MP4 firmado — opcional si fallback solo avatar. */
+    videoUrl?: string;
+    login: string;
+    displayName: string;
+    avatarUrl?: string;
+    gameName: string;
+    /** Helix game id — el cliente arma el box art en CDN Twitch (sin API nuestra). */
+    gameId?: string;
+    durationMs: number;
+    at: number;
+}
+
+export interface ShoutoutOverlayState {
+    enabled: boolean;
+    clipMode: ShoutoutClipMode;
+    volume: number;
+    maxDurationSec: number;
+    fallback: ShoutoutFallbackMode;
+    showLogo: boolean;
+    showGame: boolean;
+    showBoxArt: boolean;
+    showMessage: boolean;
+    message: string;
+    accentColor: string;
+    enterAnim: ShoutoutAnimMode;
+    exitAnim: ShoutoutAnimMode;
+    animSpeed: ShoutoutAnimSpeed;
+    showProgress: boolean;
+    /**
+     * Legacy / atajo: alinear logo+nombre+mensaje juntos.
+     * Preferir *Offset; *Position se usa solo para migración.
+     */
+    hudPosition: ShoutoutHudPosition;
+    logoPosition: ShoutoutHudPosition;
+    namePosition: ShoutoutHudPosition;
+    messagePosition: ShoutoutHudPosition;
+    /** Portada del juego (grande, aparte del texto). */
+    boxArtPosition: ShoutoutHudPosition;
+    logoOffset: ShoutoutHudOffset;
+    nameOffset: ShoutoutHudOffset;
+    messageOffset: ShoutoutHudOffset;
+    boxArtOffset: ShoutoutHudOffset;
+    boxArtSize: ShoutoutAvatarSize;
+    /** Escala del card en el canvas OBS (50–100). */
+    scalePercent: number;
+    /** Segundos extra de hold antes de la animación de salida (0–5). */
+    exitDelaySec: number;
+    avatarSize: ShoutoutAvatarSize;
+    avatarShape: ShoutoutAvatarShape;
+    /** Opacidad del chip HUD (40–90). */
+    hudOpacity: number;
+    fontSize: ShoutoutFontSize;
+    frameAlign: ShoutoutFrameAlign;
+    frameStyle: ShoutoutFrameStyle;
+    cornerRadius: ShoutoutCornerRadius;
+    shadow: boolean;
+    lastShoutout: ShoutoutOverlayLast | null;
+    updatedAt: number;
+}
+
 export type OverlayStateMap = {
     roulette: RouletteOverlayState;
     trends: TrendsOverlayState;
     questions: QuestionsOverlayState;
     'bits-roulette': BitsRouletteOverlayState;
+    shoutout: ShoutoutOverlayState;
 };
 
 export type OverlayStateForTool<T extends OverlayTool> = OverlayStateMap[T];
@@ -118,6 +208,48 @@ export function emptyQuestionsOverlayState(): QuestionsOverlayState {
     };
 }
 
+export function emptyShoutoutOverlayState(): ShoutoutOverlayState {
+    return {
+        enabled: false,
+        clipMode: 'most_viewed',
+        volume: 80,
+        maxDurationSec: 30,
+        fallback: 'avatar',
+        showLogo: true,
+        showGame: true,
+        showBoxArt: true,
+        showMessage: true,
+        message: '¡Ve a seguir a {user}!',
+        accentColor: 'auto',
+        enterAnim: 'slide',
+        exitAnim: 'fade',
+        animSpeed: 'normal',
+        showProgress: true,
+        hudPosition: 'tl',
+        logoPosition: 'tl',
+        namePosition: 'tl',
+        messagePosition: 'tl',
+        boxArtPosition: 'br',
+        logoOffset: { x: 12, y: 12 },
+        nameOffset: { x: 28, y: 12 },
+        messageOffset: { x: 28, y: 22 },
+        boxArtOffset: { x: 88, y: 88 },
+        boxArtSize: 'md',
+        scalePercent: 100,
+        exitDelaySec: 0,
+        avatarSize: 'md',
+        avatarShape: 'circle',
+        hudOpacity: 55,
+        fontSize: 'md',
+        frameAlign: 'center',
+        frameStyle: 'card',
+        cornerRadius: 'md',
+        shadow: true,
+        lastShoutout: null,
+        updatedAt: Date.now()
+    };
+}
+
 export function emptyOverlayState(
     tool: OverlayTool,
     displayName = 'Channel'
@@ -125,5 +257,6 @@ export function emptyOverlayState(
     if (tool === 'bits-roulette') return emptyBitsRouletteOverlayState();
     if (tool === 'roulette') return emptyRouletteOverlayState();
     if (tool === 'questions') return emptyQuestionsOverlayState();
+    if (tool === 'shoutout') return emptyShoutoutOverlayState();
     return emptyTrendsOverlayState(displayName);
 }
