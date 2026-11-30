@@ -47,3 +47,28 @@ export function normalizePublicHttpsImageUrl(
         .slice(0, maxLen);
     return isPublicHttpsImageUrl(url, maxLen) ? url : '';
 }
+
+/** Avatares Twitch (static-cdn / *.jtvnw.net) para overlays — rechaza URLs arbitrarias. */
+export function isTwitchCdnAvatarUrl(raw: string, maxLen = PUBLIC_HTTPS_IMAGE_MAX): boolean {
+    const url = raw.trim();
+    if (!url || url.length > maxLen || !url.startsWith('https://')) return false;
+    try {
+        const parsed = new URL(url);
+        return (
+            parsed.protocol === 'https:' &&
+            (parsed.hostname === 'static-cdn.jtvnw.net' || parsed.hostname.endsWith('.jtvnw.net'))
+        );
+    } catch {
+        return false;
+    }
+}
+
+export function normalizeTwitchCdnAvatarUrl(
+    raw: unknown,
+    maxLen = PUBLIC_HTTPS_IMAGE_MAX
+): string {
+    const url = String(raw ?? '')
+        .trim()
+        .slice(0, maxLen);
+    return isTwitchCdnAvatarUrl(url, maxLen) ? url : '';
+}

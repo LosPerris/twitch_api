@@ -132,6 +132,7 @@ export const apiKeyValidator = async (req: Request, res: Response, next: NextFun
             res.locals.apiUser = toOverlayApiUser(payload);
             res.locals.isOverlayReadRequest = true;
             res.locals.overlayTool = payload.tool;
+            res.locals.overlayPrizes = Array.isArray(payload.prizes) ? payload.prizes : undefined;
             return next();
         } catch (e) {
             logger.error('Error validando overlay token:', e);

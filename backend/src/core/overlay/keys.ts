@@ -3,7 +3,7 @@
  * no dependan de `features/dashboard`.
  */
 
-export const OVERLAY_TOOLS = ['roulette', 'trends', 'questions', 'bits-roulette'] as const;
+export const OVERLAY_TOOLS = ['roulette', 'trends', 'questions', 'bits-roulette', 'shoutout'] as const;
 export type OverlayToolName = (typeof OVERLAY_TOOLS)[number];
 
 export const overlayStateKey = (userId: string, tool: string): string =>
@@ -22,6 +22,11 @@ export interface OverlayReadPayload {
     profile_image_url?: string;
     /** Tope de premios de Ruleta Bits según el plan. Solo en tokens de ese overlay. */
     maxPrizes?: number;
+    /**
+     * Premios firmados al generar el enlace OBS (Ruleta Bits).
+     * El anuncio al chat solo puede usar uno de estos textos.
+     */
+    prizes?: string[];
     /** Epoch ms — emisión del token (revocación por invalidación de caché). */
     iat?: number;
 }
