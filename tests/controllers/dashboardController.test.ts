@@ -313,6 +313,46 @@ describe('dashboardController', () => {
             );
         });
 
+        it('revokes API key only after successful deleteUser', async () => {
+            const cacheService = await import('../../backend/src/core/database/cacheService');
+            const req = mockReq({ login: 'streamer' });
+            const res = mockRes();
+            res.locals = { apiUser: { apiKey: 'live-key' } };
+
+            const order: string[] = [];
+            (dbService.deleteUser as jest.Mock).mockImplementation(async () => {
+                order.push('deleteUser');
+            });
+            (invalidateAllUserCaches as jest.Mock).mockImplementation(async () => {
+                order.push('invalidate');
+            });
+
+            await deleteAccount(req, res);
+
+            expect(cacheService.revokeApiKeyGlobally).not.toHaveBeenCalled();
+            expect(order).toEqual(['deleteUser', 'invalidate']);
+            expect(invalidateAllUserCaches).toHaveBeenCalledWith('123', {
+                apiKey: 'live-key',
+                login: 'streamer',
+                revokeApiKey: true
+            });
+        });
+
+        it('does not revoke API key when deleteUser fails', async () => {
+            const cacheService = await import('../../backend/src/core/database/cacheService');
+            const req = mockReq({ login: 'streamer' });
+            const res = mockRes();
+            res.locals = { apiUser: { apiKey: 'live-key' } };
+
+            (dbService.deleteUser as jest.Mock).mockRejectedValue(new Error('db down'));
+
+            await deleteAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+            expect(invalidateAllUserCaches).not.toHaveBeenCalled();
+            expect(cacheService.revokeApiKeyGlobally).not.toHaveBeenCalled();
+        });
+
         it('should return 401 without userId', async () => {
             const req = mockReq({ userId: undefined });
             const res = mockRes();

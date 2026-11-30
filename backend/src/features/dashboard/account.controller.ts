@@ -240,6 +240,9 @@ export const deleteAccount = async (req: AuthenticatedRequest, res: Response) =>
         const apiUser = res.locals?.apiUser as { apiKey?: string } | undefined;
         const storedUser = apiUser?.apiKey ? null : await dbService.getUser(userId);
         const apiKey = apiUser?.apiKey ?? storedUser?.apiKey;
+        // Revoke panel/overlay first (long TTL). API-key revoke waits until after
+        // deleteUser so a failed delete does not leave a short-lived revoked key
+        // that can re-authorize once CACHE_TTL expires while the users row remains.
         await revokeSessions(userId);
         await broadcastOverlayReset(userId);
         await cacheService.setSensitive(
@@ -247,9 +250,6 @@ export const deleteAccount = async (req: AuthenticatedRequest, res: Response) =>
             Date.now(),
             30 * 24 * 60 * 60
         );
-        if (apiKey) {
-            await cacheService.revokeApiKeyGlobally(apiKey);
-        }
         await dbService.deleteUser(userId);
         await invalidateAllUserCaches(userId, { apiKey, login: req.login, revokeApiKey: true });
         invalidateAuthCache(userId);

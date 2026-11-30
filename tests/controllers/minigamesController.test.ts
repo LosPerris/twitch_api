@@ -129,6 +129,7 @@ describe('minigamesController', () => {
     describe('playRussian', () => {
         it('should return result and track activity', async () => {
             const req = mockReq({
+                login: 'testchannel',
                 query: { user: 'Player1', channel: 'testchannel', format: 'json' }
             });
             const res = mockRes();
@@ -147,14 +148,44 @@ describe('minigamesController', () => {
             expect(res.json).toHaveBeenCalled();
         });
 
-        it('should return 401 if no twitchToken', async () => {
-            const req = mockReq({ twitchToken: undefined, query: { user: 'p' } });
+        it('should return 400 if channel is missing', async () => {
+            const req = mockReq({ login: 'streamer', query: { user: 'p' } });
             const res = mockRes();
 
             await playRussian(req, res);
 
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(playRussianRoulette).not.toHaveBeenCalled();
+        });
+
+        it('rejects foreign channel even when API-key token is present', async () => {
+            const req = mockReq({
+                login: 'attacker',
+                twitchToken: 'attacker-token',
+                query: { user: 'viewer', channel: 'victim', hardcore: 'true' }
+            });
+            const res = mockRes();
+
+            await playRussian(req, res);
+
+            expect(playRussianRoulette).not.toHaveBeenCalled();
+            expect(res.status).toHaveBeenCalledWith(403);
+        });
+
+        it('should return 401 if no twitchToken and fallback auth fails', async () => {
+            (getValidTokenByLogin as jest.Mock).mockResolvedValue(null);
+            const req = mockReq({
+                twitchToken: undefined,
+                login: 'streamer',
+                query: { user: 'p', channel: 'streamer' }
+            });
+            const res = mockRes();
+
+            await playRussian(req, res);
+
+            expect(getValidTokenByLogin).toHaveBeenCalledWith('streamer');
+            expect(playRussianRoulette).not.toHaveBeenCalled();
             expect(res.status).toHaveBeenCalledWith(401);
-            expect(getValidTokenByLogin).not.toHaveBeenCalled();
         });
 
         it('does not load another channel token when the session has no twitch token', async () => {
@@ -169,7 +200,7 @@ describe('minigamesController', () => {
 
             expect(getValidTokenByLogin).not.toHaveBeenCalled();
             expect(playRussianRoulette).not.toHaveBeenCalled();
-            expect(res.status).toHaveBeenCalledWith(401);
+            expect(res.status).toHaveBeenCalledWith(403);
         });
 
         it('falls back only to the authenticated channel', async () => {

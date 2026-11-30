@@ -84,9 +84,23 @@ export const askMagic8 = async (req: AuthenticatedRequest, res: Response) => {
 };
 export const playRussian = async (req: AuthenticatedRequest, res: Response) => {
     try {
-        const { channel, hardcore, format } = req.query;
+        const { hardcore, format } = req.query;
+        const channelLogin = normalizeLogin(safeString(req.query.channel));
+        const ownerLogin = normalizeLogin(req.login);
         let user = safeString(req.query.user);
         if (user?.includes('$(') || user?.includes('${')) user = 'Anónimo';
+
+        if (!channelLogin) {
+            return res.status(400).send(MESSAGES.COMMANDS.MISSING_CHANNEL);
+        }
+        // Redis/Helix side effects are keyed by channel — never mutate another streamer's state.
+        if (!ownerLogin || channelLogin !== ownerLogin) {
+            logger.warn('[Security] Russian rechazado: canal distinto del usuario autenticado', {
+                channel: channelLogin,
+                login: ownerLogin || null
+            });
+            return res.status(403).send(MESSAGES.COMMANDS.CHANNEL_OWNER_REQUIRED);
+        }
 
         // Fallback de Token: Si no hay token de sesión, buscamos el del propio canal/streamer
         let twitchToken = req.twitchToken;
@@ -108,7 +122,7 @@ export const playRussian = async (req: AuthenticatedRequest, res: Response) => {
             {
                 type: 'russian',
                 user: user || 'Anónimo',
-                metadata: { target: channel, lang, hardcore: isHardcore ? 'true' : 'false' },
+                metadata: { target: channelLogin, lang, hardcore: isHardcore ? 'true' : 'false' },
                 incrementStat: 'russian'
             },
             async () => {
@@ -118,7 +132,7 @@ export const playRussian = async (req: AuthenticatedRequest, res: Response) => {
                     res,
                     async (token: string) => {
                         return await russianService.playRussianRoulette(
-                            channel as string,
+                            channelLogin,
                             user as string,
                             token,
                             isHardcore,

@@ -1,32 +1,27 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
-import { API_ENDPOINTS, type Session } from '@/core/config/config';
-import { authHeaders, withApiCredentials } from '@/core/auth';
-import { logError } from '@/core/logging/logError';
-import { debugWarn } from '@/core/logging/debugLog';
+import type { Session } from '@/core/config/config';
 
 import type { ActivityLogItem } from '../logs/activityLogDisplay';
-import {
-    parseDashboardStatsFromRow,
-    getStatsLocalDateString,
-    type DashboardLiveStats,
-    type DailyStatsRealtimePatch,
-    type RealtimeStatsUpdate
-} from '../data/dashboardStats';
+import type { RealtimeStatsUpdate } from '../data/dashboardStats';
 import type { ServerNotification } from '@/features/reports/reportsApi';
 
-import type { RawActivityLog } from './types';
-import { isTransportFailure, isBenignRealtimeClose, installUnloadGuard } from '../../../../core/realtime/errors';
+import type { ReconnectReason } from './types';
+import { installUnloadGuard } from '../../../../core/realtime/errors';
 import { isRealtimeInCooldown } from '../../../../core/realtime/cooldown';
 import { getSharedSupabaseClient } from '../../../../core/realtime/client';
-import { formatActivityLog } from './formatters';
-
-type ReconnectReason = 'benign' | 'error' | 'failed';
+import {
+    fetchRealtimeToken,
+    hasValidRealtimeCredentials,
+    type RealtimeTokenCache
+} from './realtimeToken';
+import { setSupabaseRealtimeAuth, tearDownSupabaseRealtime } from './connectionHelpers';
+import { registerDashboardChannelListeners } from './channelListeners';
+import { handleChannelSubscribeStatus } from './channelSubscribeStatus';
 
 export class RealtimeService {
     private supabase: SupabaseClient | null = null;
     private channel: RealtimeChannel | null = null;
-    private token: string | null = null;
-    private tokenExpiry = 0;
+    private readonly tokenCache: RealtimeTokenCache = { token: null, tokenExpiry: 0 };
     private refreshInterval: ReturnType<typeof setInterval> | null = null;
     private session: Session | null = null;
     private timezone = 'UTC';
@@ -70,82 +65,23 @@ export class RealtimeService {
         this.timezone = timezone || 'UTC';
     }
 
-    private hasValidCredentials(): boolean {
-        return !!(this.session?.userId || this.session?.token || this.session?.apiKey);
-    }
-
-    private async fetchToken(): Promise<string | null> {
-        if (this.token && Date.now() < this.tokenExpiry - 60_000) {
-            return this.token;
-        }
-
-        if (!this.hasValidCredentials() || !this.session) return null;
-
-        try {
-            const response = await fetch(API_ENDPOINTS.REALTIME_TOKEN, withApiCredentials({
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...authHeaders(this.session)
-                }
-            }));
-
-            if (!response.ok) {
-                if (response.status === 401) {
-                    window.dispatchEvent(new CustomEvent('session:auth-failed'));
-                }
-                return null;
-            }
-
-            const data = (await response.json()) as {
-                token?: string;
-                expiresAt?: number;
-                expiresIn?: number;
-            };
-
-            if (!data.token) return null;
-
-            this.token = data.token;
-            this.tokenExpiry = data.expiresAt ?? Date.now() + (data.expiresIn ?? 900) * 1000;
-            return this.token;
-        } catch {
-            return null;
-        }
-    }
-
     private isTearingDown = false;
 
     private tearDownClient(): void {
-        if (this.isTearingDown) return;
-        this.isTearingDown = true;
-
-        this.isConnected = false;
-        this.onConnectionChange?.(false);
-
-        const chan = this.channel;
-        const supa = this.supabase;
-
-        this.channel = null;
-        this.supabase = null;
-
-        if (chan) {
-            try {
-                chan.unsubscribe();
-            } catch {
-                /* ignore */
+        tearDownSupabaseRealtime({
+            channel: this.channel,
+            supabase: this.supabase,
+            onConnectionChange: this.onConnectionChange,
+            isTearingDown: this.isTearingDown,
+            setTearingDown: (value) => {
+                this.isTearingDown = value;
+            },
+            clearRefs: () => {
+                this.isConnected = false;
+                this.channel = null;
+                this.supabase = null;
             }
-        }
-
-        if (supa) {
-            try {
-                supa.removeAllChannels();
-                supa.realtime.disconnect();
-            } catch {
-                /* ignore */
-            }
-        }
-
-        this.isTearingDown = false;
+        });
     }
 
     private async initializeClient(): Promise<boolean> {
@@ -155,75 +91,27 @@ export class RealtimeService {
         return true;
     }
 
-    private handleStatsRow(raw: Record<string, unknown>): void {
-        const patch = parseDashboardStatsFromRow(raw, {
-            isPartialUpdate: true,
-            todayLocal: getStatsLocalDateString(this.timezone)
-        });
-        if (Object.keys(patch).length === 0) return;
-        this.dispatchStats(patch as DashboardLiveStats);
-    }
-
     private async setupChannel(): Promise<boolean> {
         if (this.channel) return true;
         if (!this.supabase || !this.session?.userId) return false;
 
-        const token = await this.fetchToken();
+        const token = await fetchRealtimeToken(this.session, this.tokenCache);
         if (!token) return false;
 
         try {
-            this.channel = this.supabase.channel(`dashboard:${this.session.userId}`);
+            // Isolation relies on Supabase RLS (auth.jwt()->>'user_id'). The filter
+            // is a client hint only — never accept a userId from query/URL/UI state.
+            const tenantUserId = this.session.userId;
+            this.channel = this.supabase.channel(`dashboard:${tenantUserId}`);
+            setSupabaseRealtimeAuth(this.supabase, token);
 
-            if (this.supabase.realtime) {
-                (this.supabase.realtime as { setAuth: (t: string) => void }).setAuth(token);
-            }
+            const userFilter = `user_id=eq.${tenantUserId}`;
 
-            const userFilter = `user_id=eq.${this.session.userId}`;
-            const statsHandler = (payload: { new: Record<string, unknown> }) => {
-                this.handleStatsRow(payload.new);
-            };
-
-            const dailyStatsHandler = (payload: { new: Record<string, unknown> }) => {
-                const row = payload.new;
-                if (typeof row.command_name !== 'string' || typeof row.requests_count !== 'number') {
-                    return;
-                }
-
-                const keyMap: Record<string, keyof DashboardLiveStats> = {
-                    clips: 'clips',
-                    followage: 'followage',
-                    watchtime: 'watchtime',
-                    so: 'so',
-                    message: 'message',
-                    stalker: 'stalker',
-                    trends: 'trends',
-                    roulette: 'roulette',
-                    russian: 'russian',
-                    magic8: 'magic8',
-                    duel: 'duel',
-                    slots: 'slots'
-                };
-
-                const patch: Partial<RealtimeStatsUpdate> = {};
-                const stateKey = keyMap[row.command_name];
-                if (stateKey) {
-                    (patch as Record<string, unknown>)[stateKey] = row.requests_count as number;
-                }
-
-                if (typeof row.date === 'string') {
-                    patch.__dailyStatsPatch = {
-                        date: row.date,
-                        command_name: row.command_name,
-                        requests_count: Number(row.requests_count),
-                        errors_count: Number(row.errors_count ?? 0),
-                        latency_sum: Number(row.latency_sum ?? 0)
-                    } satisfies DailyStatsRealtimePatch;
-                }
-
-                if (Object.keys(patch).length > 0) {
-                    this.dispatchStats(patch as RealtimeStatsUpdate);
-                }
-            };
+            registerDashboardChannelListeners(this.channel, userFilter, this.timezone, {
+                dispatchStats: (stats) => this.dispatchStats(stats),
+                dispatchActivity: (log) => this.dispatchActivity(log),
+                dispatchNotification: (n) => this.dispatchNotification(n)
+            });
 
             return new Promise<boolean>((resolve) => {
                 let resolved = false;
@@ -236,109 +124,24 @@ export class RealtimeService {
 
                 const timeout = setTimeout(() => finish(false), 5000);
 
-                this.channel!
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: 'INSERT',
-                            schema: 'public',
-                            table: 'activity_logs',
-                            filter: userFilter
+                this.channel!.subscribe((status, err) => {
+                    handleChannelSubscribeStatus(status, err, {
+                        intentionalClose: this.intentionalClose,
+                        hasActiveSubscribers: this.hasActiveSubscribers,
+                        requestRealtimeReconnect: this.requestRealtimeReconnect,
+                        onDisconnectCallback: this.onDisconnectCallback,
+                        tearDownClient: () => this.tearDownClient(),
+                        onConnectionChange: this.onConnectionChange,
+                        setConnected: (connected) => {
+                            this.isConnected = connected;
                         },
-                        (payload) => {
-                            this.dispatchActivity(
-                                formatActivityLog(payload.new as RawActivityLog)
-                            );
-                        }
-                    )
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: 'UPDATE',
-                            schema: 'public',
-                            table: 'user_stats',
-                            filter: userFilter
-                        },
-                        statsHandler
-                    )
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: 'INSERT',
-                            schema: 'public',
-                            table: 'user_stats',
-                            filter: userFilter
-                        },
-                        statsHandler
-                    )
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: 'UPDATE',
-                            schema: 'public',
-                            table: 'user_daily_stats',
-                            filter: userFilter
-                        },
-                        dailyStatsHandler
-                    )
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: 'INSERT',
-                            schema: 'public',
-                            table: 'user_notifications',
-                            filter: userFilter
-                        },
-                        (payload) => {
-                            const row = payload.new as ServerNotification;
-                            if (row?.id) this.dispatchNotification(row);
-                        }
-                    )
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: 'INSERT',
-                            schema: 'public',
-                            table: 'user_daily_stats',
-                            filter: userFilter
-                        },
-                        dailyStatsHandler
-                    )
-                    .subscribe((status, err) => {
-                        if (status === 'SUBSCRIBED') {
-                            this.isConnected = true;
-                            this.onConnectionChange?.(true);
-                            clearTimeout(timeout);
-                            finish(true);
-                        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
-                            this.isConnected = false;
-                            this.onConnectionChange?.(false);
-                            const transportFailed = isTransportFailure(err);
-                            const benign = isBenignRealtimeClose(err, this.intentionalClose);
-
-                            if (transportFailed && !this.intentionalClose) {
-                                debugWarn(
-                                    '[Realtime] WebSocket no disponible — el dashboard usará polling. ' +
-                                        'Comprueba Realtime en Supabase (Database → Tables → Enable Realtime).'
-                                );
-                            } else if (err && !benign) {
-                                logError('Realtime', err, 'Channel error');
-                            }
-
-                            this.tearDownClient();
-
-                            if (benign && this.hasActiveSubscribers()) {
-                                this.requestRealtimeReconnect('benign');
-                            } else if (!benign && !this.intentionalClose) {
-                                this.onDisconnectCallback?.();
-                                this.requestRealtimeReconnect('error');
-                            }
+                        resetIntentionalClose: () => {
                             this.intentionalClose = false;
-
-                            clearTimeout(timeout);
-                            finish(false);
-                        }
+                        },
+                        finish,
+                        clearSubscribeTimeout: () => clearTimeout(timeout)
                     });
+                });
             });
         } catch {
             return false;
@@ -349,9 +152,9 @@ export class RealtimeService {
         if (this.refreshInterval) clearInterval(this.refreshInterval);
 
         this.refreshInterval = setInterval(async () => {
-            const newToken = await this.fetchToken();
-            if (newToken && this.supabase?.realtime) {
-                (this.supabase.realtime as { setAuth: (t: string) => void }).setAuth(newToken);
+            const newToken = await fetchRealtimeToken(this.session, this.tokenCache);
+            if (newToken) {
+                setSupabaseRealtimeAuth(this.supabase, newToken);
             }
         }, 600_000);
     }
@@ -369,7 +172,7 @@ export class RealtimeService {
             return false;
         }
 
-        if (!this.hasValidCredentials() || !this.session?.userId) {
+        if (!hasValidRealtimeCredentials(this.session) || !this.session?.userId) {
             window.dispatchEvent(new CustomEvent('realtime:auth-failed'));
             onConnectionChange?.(false);
             return false;
@@ -400,7 +203,7 @@ export class RealtimeService {
             this.refreshInterval = null;
         }
         this.tearDownClient();
-        this.token = null;
-        this.tokenExpiry = 0;
+        this.tokenCache.token = null;
+        this.tokenCache.tokenExpiry = 0;
     }
 }
