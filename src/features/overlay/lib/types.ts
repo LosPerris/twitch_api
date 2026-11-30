@@ -99,8 +99,10 @@ export interface ShoutoutOverlayLast {
     displayName: string;
     avatarUrl?: string;
     gameName: string;
-    /** Helix game id — el cliente arma el box art en CDN Twitch (sin API nuestra). */
+    /** Helix game id — respaldo si no hay boxArtUrl. */
     gameId?: string;
+    /** CDN Twitch (Helix box_art_url) — portada de categoría. */
+    boxArtUrl?: string;
     durationMs: number;
     at: number;
 }

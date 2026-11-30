@@ -34,6 +34,8 @@ export interface ShoutoutOverlayLast {
     avatarUrl?: string;
     gameName: string;
     gameId?: string;
+    /** CDN Twitch — portada de categoría (Helix box_art_url). */
+    boxArtUrl?: string;
     durationMs: number;
     at: number;
 }
@@ -123,9 +125,24 @@ export async function publishShoutoutOverlay(input: {
         );
         const login = truncate(userInfo?.login || touser, 25);
         const avatarUrl = normalizeTwitchCdnAvatarUrl(userInfo?.profile_image_url || '');
-        const gameName = truncate(input.gameName || 'Just Chatting', 40);
+        // Preferir categoría del clip (coincide con el video); canal como respaldo.
         const gameId =
-            sanitizeTwitchGameId(input.gameId) || picked?.gameId || undefined;
+            picked?.gameId || sanitizeTwitchGameId(input.gameId) || undefined;
+        const gameInfo = gameId
+            ? await apiService.resolveTwitchGameInfo(gameId, input.token)
+            : null;
+        const gameName = truncate(
+            gameInfo?.name || input.gameName || 'Just Chatting',
+            40
+        );
+        const boxArtUrl =
+            apiService.sanitizeTwitchBoxArtUrl(gameInfo?.boxArtUrl) ||
+            (gameId
+                ? apiService.sanitizeTwitchBoxArtUrl(
+                      `https://static-cdn.jtvnw.net/ttv-boxart/${gameId}-144x192.jpg`
+                  )
+                : '') ||
+            undefined;
 
         if (!picked) {
             if (settings.fallback !== 'avatar' || !avatarUrl) return 'no_clips';
@@ -138,6 +155,7 @@ export async function publishShoutoutOverlay(input: {
                 avatarUrl,
                 gameName,
                 ...(gameId ? { gameId } : {}),
+                ...(boxArtUrl ? { boxArtUrl } : {}),
                 durationMs,
                 at
             };
@@ -161,6 +179,7 @@ export async function publishShoutoutOverlay(input: {
             ...(avatarUrl ? { avatarUrl } : {}),
             gameName,
             ...(gameId ? { gameId } : {}),
+            ...(boxArtUrl ? { boxArtUrl } : {}),
             durationMs,
             at
         };

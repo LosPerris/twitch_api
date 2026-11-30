@@ -10,7 +10,9 @@ jest.mock('../../../backend/src/core/overlay/overlayRealtime', () => ({
 
 jest.mock('../../../backend/src/features/twitch/twitch.service', () => ({
     getClips: jest.fn(),
-    getUserInfo: jest.fn()
+    getUserInfo: jest.fn(),
+    resolveTwitchGameInfo: jest.fn(),
+    sanitizeTwitchBoxArtUrl: jest.fn((url: string) => url || '')
 }));
 
 jest.mock('../../../backend/src/features/twitch/twitchClipPlayback', () => ({
@@ -80,6 +82,11 @@ describe('publishShoutoutOverlay', () => {
             display_name: 'Someone',
             profile_image_url: 'https://static-cdn.jtvnw.net/jtv_user_pictures/x.png'
         });
+        (apiService.resolveTwitchGameInfo as jest.Mock).mockResolvedValue({
+            id: '33214',
+            name: 'Fortnite',
+            boxArtUrl: 'https://static-cdn.jtvnw.net/ttv-boxart/33214-144x192.jpg'
+        });
         (setStrict as jest.Mock).mockResolvedValue(undefined);
         (broadcastOverlayState as jest.Mock).mockResolvedValue(undefined);
 
@@ -93,6 +100,7 @@ describe('publishShoutoutOverlay', () => {
 
         expect(result).toBe('published');
         expect(apiService.getClips).toHaveBeenCalledWith('someone', 20, 'tok');
+        expect(apiService.resolveTwitchGameInfo).toHaveBeenCalledWith('33214', 'tok');
         expect(resolveClipPlaybackUrl).toHaveBeenCalledWith('ClipOne');
         expect(setStrict).toHaveBeenCalled();
         expect(broadcastOverlayState).toHaveBeenCalledWith(
@@ -105,7 +113,9 @@ describe('publishShoutoutOverlay', () => {
                     videoUrl: expect.stringContaining('cloudfront.net'),
                     displayName: 'Someone',
                     avatarUrl: 'https://static-cdn.jtvnw.net/jtv_user_pictures/x.png',
-                    gameId: '33214'
+                    gameId: '33214',
+                    gameName: 'Fortnite',
+                    boxArtUrl: 'https://static-cdn.jtvnw.net/ttv-boxart/33214-144x192.jpg'
                 })
             })
         );
@@ -133,6 +143,7 @@ describe('publishShoutoutOverlay', () => {
             display_name: 'X',
             profile_image_url: 'https://evil.example/avatar.png'
         });
+        (apiService.resolveTwitchGameInfo as jest.Mock).mockResolvedValue(null);
         (setStrict as jest.Mock).mockResolvedValue(undefined);
         (broadcastOverlayState as jest.Mock).mockResolvedValue(undefined);
 

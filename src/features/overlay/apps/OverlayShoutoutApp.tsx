@@ -86,9 +86,12 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
         last?.avatarUrl && isTwitchCdnAvatarUrl(last.avatarUrl) ? last.avatarUrl : null;
     const boxArtUrl = useMemo(() => {
         if (shoutoutState.showBoxArt === false) return null;
+        const fromState =
+            last?.boxArtUrl && isTwitchCdnAvatarUrl(last.boxArtUrl) ? last.boxArtUrl : null;
+        if (fromState) return fromState;
         const url = twitchGameBoxArtUrl(last?.gameId, 144, 192);
         return url && isTwitchCdnAvatarUrl(url) ? url : null;
-    }, [last?.gameId, shoutoutState.showBoxArt]);
+    }, [last?.boxArtUrl, last?.gameId, shoutoutState.showBoxArt]);
 
     const accent =
         shoutoutState.accentColor && shoutoutState.accentColor !== 'auto'

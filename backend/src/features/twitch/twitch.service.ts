@@ -16,3 +16,9 @@ export {
 export { createClip, getClips, getClipDownloadUrls } from './twitchClipService';
 export type { ClipDownloadUrls } from './twitchClipService';
 export { getChannelInfo, sendChatMessage, getChatters, timeoutUser, filterChattersByEligibility, annotateChatterRoles, filterAndAnnotateChatters, parseEligibilityQuery } from './twitchChatService';
+export {
+    getGamesByIds,
+    resolveTwitchGameInfo,
+    sanitizeTwitchBoxArtUrl
+} from './twitchGameService';
+export type { TwitchGameInfo } from './twitchGameService';

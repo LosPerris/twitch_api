@@ -22,6 +22,8 @@ export const CACHE_TTL_MATRIX = {
     USER_BY_LOGIN: { default: 900, pro: 900, vip: 900, partner: 900 },
     TWITCH_USER_ID: { default: 86400, pro: 86400, vip: 86400, partner: 86400 },
     CHANNEL_INFO: { default: 1800, pro: 1800, vip: 1800, partner: 1800 },
+    /** Helix Get Games — box art / nombre de categoría (estable). */
+    TWITCH_GAME: { default: 86400, pro: 86400, vip: 86400, partner: 86400 },
     OVERLAY_STATE: { default: 7200, pro: 7200, vip: 7200, partner: 7200 },
     STREAM_LIVE: { default: 45, pro: 30, vip: 15, partner: 8 }
 } satisfies Record<string, CacheMatrixValue>;
