@@ -93,6 +93,15 @@ export const configureMiddleware = (app: Application) => {
                             'https://cdn.discordapp.com',
                             'https://media.discordapp.net'
                         ],
+                        // Clip MP4s (shoutout overlay) vienen de CloudFront / CDN Twitch
+                        mediaSrc: [
+                            "'self'",
+                            'blob:',
+                            'https://*.twitch.tv',
+                            'https://*.jtvnw.net',
+                            'https://*.twitchcdn.net',
+                            'https://*.cloudfront.net'
+                        ],
                         connectSrc: [
                             "'self'",
                             'https://id.twitch.tv',

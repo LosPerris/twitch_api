@@ -77,9 +77,11 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
     const last = shoutoutState.lastShoutout;
     const videoRef = useRef<HTMLVideoElement>(null);
     const [leaving, setLeaving] = useState(false);
+    const [videoFailed, setVideoFailed] = useState(false);
 
     const videoUrl =
         last?.videoUrl && isTrustedClipVideoUrl(last.videoUrl) ? last.videoUrl : null;
+    const showClip = Boolean(videoUrl) && !videoFailed;
     const avatarUrl =
         last?.avatarUrl && isTwitchCdnAvatarUrl(last.avatarUrl) ? last.avatarUrl : null;
     const boxArtUrl = useMemo(() => {
@@ -114,7 +116,8 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
 
     useEffect(() => {
         setLeaving(false);
-    }, [last?.id]);
+        setVideoFailed(false);
+    }, [last?.id, videoUrl]);
 
     useEffect(() => {
         if (!visible || !last) return;
@@ -128,12 +131,16 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
 
     useEffect(() => {
         const el = videoRef.current;
-        if (!visible || !videoUrl || !el) return;
+        if (!visible || !showClip || !videoUrl || !el) return;
 
         let cancelled = false;
         const vol = Math.min(1, Math.max(0, volumePct / 100));
         el.muted = true;
         el.volume = vol;
+        const onError = () => {
+            if (!cancelled) setVideoFailed(true);
+        };
+        el.addEventListener('error', onError);
         const tryPlay = async () => {
             try {
                 await el.play();
@@ -149,16 +156,17 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
                     el.muted = true;
                     await el.play();
                 } catch {
-                    /* sin autoplay */
+                    /* sin autoplay — el <video> puede seguir visible; error de red/CSP → onError */
                 }
             }
         };
         void tryPlay();
         return () => {
             cancelled = true;
+            el.removeEventListener('error', onError);
             el.pause();
         };
-    }, [visible, videoUrl, last?.id, volumePct]);
+    }, [visible, showClip, videoUrl, last?.id, volumePct]);
 
     if (!visible || !last) {
         return <div className="min-h-screen" aria-hidden />;
@@ -207,8 +215,10 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
         (typeof last.durationMs === 'number' && last.durationMs > 0 ? last.durationMs : 30_000) +
         clampExitDelaySec(shoutoutState.exitDelaySec) * 1000;
 
+    // Misma geometría que la vista previa del panel: % del viewport + 16:9, sin tope 920px.
+    // HUD con cqw ([container-type:size]) para que tipografía/avatar sigan el frame como en preview.
     const frameShell = [
-        'relative overflow-hidden bg-black/80',
+        'relative overflow-hidden bg-black/80 [container-type:size]',
         radiusClass,
         !isBleed ? 'border' : '',
         showShadow ? 'shadow-[0_20px_60px_rgba(0,0,0,0.55)]' : '',
@@ -216,6 +226,34 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
     ]
         .filter(Boolean)
         .join(' ');
+
+    const hudProps = {
+        compact: true as const,
+        accent,
+        nameColor: shoutoutState.nameColor,
+        gameColor: shoutoutState.gameColor,
+        messageTextColor: shoutoutState.messageTextColor,
+        chipColor: shoutoutState.chipColor,
+        messageBgColor: shoutoutState.messageBgColor,
+        displayName: last.displayName || last.login,
+        gameName: last.gameName,
+        message: messageText,
+        avatarUrl,
+        boxArtUrl,
+        showLogo: shoutoutState.showLogo !== false,
+        showGame: shoutoutState.showGame !== false,
+        showBoxArt: shoutoutState.showBoxArt !== false,
+        showMessage: shoutoutState.showMessage !== false,
+        logoOffset,
+        nameOffset,
+        messageOffset,
+        boxArtOffset,
+        boxArtSize,
+        avatarSize,
+        avatarShape,
+        fontSize,
+        hudOpacity: shoutoutState.hudOpacity
+    };
 
     return (
         <OverlayAppearanceRoot>
@@ -259,82 +297,39 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
                     style={{
                         borderColor: isBleed ? 'transparent' : `${accent}55`,
                         width: isBleed ? '100%' : `${scale}%`,
-                        maxWidth: isBleed ? '100%' : scale >= 100 ? 920 : `${Math.round(9.2 * scale)}px`
+                        aspectRatio: '16 / 9'
                     }}
                 >
-                    {videoUrl ? (
+                    {showClip ? (
                         <>
-                            <ShoutoutHudLayers
-                                accent={accent}
-                                nameColor={shoutoutState.nameColor}
-                                gameColor={shoutoutState.gameColor}
-                                messageTextColor={shoutoutState.messageTextColor}
-                                chipColor={shoutoutState.chipColor}
-                                messageBgColor={shoutoutState.messageBgColor}
-                                displayName={last.displayName || last.login}
-                                gameName={last.gameName}
-                                message={messageText}
-                                avatarUrl={avatarUrl}
-                                boxArtUrl={boxArtUrl}
-                                showLogo={shoutoutState.showLogo !== false}
-                                showGame={shoutoutState.showGame !== false}
-                                showBoxArt={shoutoutState.showBoxArt !== false}
-                                showMessage={shoutoutState.showMessage !== false}
-                                logoOffset={logoOffset}
-                                nameOffset={nameOffset}
-                                messageOffset={messageOffset}
-                                boxArtOffset={boxArtOffset}
-                                boxArtSize={boxArtSize}
-                                avatarSize={avatarSize}
-                                avatarShape={avatarShape}
-                                fontSize={fontSize}
-                                hudOpacity={shoutoutState.hudOpacity}
-                            />
-                            <div className="aspect-video w-full bg-black">
+                            <div className="absolute inset-0 bg-black">
                                 <video
                                     key={last.id}
                                     ref={videoRef}
-                                    src={videoUrl}
-                                    className="h-full w-full object-contain"
+                                    src={videoUrl!}
+                                    className="h-full w-full object-cover"
                                     autoPlay
                                     playsInline
                                     muted={videoMuted}
                                     preload="auto"
                                     controls={false}
                                     disablePictureInPicture
+                                    onError={() => setVideoFailed(true)}
                                 />
+                            </div>
+                            <div className="absolute inset-0 z-10">
+                                <ShoutoutHudLayers {...hudProps} />
                             </div>
                         </>
                     ) : (
-                        <div className="relative aspect-video w-full">
-                            <ShoutoutFallbackStage
-                                accent={accent}
-                                nameColor={shoutoutState.nameColor}
-                                gameColor={shoutoutState.gameColor}
-                                messageTextColor={shoutoutState.messageTextColor}
-                                chipColor={shoutoutState.chipColor}
-                                messageBgColor={shoutoutState.messageBgColor}
-                                displayName={last.displayName || last.login}
-                                gameName={last.gameName}
-                                message={messageText}
-                                avatarUrl={avatarUrl}
-                                boxArtUrl={boxArtUrl}
-                                showLogo={shoutoutState.showLogo !== false}
-                                showGame={shoutoutState.showGame !== false}
-                                showBoxArt={shoutoutState.showBoxArt !== false}
-                                showMessage={shoutoutState.showMessage !== false}
-                                boxArtSize={boxArtSize}
-                                avatarSize={avatarSize}
-                                avatarShape={avatarShape}
-                                fontSize={fontSize}
-                                hudOpacity={shoutoutState.hudOpacity}
-                            />
+                        <div className="absolute inset-0">
+                            <ShoutoutFallbackStage {...hudProps} />
                         </div>
                     )}
                     {showProgress ? (
                         <div className="absolute inset-x-0 bottom-0 z-10 h-0.5 bg-white/10">
                             <div
-                                key={`prog-${last.id}-${videoUrl ? 'clip' : 'fallback'}`}
+                                key={`prog-${last.id}-${showClip ? 'clip' : 'fallback'}`}
                                 className="h-full origin-left"
                                 style={{
                                     width: '100%',

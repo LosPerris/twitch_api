@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRequiredSession } from '@/core/session/useSession';
+import { withApiCredentials } from '@/core/auth/apiCredentials';
 import {
-    hasOverlayPollCredentials,
-    overlaySessionKey
+    hasOverlayPanelStatusCredentials,
+    overlayPanelSessionKey
 } from '@/features/overlay/lib/credentials';
 import { overlayAuthHeaders, overlayStatePollUrl } from '@/features/overlay/lib/overlayApi';
 import type { OverlayTool } from '@/features/overlay/lib/types';
@@ -23,6 +24,7 @@ function isAbortError(err: unknown): boolean {
 /**
  * Estado del enlace overlay desde el panel (API/KV/realtime).
  * No prueba que OBS esté abierto; solo que el canal de estado responde.
+ * Auth: cookie del panel (no requiere overlayToken de OBS).
  */
 export function useOverlayPanelStatus(
     tool: OverlayTool,
@@ -34,7 +36,7 @@ export function useOverlayPanelStatus(
     retrying: boolean;
 } {
     const session = useRequiredSession();
-    const sessionKey = overlaySessionKey(session);
+    const sessionKey = overlayPanelSessionKey(session);
     const [connected, setConnected] = useState(false);
     const [stale, setStale] = useState(true);
     const [unauthorized, setUnauthorized] = useState(false);
@@ -71,14 +73,17 @@ export function useOverlayPanelStatus(
 
     const poll = useCallback(
         async (signal?: AbortSignal, opts?: { manual?: boolean }) => {
-            if (!active || !hasOverlayPollCredentials(session)) return;
+            if (!active || !hasOverlayPanelStatusCredentials(session)) return;
             if (opts?.manual) setRetrying(true);
             try {
-                const res = await fetch(overlayStatePollUrl(tool, session), {
-                    headers: overlayAuthHeaders(session),
-                    cache: 'no-store',
-                    signal
-                });
+                const res = await fetch(
+                    overlayStatePollUrl(tool, session),
+                    withApiCredentials({
+                        headers: overlayAuthHeaders(session),
+                        cache: 'no-store',
+                        signal
+                    })
+                );
                 if (signal?.aborted) return;
                 if (!res.ok) {
                     setConnected(false);
@@ -119,7 +124,13 @@ export function useOverlayPanelStatus(
     }, [poll]);
 
     useEffect(() => {
-        if (!active || !hasOverlayPollCredentials(session)) return;
+        if (!active) return;
+        if (!hasOverlayPanelStatusCredentials(session)) {
+            setBooted(true);
+            setConnected(false);
+            setStale(true);
+            return;
+        }
         const ac = new AbortController();
         void poll(ac.signal);
         return () => ac.abort();
@@ -177,7 +188,7 @@ export function useOverlayPanelStatus(
     }, [active]);
 
     useEffect(() => {
-        if (!active || !hasOverlayPollCredentials(session) || realtimeLive) return;
+        if (!active || !hasOverlayPanelStatusCredentials(session) || realtimeLive) return;
         const id = window.setInterval(() => {
             void pollRef.current();
         }, OVERLAY_POLL_IDLE_MS);

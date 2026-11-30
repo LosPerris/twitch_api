@@ -1,5 +1,7 @@
 import {
+    hasOverlayPanelStatusCredentials,
     hasOverlayPollCredentials,
+    overlayPanelSessionKey,
     overlaySessionKey,
     resolveOverlayPollSession
 } from '@/features/overlay/lib/credentials';
@@ -37,8 +39,21 @@ describe('overlay credentials', () => {
         expect(hasOverlayPollCredentials({ apiKey: 'key' })).toBe(false);
     });
 
+    it('hasOverlayPanelStatusCredentials acepta sesión de panel sin overlayToken', () => {
+        expect(hasOverlayPanelStatusCredentials(null)).toBe(false);
+        expect(hasOverlayPanelStatusCredentials({ userId: '123' })).toBe(true);
+        expect(hasOverlayPanelStatusCredentials({ apiKey: 'key' })).toBe(true);
+        expect(hasOverlayPanelStatusCredentials({ overlayToken: 'tok' })).toBe(true);
+    });
+
     it('overlaySessionKey usa solo overlayToken', () => {
         expect(overlaySessionKey({ overlayToken: 'abc' })).toBe('abc');
         expect(overlaySessionKey({ apiKey: 'key' })).toBe('');
+    });
+
+    it('overlayPanelSessionKey prioriza userId del panel', () => {
+        expect(overlayPanelSessionKey({ userId: '205997464', apiKey: 'key' })).toBe('205997464');
+        expect(overlayPanelSessionKey({ overlayToken: 'tok' })).toBe('tok');
+        expect(overlayPanelSessionKey({})).toBe('');
     });
 });

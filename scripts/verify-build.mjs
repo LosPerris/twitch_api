@@ -42,11 +42,19 @@ for (const file of htmlFiles) {
     }
 }
 
-const csp = vercel.headers
-    ?.flatMap((entry) => entry.headers ?? [])
-    .find((header) => header.key === 'Content-Security-Policy')?.value ?? '';
+const cspHeaders = (vercel.headers ?? [])
+    .flatMap((entry) => (entry.headers ?? []).map((header) => ({ source: entry.source, ...header })))
+    .filter((header) => header.key === 'Content-Security-Policy');
+const csp = cspHeaders[0]?.value ?? '';
 for (const host of ['cdnjs.cloudflare.com', 'unpkg.com', 'cdn.jsdelivr.net']) {
     if (csp.includes(host)) failures.push(`unused CSP host remains: ${host}`);
+}
+for (const header of cspHeaders) {
+    if (!header.value.includes("media-src") || !header.value.includes('*.cloudfront.net')) {
+        failures.push(
+            `CSP for ${header.source} must allow media-src CloudFront (shoutout clip MP4s)`
+        );
+    }
 }
 
 const imageCache = vercel.headers?.find((entry) => entry.source === '/img/:path*')
