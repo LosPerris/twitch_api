@@ -6,6 +6,11 @@ api/_bundle/
 .env
 .env.*
 !.env.example
+*.pem
+*.p12
+*.pfx
+credentials.json
+**/service-account*.json
 
 # Test artifacts
 test-results/
@@ -29,3 +34,12 @@ FUTUROS.md
 .vscode/
 .cursor/
 .vercel
+
+# Auditorías / artefactos locales (nunca a GitHub)
+/security-audit-skill/
+**/FINDINGS-DETAIL.md
+**/NEEDS-VALIDATION.md
+# Evitar copiar run-* de auditorías dentro del árbol
+**/run-metadata.json
+**/coverage-ledger.json
+**/findings.json
