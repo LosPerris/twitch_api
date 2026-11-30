@@ -4,6 +4,7 @@ import {
     shouldShowRouletteOverlay,
     shouldShowTrendsOverlay,
     shouldShowQuestionsOverlay,
+    shouldShowShoutoutOverlay,
     ROULETTE_OVERLAY_WINNER_MS,
     TRENDS_OVERLAY_RESULTS_MS,
     OVERLAY_POLL_IDLE_MS,
@@ -11,11 +12,16 @@ import {
     OVERLAY_POLL_QUESTIONS_MS,
     OVERLAY_POLL_ROULETTE_MS,
     OVERLAY_POLL_SPINNING_MS,
+    OVERLAY_POLL_SHOUTOUT_MS,
     resolveOverlayPollIntervalMs,
     updateOverlayPollAnchors,
     type OverlayPollAnchors
 } from '@/features/overlay/lib/overlayStateUtils';
-import type { RouletteOverlayState, TrendsOverlayState } from '@/features/overlay/lib/types';
+import type {
+    RouletteOverlayState,
+    ShoutoutOverlayState,
+    TrendsOverlayState
+} from '@/features/overlay/lib/types';
 
 describe('overlayStateUtils', () => {
     it('overlayStateFingerprint ignora updatedAt', () => {
@@ -391,6 +397,46 @@ describe('overlayStateUtils', () => {
         const live = { ...idle, isActive: true };
         expect(resolveOverlayPollIntervalMs('questions', live, Date.now(), anchors)).toBe(
             OVERLAY_POLL_QUESTIONS_MS
+        );
+    });
+
+    it('shouldShowShoutoutOverlay respeta durationMs', () => {
+        const now = 1_000_000;
+        const state: ShoutoutOverlayState = {
+            enabled: true,
+            clipMode: 'most_viewed',
+            lastShoutout: {
+                id: '1',
+                clipId: 'ClipA',
+                videoUrl: 'https://d1example.cloudfront.net/x/index.mp4?sig=a&token=b',
+                login: 'x',
+                displayName: 'X',
+                gameName: 'Game',
+                durationMs: 10_000,
+                at: now - 5_000
+            },
+            updatedAt: now
+        };
+        expect(shouldShowShoutoutOverlay(state, now)).toBe(true);
+        expect(shouldShowShoutoutOverlay(state, now + 6_000)).toBe(false);
+    });
+
+    it('resolveOverlayPollIntervalMs shoutout siempre poll corto', () => {
+        const anchors: OverlayPollAnchors = {
+            winnerShownAt: null,
+            trendsEndedAt: null,
+            lastSpinSeq: -1,
+            wasTracking: false
+        };
+        const now = Date.now();
+        const idle: ShoutoutOverlayState = {
+            enabled: true,
+            clipMode: 'random',
+            lastShoutout: null,
+            updatedAt: now
+        };
+        expect(resolveOverlayPollIntervalMs('shoutout', idle, now, anchors)).toBe(
+            OVERLAY_POLL_SHOUTOUT_MS
         );
     });
 });

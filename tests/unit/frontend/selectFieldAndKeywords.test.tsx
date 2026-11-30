@@ -6,7 +6,7 @@ import {
     normalizeChatKeyword
 } from '@/features/tools/lib/normalizeChatKeyword';
 
-describe('frontend behavior fixes', () => {
+describe('SelectField + chat keywords', () => {
     it('SelectField usa dropdown propio legible y dispara onChange', () => {
         const onChange = jest.fn();
         render(

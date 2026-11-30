@@ -97,6 +97,40 @@ describe('overlay state controller', () => {
         expect(res.json).toHaveBeenCalledWith({ success: true });
     });
 
+    it('putOverlayState shoutout ignores client lastShoutout', async () => {
+        (cacheService.get as jest.Mock).mockResolvedValueOnce({
+            enabled: true,
+            lastShoutout: { id: 'bot-clip', videoUrl: 'https://d1.example.cloudfront.net/a.mp4' }
+        });
+
+        const req = mockReq({
+            params: { tool: 'shoutout' },
+            body: {
+                state: {
+                    enabled: true,
+                    lastShoutout: {
+                        id: 'evil',
+                        videoUrl: 'https://evil.cloudfront.net/malware.mp4'
+                    }
+                }
+            }
+        });
+        const res = mockRes();
+
+        await putOverlayState(req, res);
+
+        expect(cacheService.set).toHaveBeenCalledWith(
+            'overlay:state:user-123:shoutout',
+            expect.objectContaining({
+                lastShoutout: {
+                    id: 'bot-clip',
+                    videoUrl: 'https://d1.example.cloudfront.net/a.mp4'
+                }
+            }),
+            expect.any(Number)
+        );
+    });
+
     it('createOverlayLink returns overlay URL with overlayToken', async () => {
         const req = mockReq({
             body: { tool: 'trends' }

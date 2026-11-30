@@ -33,6 +33,10 @@ jest.mock('../../backend/src/features/integrations/streamelements.service', () =
     getStreamElementsWatchtime: jest.fn()
 }));
 
+jest.mock('../../backend/src/features/commands/shoutoutOverlay.service', () => ({
+    publishShoutoutOverlay: jest.fn().mockResolvedValue('disabled')
+}));
+
 import * as dbService from '../../backend/src/core/database/dbService';
 import * as apiService from '../../backend/src/features/twitch/twitch.service';
 import * as cacheService from '../../backend/src/core/database/cacheService';
@@ -44,6 +48,7 @@ import {
     watchtime
 } from '../../backend/src/features/commands/commands.controller';
 import { getStreamElementsWatchtime } from '../../backend/src/features/integrations/streamelements.service';
+import { publishShoutoutOverlay } from '../../backend/src/features/commands/shoutoutOverlay.service';
 import { AuthenticatedRequest } from '@/types/twitch';
 
 const mockReq = (overrides = {}) =>
@@ -323,6 +328,7 @@ describe('commandsController', () => {
             expect(res.send).toHaveBeenCalledWith(
                 'TargetUser/TargetUser Chess/Chess https://twitch.tv/TargetUser/https://twitch.tv/TargetUser'
             );
+            expect(publishShoutoutOverlay).toHaveBeenCalled();
         });
     });
 

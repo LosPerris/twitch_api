@@ -23,8 +23,9 @@ describe('shoutout HUD offsets', () => {
         ).toEqual({ x: 40, y: 60 });
     });
 
-    it('snap magnético a guías 12/50/88', () => {
-        expect(snapHudOffset({ x: 14, y: 48 })).toEqual({ x: 12, y: 50 });
+    it('snap magnético suave a 8/50/92; el hueco cerca del borde queda libre', () => {
+        expect(snapHudOffset({ x: 9, y: 49 })).toEqual({ x: 8, y: 50 });
+        expect(snapHudOffset({ x: 14, y: 14 })).toEqual({ x: 14, y: 14 });
         expect(snapHudOffset({ x: 30, y: 30 })).toEqual({ x: 30, y: 30 });
     });
 
