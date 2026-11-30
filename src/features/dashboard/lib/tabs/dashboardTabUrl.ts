@@ -32,18 +32,6 @@ const VALID_TABS: ReadonlySet<DashboardTab> = new Set([
     'settings'
 ]);
 
-/**
- * Herramientas de bits: `/dashboard/bits/{slug}`.
- * El id interno de la pestaña no cambia; así se pueden sumar variaciones sin romper el panel.
- */
-const BITS_TOOL_SLUGS: Record<string, DashboardTab> = {
-    roulette: 'bitsRoulette'
-};
-
-const BITS_TAB_SLUG: Partial<Record<DashboardTab, string>> = {
-    bitsRoulette: 'roulette'
-};
-
 /** Alertas de eventos: `/dashboard/alerts/{slug}`. */
 const ALERTS_TOOL_SLUGS: Record<string, DashboardTab> = {
     follow: 'alertFollow',
@@ -87,18 +75,17 @@ function isBareDashboardPath(pathname: string): boolean {
     return pathname === base || pathname === `${base}/`;
 }
 
-/** Path canónico de una pestaña. Bits vive en `/dashboard/bits/roulette`. */
+/** Path canónico de una pestaña. Bits vive en `/dashboard/bits`. */
 export function dashboardTabPath(tab: DashboardTab): string {
     const base = getDashboardBasePath();
     if (tab === 'home') return base;
-    const bitsSlug = BITS_TAB_SLUG[tab];
-    if (bitsSlug) return `${base}/bits/${bitsSlug}`;
+    if (tab === 'bitsRoulette') return `${base}/bits`;
     const alertsSlug = ALERTS_TAB_SLUG[tab];
     if (alertsSlug) return `${base}/alerts/${alertsSlug}`;
     return `${base}/${tab}`;
 }
 
-/** Lee la pestaña desde el path (`/dashboard/followage`, `/dashboard/bits/roulette`). */
+/** Lee la pestaña desde el path (`/dashboard/followage`, `/dashboard/bits`). */
 export function parseTabFromPathname(pathname: string): DashboardTab | null {
     const base = getDashboardBasePath();
     if (isBareDashboardPath(pathname)) return 'home';
@@ -111,7 +98,8 @@ export function parseTabFromPathname(pathname: string): DashboardTab | null {
     if (!segment) return 'home';
 
     if (segment === 'bits') {
-        return BITS_TOOL_SLUGS[segments[1] ?? ''] ?? null;
+        // Solo `/dashboard/bits` (sin sub-rutas)
+        return segments.length === 1 ? 'bitsRoulette' : null;
     }
 
     if (segment === 'alerts') {
@@ -192,7 +180,7 @@ export function setTabInUrl(
 
     if (tab === 'home') {
         url.pathname = base;
-    } else if (BITS_TAB_SLUG[tab] || ALERTS_TAB_SLUG[tab]) {
+    } else if (tab === 'bitsRoulette' || ALERTS_TAB_SLUG[tab]) {
         url.pathname = dashboardTabPath(tab);
     } else if (tab === 'settings') {
         const fromPath = parseSettingsTabFromLocation(url.pathname, url.search);

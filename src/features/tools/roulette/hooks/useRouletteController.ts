@@ -322,6 +322,42 @@ export function useRouletteController({
         setWinnerHistory([]);
     }, [session.userId]);
 
+    const resetAll = useCallback(() => {
+        spinMetaRef.current = null;
+        targetRotationRef.current = undefined;
+        spinDurationRef.current = undefined;
+        spinSeqRef.current += 1;
+        setSpinSeq(spinSeqRef.current);
+
+        setIsOpen(false);
+        setIsSpinning(false);
+        isSpinningRef.current = false;
+        setWinner(null);
+        setLastSpinCount(0);
+        setWheelTransition('none');
+        setWheelRotation(0);
+        wheelTransitionRef.current = 'none';
+        wheelRotationRef.current = 0;
+
+        resetChattersForOpen();
+        clearWinnerHistory(session.userId);
+        setWinnerHistory([]);
+
+        emitState({
+            isOpen: false,
+            isSpinning: false,
+            winner: null,
+            lastSpinCount: 0,
+            chatters: [],
+            wheelRotation: 0,
+            wheelTransition: 'none',
+            spinSeq: spinSeqRef.current,
+            targetRotation: undefined,
+            spinDuration: undefined
+        });
+        showToast(gTRef.current.rouletteReset, 'info');
+    }, [emitState, resetChattersForOpen, session.userId, showToast]);
+
     useEffect(() => {
         if (!session.userId) return;
         setAnnounceWinnerInChat(readAnnounceWinnerPref(session.userId));
@@ -356,6 +392,7 @@ export function useRouletteController({
         keyword,
         winnerHistory,
         clearHistory,
+        resetAll,
         wheelRotation,
         wheelTransition,
         spinSeq,

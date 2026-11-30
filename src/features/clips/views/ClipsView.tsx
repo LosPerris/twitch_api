@@ -4,13 +4,17 @@ import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import {
     panelCard,
     fadeIn,
-    textInput,
-    hoverSubtleControl,
     hoverSubtleBorderedRow,
     btnSecondary
 } from '@/core/utils/tw';
 import { subtleIcon } from '@/shared/ui/subtleAccents';
 import { ClipPlayerOverlay } from '@/features/clips/components/ClipPlayerOverlay';
+import { ClipCard } from '@/features/clips/components/ClipCard';
+import {
+    CLIPS_GRID,
+    CLIP_TOOLBAR_BTN,
+    CLIPS_SEARCH
+} from '@/features/clips/components/clipsUi';
 import { SelectField } from '@/shared/ui/SelectField';
 import { ClipCommandView } from '@/features/clips/views/ClipCommandView';
 import {
@@ -23,71 +27,15 @@ import { SimpleEmptyState } from '@/shared/ui/SimpleEmptyState';
 import {
     Star,
     RotateCw,
-    Link as LinkIcon,
     Images,
     Search,
-    Play,
-    Download,
-    FileSpreadsheet,
-    ExternalLink
+    FileSpreadsheet
 } from 'lucide-react';
-import { useTranslation, getBcp47 } from '@/core/i18n/I18nContext';
-import { formatDate } from '@/core/utils/utils';
-import { ITEMS_PER_PAGE, useClips, type Clip } from '@/features/clips/hooks/useClips';
-import {
-    buildClipVodUrl,
-    formatClipDuration
-} from '@/features/clips/lib/clipMedia';
-
-const CLIPS_GRID =
-    'grid grid-cols-4 gap-5 max-[900px]:grid-cols-3 max-[600px]:grid-cols-2 max-[400px]:grid-cols-1';
-
-const CLIP_CARD =
-    'group/card relative overflow-hidden rounded-xl border border-border-strong bg-bg-secondary transition-all duration-200 hover:border-border-subtle hover:bg-text-main/[0.03]';
-
-const CLIP_OVERLAY_BTN =
-    'flex h-7 w-7 items-center justify-center rounded-md bg-black/40 text-white/70 backdrop-blur-[2px] transition hover:bg-primary/20 hover:text-white';
-
-const CLIP_TOOLBAR_BTN = (active = false) =>
-    `flex h-8 w-8 items-center justify-center rounded-md border transition ${
-        active
-            ? 'border-primary/40 bg-primary/15 text-primary'
-            : `border-border-strong bg-text-main/5 text-text-muted ${hoverSubtleControl} hover:text-text-main`
-    }`;
-
-const CLIPS_SEARCH = `${textInput} pl-9`;
-
-interface ClipThumbnailProps {
-    src: string;
-    alt?: string;
-    isAboveFold?: boolean;
-    isPriority?: boolean;
-}
-
-function ClipThumbnail({ src, alt = '', isAboveFold = false, isPriority = false }: ClipThumbnailProps) {
-    const [isLoaded, setIsLoaded] = useState(false);
-
-    return (
-        <div className="relative aspect-video w-full overflow-hidden bg-bg-secondary">
-            {!isLoaded && (
-                <div className="absolute inset-0 animate-pulse bg-text-main/5" />
-            )}
-            <img
-                src={src}
-                alt={alt}
-                loading={isAboveFold ? 'eager' : 'lazy'}
-                fetchPriority={isPriority ? 'high' : undefined}
-                onLoad={() => setIsLoaded(true)}
-                className={`aspect-video w-full object-cover transition-all duration-500 ease-out group-hover/card:scale-105 group-hover/card:brightness-[0.9] ${
-                    isLoaded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-95 blur-[2px]'
-                }`}
-            />
-        </div>
-    );
-}
+import { useTranslation } from '@/core/i18n/I18nContext';
+import { useClips, type Clip } from '@/features/clips/hooks/useClips';
 
 export function ClipsView({ active = true }: { active?: boolean }) {
-    const { t, locale } = useTranslation();
+    const { t } = useTranslation();
     const clipsT = t.clips;
     const {
         CLIPS_SORT_OPTIONS,
@@ -244,146 +192,18 @@ export function ClipsView({ active = true }: { active?: boolean }) {
                     ) : (
                         <>
                             <div className={CLIPS_GRID}>
-                                {visible.map((clip, index) => {
-                                    const isFav = favorites.includes(clip.id);
-                                    const bcp47 = getBcp47(locale);
-                                    const viewsStr =
-                                        clip.view_count != null
-                                            ? clip.view_count.toLocaleString(bcp47)
-                                            : '0';
-                                    const dateStr = formatDate(clip.created_at ?? '', locale);
-                                    const durationStr = formatClipDuration(clip.duration);
-                                    const vodUrl = buildClipVodUrl(clip.video_id, clip.vod_offset);
-                                    const isAboveFold = index < 6;
-
-                                    return (
-                                        <article
-                                            key={clip.id}
-                                            className={`${CLIP_CARD} animate-reveal-card opacity-0`}
-                                            style={{ animationDelay: `${(index % ITEMS_PER_PAGE) * 60}ms` }}
-                                        >
-                                            <div className="relative">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openClipPlayer(clip)}
-                                                    className="group/thumb relative block w-full cursor-pointer border-none bg-transparent p-0 text-left"
-                                                    aria-label={clipsT.playClip(clip.title ?? clip.id)}
-                                                >
-                                                    {clip.thumbnail_url ? (
-                                                        <>
-                                                            <ClipThumbnail
-                                                                src={clip.thumbnail_url}
-                                                                alt=""
-                                                                isAboveFold={isAboveFold}
-                                                                isPriority={index === 0}
-                                                            />
-                                                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover/card:opacity-100">
-                                                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white/85 backdrop-blur-[2px]">
-                                                                    <Play
-                                                                        className="ml-0.5 h-3.5 w-3.5"
-                                                                        fill="currentColor"
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                        </>
-                                                    ) : (
-                                                        <div className="flex aspect-video w-full items-center justify-center bg-black/30 text-[0.75rem] font-medium text-text-muted">
-                                                            {clipsT.viewClip}
-                                                        </div>
-                                                    )}
-                                                </button>
-
-                                                {durationStr ? (
-                                                    <span className="pointer-events-none absolute bottom-2 left-2 z-[1] rounded bg-black/65 px-1.5 py-0.5 font-mono text-[0.65rem] text-white">
-                                                        {durationStr}
-                                                    </span>
-                                                ) : null}
-
-                                                <div className="absolute top-2 right-2 z-[2] flex flex-wrap justify-end gap-1 opacity-0 transition duration-200 group-hover/card:opacity-100">
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            void downloadClip(clip);
-                                                        }}
-                                                        title={clipsT.download}
-                                                        className={CLIP_OVERLAY_BTN}
-                                                    >
-                                                        <Download className="h-3.5 w-3.5" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            toggleFavorite(clip.id);
-                                                        }}
-                                                        title={clipsT.favorite}
-                                                        aria-pressed={isFav}
-                                                        className={`${CLIP_OVERLAY_BTN} ${isFav ? 'text-primary' : ''}`}
-                                                    >
-                                                        <Star
-                                                            className={`h-3.5 w-3.5 ${isFav ? 'fill-current' : ''}`}
-                                                        />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            void copyUrl(clip.url);
-                                                        }}
-                                                        title={clipsT.copyLink}
-                                                        className={CLIP_OVERLAY_BTN}
-                                                    >
-                                                        <LinkIcon className="h-3.5 w-3.5" />
-                                                    </button>
-                                                </div>
-
-                                                {isFav ? (
-                                                    <Star
-                                                        className="pointer-events-none absolute top-2 right-2 z-[1] h-3.5 w-3.5 fill-primary/80 text-primary/80 opacity-70 group-hover/card:opacity-0"
-                                                        aria-hidden
-                                                    />
-                                                ) : null}
-                                            </div>
-
-                                            <div className="p-3">
-                                                <a
-                                                    href={clip.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="mb-1 block truncate text-[0.8125rem] font-semibold text-text-main no-underline transition-colors hover:text-brand-text hover:underline"
-                                                    title={clip.title ?? clipsT.untitled}
-                                                >
-                                                    {clip.title ?? clipsT.untitled}
-                                                </a>
-                                                {clip.creator_name ? (
-                                                    <p className="mb-1.5 truncate text-[0.6875rem] text-text-muted">
-                                                        {clipsT.byCreator.replace('{name}', clip.creator_name)}
-                                                    </p>
-                                                ) : null}
-                                                <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-text-muted">
-                                                    <span className="truncate">{viewsStr} {clipsT.views}</span>
-                                                    <span className="flex shrink-0 items-center gap-1.5">
-                                                        <span>{dateStr}</span>
-                                                        {vodUrl ? (
-                                                            <a
-                                                                href={vodUrl}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                title={clipsT.openVod}
-                                                                aria-label={clipsT.openVod}
-                                                                className="inline-flex text-text-muted transition hover:text-brand-text"
-                                                                onClick={(e) => e.stopPropagation()}
-                                                            >
-                                                                <ExternalLink className="h-3 w-3" />
-                                                            </a>
-                                                        ) : null}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    );
-                                })}
+                                {visible.map((clip, index) => (
+                                    <ClipCard
+                                        key={clip.id}
+                                        clip={clip}
+                                        index={index}
+                                        isFav={favorites.includes(clip.id)}
+                                        onPlay={openClipPlayer}
+                                        onDownload={(c) => void downloadClip(c)}
+                                        onToggleFavorite={toggleFavorite}
+                                        onCopyUrl={copyUrl}
+                                    />
+                                ))}
                             </div>
                             {hasMore && (
                                 <button

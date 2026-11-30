@@ -163,9 +163,7 @@ export class TabSyncService {
         if (this.isLeader) {
             try {
                 this.channel.postMessage({ type: 'LEADER_RESIGNED' });
-            } catch {
-                /* ignore */
-            }
+            } catch { /* ignore */ }
         }
 
         this.destroyed = true;

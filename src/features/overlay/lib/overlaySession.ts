@@ -14,9 +14,7 @@ export function getOverlayTokenFromPage(): string | null {
             const parsed = JSON.parse(raw) as { overlayToken?: string };
             if (parsed.overlayToken?.trim()) return parsed.overlayToken.trim();
         }
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 
     return null;
 }
@@ -40,9 +38,7 @@ export function stripOverlayTokenFromUrl(): void {
         const qs = url.searchParams.toString();
         const next = qs ? `${url.pathname}?${qs}${url.hash}` : `${url.pathname}${url.hash}`;
         window.history.replaceState({}, '', next);
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }
 
 export function saveOverlayStoredSession(session: Session): void {

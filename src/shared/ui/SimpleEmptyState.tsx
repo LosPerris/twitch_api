@@ -10,7 +10,6 @@ type SimpleEmptyStateProps = {
     className?: string;
 };
 
-/** Empty simple: icono + una línea (y opcional subtítulo/CTA) centrados. */
 export function SimpleEmptyState({
     icon: Icon,
     label,

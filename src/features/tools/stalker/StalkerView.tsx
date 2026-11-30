@@ -4,10 +4,18 @@ import { API_ENDPOINTS, IGNORED_BOTS } from '@/core/config/config';
 import { authHeaders, apiFetch, withApiCredentials } from '@/core/auth';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useTmiChat } from '@/features/chat/hooks/useTmiChat';
-import { cache, CACHE_TTL } from '@/core/cache/cacheService';
+import { cache, CACHE_TTL } from '@/core/cache/clientMemoryCache';
 import { chatLogStore } from '@/features/chat/lib/chatLogStore';
 import type { StalkerUser, TwitchUser } from '@/core/types/twitch';
-import { fadeIn, hoverSubtleBorderedRow, hoverSubtleRowBg, toolPanelShell, toolConfigInput, toolHeaderIconBtn } from '@/core/utils/tw';
+import {
+    fadeIn,
+    hoverSubtleBorderedRow,
+    hoverSubtleRowBg,
+    toolPanelShell,
+    toolConfigInput,
+    toolHeaderIconBtn,
+    toolHeaderDivider
+} from '@/core/utils/tw';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 import { UserInspectModal } from '@/features/tools/stalker/UserInspectModal';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
@@ -215,42 +223,7 @@ export function StalkerView({ active = true }: { active?: boolean }) {
                     icon={Users}
                     title={stalker.title}
                     description={stalker.info}
-                    status={
-                        <span
-                            className={`inline-flex items-center gap-1.5 text-[0.8125rem] ${scanning ? 'text-success' : 'text-text-muted'}`}
-                        >
-                            {scanning ? (
-                                <>
-                                    <InlineIcon icon={Radio} className="animate-pulse" />
-                                    {stalker.toasts.started}
-                                </>
-                            ) : (
-                                <>
-                                    <InlineIcon icon={Pause} className="text-text-muted opacity-70" />
-                                    {stalker.toasts.paused}
-                                </>
-                            )}
-                        </span>
-                    }
-                    primaryAction={
-                        <button
-                            type="button"
-                            onClick={() => void toggleScan()}
-                            title={scanning ? stalker.btnPause : stalker.btnStart}
-                            aria-label={scanning ? stalker.btnPause : stalker.btnStart}
-                            className={`${toolHeaderIconBtn} ${
-                                scanning
-                                    ? 'text-warning hover:bg-warning/10'
-                                    : 'text-success hover:bg-success/10'
-                            }`}
-                        >
-                            {scanning ? (
-                                <Pause className="size-4 shrink-0" />
-                            ) : (
-                                <Play className="size-4 shrink-0" />
-                            )}
-                        </button>
-                    }
+                    status={<InfoTooltip text={stalker.tooltip} />}
                     config={
                         <div className="relative w-[220px] max-w-full max-md:w-full">
                             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted" />
@@ -266,6 +239,22 @@ export function StalkerView({ active = true }: { active?: boolean }) {
                     }
                     trailing={
                         <>
+                            <span
+                                className={`inline-flex items-center gap-1.5 text-[0.8125rem] ${scanning ? 'text-success' : 'text-text-muted'}`}
+                            >
+                                {scanning ? (
+                                    <>
+                                        <InlineIcon icon={Radio} className="animate-pulse" />
+                                        {stalker.toasts.started}
+                                    </>
+                                ) : (
+                                    <>
+                                        <InlineIcon icon={Pause} className="text-text-muted opacity-70" />
+                                        {stalker.toasts.paused}
+                                    </>
+                                )}
+                            </span>
+                            <span className={toolHeaderDivider} aria-hidden />
                             <button
                                 type="button"
                                 onClick={() => {
@@ -280,7 +269,23 @@ export function StalkerView({ active = true }: { active?: boolean }) {
                             >
                                 <RotateCw className="size-4 shrink-0" />
                             </button>
-                            <InfoTooltip text={stalker.tooltip} />
+                            <button
+                                type="button"
+                                onClick={() => void toggleScan()}
+                                title={scanning ? stalker.btnPause : stalker.btnStart}
+                                aria-label={scanning ? stalker.btnPause : stalker.btnStart}
+                                className={`${toolHeaderIconBtn} ${
+                                    scanning
+                                        ? 'text-warning hover:bg-warning/10'
+                                        : 'text-success hover:bg-success/10'
+                                }`}
+                            >
+                                {scanning ? (
+                                    <Pause className="size-4 shrink-0" />
+                                ) : (
+                                    <Play className="size-4 shrink-0" />
+                                )}
+                            </button>
                         </>
                     }
                 />

@@ -156,6 +156,8 @@ commands: {
                     sectionPresets: 'Preset',
                     sectionMessage: 'Message',
                     elements: 'Elements',
+                    toggleOn: 'On',
+                    toggleOff: 'Off',
                     showLogo: 'Logo',
                     showGame: 'Game',
                     showBoxArt: 'Cover',

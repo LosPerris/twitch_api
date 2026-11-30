@@ -1,7 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, FileBarChart, HelpCircle, Terminal } from 'lucide-react';
-import { useRequiredSession } from '@/core/session/useSession';
-import { useTranslation, getBcp47 } from '@/core/i18n/I18nContext';
 import {
     btnSecondary,
     fadeIn,
@@ -12,145 +9,42 @@ import {
 } from '@/core/utils/tw';
 import { PanelLoadError } from '@/shared/ui/PanelLoadError';
 import { ReportsSkeleton, ReportsArticleSkeleton } from '@/shared/ui/skeletons/ReportsSkeleton';
-import { SplitFormatDownload, type DownloadFormat } from '@/shared/ui/SplitFormatDownload';
+import { SplitFormatDownload } from '@/shared/ui/SplitFormatDownload';
 import { navigateDashboard } from '@/features/dashboard/lib/tabs/dashboardPanelEvents';
 import { ReportsHowItWorksSheet } from './ReportsHowItWorksSheet';
-import {
-    ensureMonthlyReport,
-    fetchMonthlyReport,
-    fetchMonthlyReports,
-    type MonthlyReportDetail,
-    type MonthlyReportListItem
-} from './reportsApi';
 import {
     buildMonthlyReportCsv,
     buildMonthlyReportHtml,
     downloadTextFile
 } from './reportDownload';
-import { formatMonthLabel as formatMonthLabelBase } from '@/core/utils/formatYearMonth';
-
-function readMonthFromUrl(): string | null {
-    if (typeof window === 'undefined') return null;
-    const month = new URLSearchParams(window.location.search).get('month');
-    return month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : null;
-}
-
-function formatMonthLabel(yearMonth: string, locale: string): string {
-    return formatMonthLabelBase(yearMonth, locale, { capitalize: true });
-}
-
-function formatMonthShort(yearMonth: string, locale: string): string {
-    const [y, m] = yearMonth.split('-').map(Number);
-    const date = new Date(Date.UTC(y, m - 1, 1));
-    const raw = new Intl.DateTimeFormat(locale, {
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'UTC'
-    }).format(date);
-    return raw.charAt(0).toUpperCase() + raw.slice(1);
-}
+import { formatMonthLabel, formatMonthShort } from './reportMonthFormat';
+import { ReportDetailList } from './ReportDetailList';
+import { useReportsView } from './useReportsView';
 
 /**
  * Archivo de meses cerrados (carta/informe), no panel de métricas en vivo.
  */
 export function ReportsView({ active }: { active: boolean }) {
-    const session = useRequiredSession();
-    const { t, locale } = useTranslation();
-    const bcp47 = getBcp47(locale);
-    const rT = t.reports;
-    const [list, setList] = useState<MonthlyReportListItem[]>([]);
-    const [selected, setSelected] = useState<string | null>(null);
-    const [detail, setDetail] = useState<MonthlyReportDetail | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [detailLoading, setDetailLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [downloadFormat, setDownloadFormat] = useState<DownloadFormat>('html');
-    const [howItWorksOpen, setHowItWorksOpen] = useState(false);
-
-    // session cambia de identidad en validate/refresh; solo el userId debe disparar recargas.
-    const sessionRef = useRef(session);
-    sessionRef.current = session;
-    const sessionKey = session.userId ?? '';
-    const loadErrorRef = useRef(rT.loadError);
-    loadErrorRef.current = rT.loadError;
-    const listRef = useRef(list);
-    listRef.current = list;
-    const detailRef = useRef(detail);
-    detailRef.current = detail;
-    const loadedForUserRef = useRef<string | null>(null);
-
-    const loadList = useCallback(async () => {
-        const silent = listRef.current.length > 0;
-        if (!silent) setLoading(true);
-        setError(null);
-        try {
-            try {
-                await ensureMonthlyReport(sessionRef.current);
-            } catch {
-                /* listar igual si ensure falla (429/red/migración) */
-            }
-            const reports = await fetchMonthlyReports(sessionRef.current);
-            setList(reports);
-            setSelected((prev) => {
-                const fromUrl = readMonthFromUrl();
-                if (fromUrl && reports.some((r) => r.yearMonth === fromUrl)) return fromUrl;
-                if (prev && reports.some((r) => r.yearMonth === prev)) return prev;
-                return reports[0]?.yearMonth ?? null;
-            });
-            loadedForUserRef.current = sessionKey;
-        } catch (e) {
-            setError(e instanceof Error ? e.message : loadErrorRef.current);
-        } finally {
-            setLoading(false);
-        }
-    }, [sessionKey]);
-
-    useEffect(() => {
-        if (!active) return;
-        // Keep-alive: no volver a pedir la lista al reentrar al tab.
-        if (loadedForUserRef.current === sessionKey) return;
-        void loadList();
-    }, [active, sessionKey, loadList]);
-
-    useEffect(() => {
-        if (!active || !selected) return;
-        // Ya tenemos el detalle de este mes (p. ej. al volver al tab): no parpadear.
-        if (detailRef.current?.yearMonth === selected) return;
-
-        let cancelled = false;
-        setDetailLoading(true);
-        void fetchMonthlyReport(sessionRef.current, selected)
-            .then((data) => {
-                if (!cancelled) setDetail(data);
-            })
-            .catch((e) => {
-                if (!cancelled) {
-                    setDetail(null);
-                    setError(e instanceof Error ? e.message : loadErrorRef.current);
-                }
-            })
-            .finally(() => {
-                if (!cancelled) setDetailLoading(false);
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, [active, selected, sessionKey]);
-
-    const latestYearMonth = list[0]?.yearMonth ?? null;
-    const isLatest = Boolean(selected && latestYearMonth && selected === latestYearMonth);
-
-    const monthLabel = useMemo(
-        () => (selected ? formatMonthLabel(selected, bcp47) : rT.title),
-        [selected, bcp47, rT.title]
-    );
-
-    const selectMonth = (yearMonth: string) => {
-        setSelected(yearMonth);
-        const url = new URL(window.location.href);
-        url.searchParams.set('month', yearMonth);
-        history.replaceState({}, '', `${url.pathname}${url.search}`);
-    };
+    const {
+        session,
+        t,
+        bcp47,
+        rT,
+        list,
+        selected,
+        detail,
+        loading,
+        detailLoading,
+        error,
+        loadList,
+        selectMonth,
+        isLatest,
+        monthLabel,
+        downloadFormat,
+        setDownloadFormat,
+        howItWorksOpen,
+        setHowItWorksOpen
+    } = useReportsView(active);
 
     const onDownload = () => {
         if (!detail) return;
@@ -406,42 +300,5 @@ export function ReportsView({ active }: { active: boolean }) {
         </div>
         <ReportsHowItWorksSheet open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
         </>
-    );
-}
-
-function ReportDetailList({
-    title,
-    hint,
-    empty,
-    items
-}: {
-    title: string;
-    hint: string;
-    empty: string;
-    items: Array<{ name: string; meta: string }>;
-}) {
-    return (
-        <div>
-            <h4 className="text-[0.8rem] font-semibold text-text-main">{title}</h4>
-            <p className="mt-0.5 text-[0.72rem] text-text-muted">{hint}</p>
-            {items.length === 0 ? (
-                <p className="mt-2 text-[0.8rem] text-text-muted">{empty}</p>
-            ) : (
-                <ol className="mt-3 space-y-2">
-                    {items.map((item, i) => (
-                        <li
-                            key={item.name}
-                            className="flex items-baseline justify-between gap-3 border-b border-border-subtle/70 pb-2 text-[0.85rem] last:border-0 last:pb-0"
-                        >
-                            <span className="min-w-0 truncate text-text-main">
-                                <span className="mr-2 tabular-nums text-text-muted">{i + 1}.</span>
-                                {item.name}
-                            </span>
-                            <span className="shrink-0 text-[0.75rem] text-text-muted">{item.meta}</span>
-                        </li>
-                    ))}
-                </ol>
-            )}
-        </div>
     );
 }

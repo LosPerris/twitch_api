@@ -42,9 +42,7 @@ export function parseSettingsTabFromLocation(
 export function rememberSettingsTab(tab: SettingsTabId): void {
     try {
         sessionStorage.setItem(SETTINGS_TAB_STORAGE_KEY, tab);
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }
 
 export function readInitialSettingsTab(): SettingsTabId {
@@ -61,9 +59,7 @@ export function readInitialSettingsTab(): SettingsTabId {
     try {
         const stored = sessionStorage.getItem(SETTINGS_TAB_STORAGE_KEY);
         if (isSettingsTabId(stored)) return stored;
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
     return 'general';
 }
 

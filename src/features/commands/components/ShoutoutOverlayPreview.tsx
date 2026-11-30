@@ -31,7 +31,6 @@ import {
     HUD_SNAP_GUIDES,
     frameAlignClass,
     cornerRadiusClass,
-    avatarShapeClass,
     animDurationMs,
     animClassName,
     type ShoutoutAnimMode
@@ -40,6 +39,8 @@ import {
     ShoutoutHudLayers,
     type ShoutoutHudLayerId
 } from '@/features/commands/components/ShoutoutHudLayers';
+import { ShoutoutFallbackStage } from '@/features/commands/components/ShoutoutFallbackStage';
+import { SegmentToggle } from '@/shared/ui/SegmentToggle';
 import { btnSecondary } from '@/core/utils/tw';
 import { staticPath } from '@/core/config/paths';
 
@@ -439,31 +440,18 @@ export function ShoutoutOverlayPreview({
         <div className="flex flex-col gap-3">
             <style>{PREVIEW_CSS}</style>
 
-            <div className="inline-flex h-8 w-full rounded-lg border border-border-subtle bg-bg-secondary p-0.5 text-[0.7rem]">
-                <button
-                    type="button"
-                    onClick={() => setPreviewMode('clip')}
-                    className={`flex-1 rounded-md font-medium transition ${
-                        previewMode === 'clip'
-                            ? 'bg-primary/15 text-primary'
-                            : 'text-text-muted hover:text-text-main'
-                    }`}
-                >
-                    {clipModeLabel}
-                </button>
-                <button
-                    type="button"
-                    disabled={overlay.fallback === 'none'}
-                    onClick={() => setPreviewMode('fallback')}
-                    className={`flex-1 rounded-md font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                        previewMode === 'fallback'
-                            ? 'bg-primary/15 text-primary'
-                            : 'text-text-muted hover:text-text-main'
-                    }`}
-                >
-                    {fallbackModeLabel}
-                </button>
-            </div>
+            <SegmentToggle
+                value={previewMode === 'fallback' && overlay.fallback === 'none' ? 'clip' : previewMode}
+                aria-label={clipModeLabel}
+                onChange={(id) => {
+                    if (id === 'fallback' && overlay.fallback === 'none') return;
+                    setPreviewMode(id);
+                }}
+                options={[
+                    { id: 'clip', label: clipModeLabel },
+                    { id: 'fallback', label: fallbackModeLabel }
+                ]}
+            />
 
             <div
                 className="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-[#121216]"
@@ -495,44 +483,42 @@ export function ShoutoutOverlayPreview({
                         }}
                     >
                         {showFallback ? (
-                            <div
-                                key={playId}
-                                className={`absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#16161f] to-[#050508] ${mediaAnimClass}`}
-                            >
-                                {overlay.showLogo !== false ? (
-                                    <img
-                                        src={avatarSrc}
-                                        alt=""
-                                        className={`h-[18cqw] w-[18cqw] border-[0.55cqw] ${avatarShapeClass(avatarShape)} ${
-                                            avatarIsBrand
-                                                ? 'bg-[#1a1a22] object-contain p-[0.5cqw] shadow-lg'
-                                                : 'object-cover shadow-lg'
-                                        }`}
-                                        style={{ borderColor: accent }}
-                                        referrerPolicy="no-referrer"
-                                    />
-                                ) : null}
-                                <p className="text-[2.4cqw] font-bold text-white">{user}</p>
-                                {overlay.showGame !== false ? (
-                                    <p className="text-[1.7cqw] text-white/70">{gameLabel}</p>
-                                ) : null}
-                                {showBoxArt ? (
-                                    <img
-                                        src={showBoxArt}
-                                        alt=""
-                                        width={144}
-                                        height={192}
-                                        className="h-[12.5cqw] w-[9cqw] rounded-md object-cover shadow-lg ring-1 ring-white/20"
-                                        referrerPolicy="no-referrer"
-                                    />
-                                ) : null}
-                                {overlay.showMessage !== false && message ? (
-                                    <p
-                                        className="mt-[0.6cqw] max-w-[80%] rounded-[0.9cqw] px-[1.6cqw] py-[0.7cqw] text-center text-[1.7cqw] font-semibold text-white shadow"
-                                        style={{ backgroundColor: `${accent}cc` }}
-                                    >
-                                        {message}
-                                    </p>
+                            <div key={playId} className={`absolute inset-0 ${mediaAnimClass}`}>
+                                <ShoutoutFallbackStage
+                                    compact
+                                    accent={accent}
+                                    nameColor={overlay.nameColor}
+                                    gameColor={overlay.gameColor}
+                                    messageTextColor={overlay.messageTextColor}
+                                    chipColor={overlay.chipColor}
+                                    messageBgColor={overlay.messageBgColor}
+                                    displayName={user}
+                                    gameName={gameLabel}
+                                    message={message}
+                                    avatarUrl={avatarSrc}
+                                    boxArtUrl={showBoxArt}
+                                    showLogo={overlay.showLogo !== false}
+                                    showGame={overlay.showGame !== false}
+                                    showBoxArt={overlay.showBoxArt !== false}
+                                    showMessage={overlay.showMessage !== false}
+                                    boxArtSize={boxArtSize}
+                                    avatarSize={avatarSize}
+                                    avatarShape={avatarShape}
+                                    fontSize={fontSize}
+                                    hudOpacity={overlay.hudOpacity}
+                                    avatarIsBrand={avatarIsBrand}
+                                />
+                                {showProgress && !freezeMotion ? (
+                                    <div className="absolute inset-x-0 bottom-0 z-20 h-0.5 bg-white/10">
+                                        <div
+                                            className="h-full origin-left"
+                                            style={{
+                                                width: '100%',
+                                                backgroundColor: accent,
+                                                animation: `soPrevProgress ${holdWithDelay}ms linear both`
+                                            }}
+                                        />
+                                    </div>
                                 ) : null}
                             </div>
                         ) : (

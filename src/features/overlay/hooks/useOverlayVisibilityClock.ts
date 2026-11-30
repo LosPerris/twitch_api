@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import type { QuestionsOverlayState, RouletteOverlayState, TrendsOverlayState } from '@/features/overlay/lib/types';
+import type {
+    QuestionsOverlayState,
+    RouletteOverlayState,
+    ShoutoutOverlayState,
+    TrendsOverlayState
+} from '@/features/overlay/lib/types';
 import {
     ROULETTE_OVERLAY_WINNER_MS,
     shouldShowQuestionsOverlay,
     shouldShowRouletteOverlay,
+    shouldShowShoutoutOverlay,
     shouldShowTrendsOverlay,
     TRENDS_OVERLAY_RESULTS_MS
 } from '@/features/overlay/lib/overlayStateUtils';
@@ -79,4 +85,17 @@ export function useTrendsOverlayVisible(state: TrendsOverlayState): boolean {
 
 export function useQuestionsOverlayVisible(state: QuestionsOverlayState): boolean {
     return shouldShowQuestionsOverlay(state);
+}
+
+/** Visible mientras dura el último SO (clip o fallback avatar). */
+export function useShoutoutOverlayVisible(state: ShoutoutOverlayState): boolean {
+    const last = state.lastShoutout;
+    const base =
+        typeof last?.durationMs === 'number' && last.durationMs > 0 ? last.durationMs : 30_000;
+    const exitDelayMs = Math.min(5, Math.max(0, Number(state.exitDelaySec) || 0)) * 1000;
+    const duration = base + exitDelayMs;
+    const hasMedia = Boolean(last?.videoUrl || last?.avatarUrl);
+    const ticking = Boolean(last?.id && hasMedia && Date.now() - (last.at || 0) < duration);
+    const now = useVisibilityClock(ticking);
+    return shouldShowShoutoutOverlay(state, now);
 }

@@ -100,9 +100,7 @@ export function subscribeHomeDataReset(
             if (msg.data?.userId !== userId) return;
             if (msg.data?.type === 'HOME_DATA_RESET') runReset();
         };
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 
     return () => {
         window.removeEventListener(HOME_DATA_RESET_EVENT, handle);

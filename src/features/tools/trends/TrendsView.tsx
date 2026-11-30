@@ -20,11 +20,11 @@ import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayCon
 import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
 import { useOverlayPublish } from '@/features/overlay/hooks/useOverlayPublish';
 import {
-    btnSecondary,
     fadeIn,
     hoverSubtleIconBtn,
     toolPanelShell,
     toolHeaderIconBtn,
+    toolHeaderDivider,
     toolConfigControl
 } from '@/core/utils/tw';
 import { ToolPanelHeader } from '@/features/tools/components/ToolPanelHeader';
@@ -119,76 +119,67 @@ export function TrendsView({ active = true }: { active?: boolean }) {
                 icon={BarChart2}
                 title={trends.title(displayName)}
                 description={trends.info}
-                status={statusContent}
-                primaryAction={
-                    tracking ? (
-                        <div
-                            className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-1.5"
-                            role="timer"
-                            aria-live="polite"
-                            aria-label={trends.countdown(formatTrendsTime(remaining))}
-                        >
-                            <Clock className="size-4 text-warning" />
-                            <span
-                                className={`min-w-[3.5rem] text-center font-[Consolas,monospace] text-[1rem] font-bold tracking-wider text-warning ${
-                                    timerEnded ? 'opacity-60' : ''
-                                }`}
-                            >
-                                {formatTrendsTime(remaining)}
-                            </span>
-                        </div>
-                    ) : (
+                status={
+                    <>
+                        <OverlayConnectionBadge tool="trends" active={active} compact />
+                        <span className={toolHeaderDivider} aria-hidden />
+                        <OverlayUrlButton tool="trends" compact />
                         <button
                             type="button"
-                            onClick={() => void startTracking()}
-                            title={trends.startTimer}
-                            aria-label={trends.startTimer}
-                            className={`${toolHeaderIconBtn} text-success hover:bg-success/10`}
+                            onClick={() => setConfigOpen(true)}
+                            title={cT.openConfig}
+                            aria-label={cT.openConfig}
+                            className={toolHeaderIconBtn}
                         >
-                            <Play className="size-4 shrink-0" />
+                            <Settings2 className="size-4" />
                         </button>
-                    )
+                        <InfoTooltip text={trends.tooltip} placement="bottom" />
+                    </>
                 }
                 config={
-                    !tracking ? (
-                        <div className={toolConfigControl}>
-                            <span className="text-text-muted">{trends.duration}</span>
-                            <button
-                                type="button"
-                                onClick={() => adjustMinutes(-1)}
-                                disabled={minutes <= 1}
-                                aria-label={trends.btnDecrease}
-                                className={`flex size-6 items-center justify-center rounded-md text-text-muted disabled:cursor-not-allowed disabled:opacity-30 ${hoverSubtleIconBtn}`}
-                            >
-                                <Minus className="size-3.5" />
-                            </button>
-                            <div className="flex items-center">
-                                <input
-                                    type="number"
-                                    min={1}
-                                    max={60}
-                                    value={minutes}
-                                    onChange={(e) => applyMinutesInput(e.target.value)}
-                                    aria-label={trends.inputLabel}
-                                    className="w-8 border-none bg-transparent text-center text-[0.8125rem] font-semibold leading-none text-text-main outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                                />
-                                <span className="text-text-muted">{trends.min}</span>
+                    <>
+                        {!tracking ? (
+                            <div className={toolConfigControl}>
+                                <span className="text-text-muted">{trends.duration}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => adjustMinutes(-1)}
+                                    disabled={minutes <= 1}
+                                    aria-label={trends.btnDecrease}
+                                    className={`flex size-6 items-center justify-center rounded-md text-text-muted disabled:cursor-not-allowed disabled:opacity-30 ${hoverSubtleIconBtn}`}
+                                >
+                                    <Minus className="size-3.5" />
+                                </button>
+                                <div className="flex items-center">
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        max={60}
+                                        value={minutes}
+                                        onChange={(e) => applyMinutesInput(e.target.value)}
+                                        aria-label={trends.inputLabel}
+                                        className="w-8 border-none bg-transparent text-center text-[0.8125rem] font-semibold leading-none text-text-main outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                    />
+                                    <span className="text-text-muted">{trends.min}</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => adjustMinutes(1)}
+                                    disabled={minutes >= 60}
+                                    aria-label={trends.btnIncrease}
+                                    className={`flex size-6 items-center justify-center rounded-md text-text-muted disabled:cursor-not-allowed disabled:opacity-30 ${hoverSubtleIconBtn}`}
+                                >
+                                    <Plus className="size-3.5" />
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => adjustMinutes(1)}
-                                disabled={minutes >= 60}
-                                aria-label={trends.btnIncrease}
-                                className={`flex size-6 items-center justify-center rounded-md text-text-muted disabled:cursor-not-allowed disabled:opacity-30 ${hoverSubtleIconBtn}`}
-                            >
-                                <Plus className="size-3.5" />
-                            </button>
-                        </div>
-                    ) : (
-                        <span className="text-[0.75rem] font-medium uppercase tracking-wide text-warning/80">
-                            {trends.remaining}
-                        </span>
-                    )
+                        ) : (
+                            <span className="text-[0.75rem] font-medium uppercase tracking-wide text-warning/80">
+                                {trends.remaining}
+                            </span>
+                        )}
+                        <span className={toolHeaderDivider} aria-hidden />
+                        {statusContent}
+                    </>
                 }
                 trailing={
                     <>
@@ -201,17 +192,34 @@ export function TrendsView({ active = true }: { active?: boolean }) {
                         >
                             <RotateCw className="size-4 shrink-0" />
                         </button>
-                        <OverlayConnectionBadge tool="trends" active={active} compact />
-                        <OverlayUrlButton tool="trends" compact />
-                        <button
-                            type="button"
-                            onClick={() => setConfigOpen(true)}
-                            className={`${btnSecondary} inline-flex h-8 items-center gap-1.5 !px-3 text-[0.75rem]`}
-                        >
-                            <Settings2 className="size-3.5 shrink-0" aria-hidden />
-                            {cT.openConfig}
-                        </button>
-                        <InfoTooltip text={trends.tooltip} placement="bottom" />
+                        <span className={toolHeaderDivider} aria-hidden />
+                        {tracking ? (
+                            <div
+                                className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-1.5"
+                                role="timer"
+                                aria-live="polite"
+                                aria-label={trends.countdown(formatTrendsTime(remaining))}
+                            >
+                                <Clock className="size-4 text-warning" />
+                                <span
+                                    className={`min-w-[3.5rem] text-center font-[Consolas,monospace] text-[1rem] font-bold tracking-wider text-warning ${
+                                        timerEnded ? 'opacity-60' : ''
+                                    }`}
+                                >
+                                    {formatTrendsTime(remaining)}
+                                </span>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => void startTracking()}
+                                title={trends.startTimer}
+                                aria-label={trends.startTimer}
+                                className={`${toolHeaderIconBtn} text-success hover:bg-success/10`}
+                            >
+                                <Play className="size-4 shrink-0" />
+                            </button>
+                        )}
                     </>
                 }
             />

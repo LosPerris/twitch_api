@@ -14,9 +14,7 @@ if (typeof window !== 'undefined') {
                 sessionStorage.removeItem(REALTIME_COOLDOWN_SESSION_KEY);
             }
         }
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }
 
 export function isRealtimeInCooldown(): boolean {
@@ -29,9 +27,7 @@ export function isRealtimeInCooldown(): boolean {
                     realtimeCooldownUntil = Math.max(realtimeCooldownUntil, until);
                 }
             }
-        } catch {
-            /* ignore */
-        }
+        } catch { /* ignore */ }
     }
     return Date.now() < realtimeCooldownUntil;
 }
@@ -41,8 +37,6 @@ export function markRealtimeCooldown(): void {
     if (typeof window !== 'undefined') {
         try {
             sessionStorage.setItem(REALTIME_COOLDOWN_SESSION_KEY, String(realtimeCooldownUntil));
-        } catch {
-            /* ignore */
-        }
+        } catch { /* ignore */ }
     }
 }

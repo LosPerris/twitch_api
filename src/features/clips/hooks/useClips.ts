@@ -3,7 +3,7 @@ import { API_ENDPOINTS } from '@/core/config/config';
 import { apiFetch } from '@/core/auth';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
-import { cache, CACHE_TTL } from '@/core/cache/cacheService';
+import { cache, CACHE_TTL } from '@/core/cache/clientMemoryCache';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { copyText } from '@/core/utils/clipboard';
 import {

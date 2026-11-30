@@ -7,8 +7,15 @@ tools: {
             configTitle: 'Configuração do overlay',
             configDesc: 'Aparência da fonte no OBS / Streamlabs.',
             sectionAppearance: 'Aparência',
+            sectionLook: 'Cor',
+            sectionSize: 'Tamanho',
             previewTitle: 'Pré-visualização',
-            previewHint: 'Referência da cor no overlay.'
+            previewHint: 'Referência da cor no overlay.',
+            previewHintRoulette:
+                'A mesma roleta do painel e do OBS. O tamanho (Pequeno/Normal/Grande) escala a pré-visualização como na fonte.',
+            previewTest: 'Testar giro',
+            previewTesting: 'A girar…',
+            previewReset: 'Reiniciar pré-visualização'
         },
         stalker: {
             toasts: {
@@ -98,6 +105,7 @@ tools: {
             openEntries: 'Abrir inscrições',
             listUpdated: 'Lista atualizada',
             reloadUsers: 'Recarregar usuários',
+            reset: 'Reiniciar sorteio',
             infoTooltip: "Sorteia um vencedor do chat: entra todo mundo ou com uma palavra, e filtre por cargos",
             permissionsNeeded:
                 'Falta a permissão da Twitch para ler chatters. Reautorize para sortear do chat.',
@@ -105,6 +113,10 @@ tools: {
             twitchDelay: 'Delay da Twitch ~3s',
             waitingChat: 'Aguardando chat...',
             waitingKeyword: "Aguardando o comando no chat...",
+            waitingEmptyTitle: 'Ainda sem participantes',
+            waitingEmptyClosed: 'Abra as inscrições para começar a reunir pessoas.',
+            waitingEmptyPresence: 'Ouvindo o chat. Os viewers elegíveis aparecem aqui.',
+            waitingEmptyKeyword: 'Quando digitarem o comando no chat, entram aqui.',
             keywordHint: "Entram com o comando escolhido · Delay Twitch ~3s",
             entryPresence: "Todos",
             entryKeyword: "Palavra",

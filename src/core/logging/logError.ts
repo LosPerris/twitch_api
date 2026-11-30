@@ -13,7 +13,6 @@ export function logError(scope: string, error: unknown, detail?: string): void {
 
 let globalHandlersInstalled = false;
 
-/** Captura errores no controlados y los deja visibles en consola. */
 export function initGlobalErrorLogging(): void {
     if (globalHandlersInstalled || typeof window === 'undefined') return;
     globalHandlersInstalled = true;

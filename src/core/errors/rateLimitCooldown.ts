@@ -37,9 +37,7 @@ export function resolveRateLimitCooldownEnd(): number | null {
         if (!Number.isNaN(end) && end > now) return end;
 
         localStorage.removeItem(RATE_LIMIT_COOLDOWN_KEY);
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 
     return null;
 }
@@ -48,7 +46,5 @@ export function clearRateLimitCooldown(): void {
     if (typeof window === 'undefined') return;
     try {
         localStorage.removeItem(RATE_LIMIT_COOLDOWN_KEY);
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }

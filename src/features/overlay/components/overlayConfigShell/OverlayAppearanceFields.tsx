@@ -15,7 +15,9 @@ import {
     ROULETTE_COLOR_PRESETS
 } from '@/features/tools/roulette/lib/wheelUtils';
 import { themeActiveChoice, themeIdleChoice } from '@/core/utils/tw';
-import { useEffect, useState } from 'react';
+import { SegmentToggle } from '@/shared/ui/SegmentToggle';
+import { ColorPicker } from '@/shared/ui/ColorPicker';
+import { useEffect, useMemo, useState } from 'react';
 
 type OverlayAppearanceFieldsProps = {
     tool: OverlayTool;
@@ -61,6 +63,16 @@ export function OverlayAppearanceFields({
         onScaleChange?.(next);
     };
 
+    const scaleOptions = useMemo(
+        () =>
+            [
+                { id: 'sm' as const, label: aT.scaleSm },
+                { id: 'md' as const, label: aT.scaleMd },
+                { id: 'lg' as const, label: aT.scaleLg }
+            ],
+        [aT.scaleSm, aT.scaleMd, aT.scaleLg]
+    );
+
     return (
         <div className="space-y-4">
             {showColor ? (
@@ -98,12 +110,11 @@ export function OverlayAppearanceFields({
                     <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1.5">
                         <span className="text-[0.65rem] text-text-muted">{aT.customColor}</span>
                         <div className="flex items-center gap-2">
-                            <input
-                                type="color"
+                            <ColorPicker
+                                size="sm"
                                 aria-label={aT.customColor}
                                 value={color.startsWith('#') ? color : '#9146ff'}
-                                onChange={(e) => changeColor(e.target.value)}
-                                className="size-5 cursor-pointer rounded border-0 bg-transparent p-0"
+                                onChange={changeColor}
                             />
                             <span className="font-mono text-[0.65rem] uppercase text-text-main">
                                 {color.startsWith('#') ? color : aT.preset}
@@ -118,25 +129,12 @@ export function OverlayAppearanceFields({
                     <p className="mb-1.5 text-[0.7rem] font-semibold text-text-muted">
                         {aT.scaleLabel}
                     </p>
-                    <div className="grid grid-cols-3 gap-1.5">
-                        {(['sm', 'md', 'lg'] as const).map((id) => {
-                            const selected = scale === id;
-                            const label =
-                                id === 'sm' ? aT.scaleSm : id === 'lg' ? aT.scaleLg : aT.scaleMd;
-                            return (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => changeScale(id)}
-                                    className={`rounded-md px-2 py-1.5 text-[0.65rem] font-medium ${
-                                        selected ? themeActiveChoice : themeIdleChoice
-                                    }`}
-                                >
-                                    {label}
-                                </button>
-                            );
-                        })}
-                    </div>
+                    <SegmentToggle
+                        value={scale}
+                        aria-label={aT.scaleLabel}
+                        onChange={changeScale}
+                        options={scaleOptions}
+                    />
                 </div>
             ) : null}
         </div>

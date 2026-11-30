@@ -22,9 +22,7 @@ function syncSessionHint(hasSession: boolean) {
     try {
         if (hasSession) document.documentElement.setAttribute('data-lp-sess', '1');
         else document.documentElement.removeAttribute('data-lp-sess');
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }
 
 function LandingPageInner() {

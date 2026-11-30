@@ -116,9 +116,7 @@ export function useSettingsController(active: boolean) {
                     setSettingsTab(stored);
                     writeSettingsTabUrl(stored);
                 }
-            } catch {
-                /* ignore */
-            }
+            } catch { /* ignore */ }
         };
 
         syncFromLocation();

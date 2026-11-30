@@ -291,6 +291,7 @@ globals: {
             rouletteAnnounceOn: 'Anúncios ativados.',
             rouletteAnnounceOff: 'Anúncios desativados.',
             rouletteNoParticipantsLeft: 'Não restam participantes para re-sortear.',
+            rouletteReset: 'Roleta reiniciada.',
             trendsChatError: 'Erro no chat de tendências.',
             trendsWinner: (word: string, count: number): string => `Tendência vencedora: ${word} (${count} menções)!`,
             trendsTimeUp: 'Tempo esgotado!',

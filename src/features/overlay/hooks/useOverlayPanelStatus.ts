@@ -56,7 +56,14 @@ export function useOverlayPanelStatus(
             setConnected(true);
             setUnauthorized(false);
             setLastSyncAt(now);
-            setStale(tool !== 'bits-roulette' && !hasState && !realtimeLiveRef.current ? true : false);
+            setStale(
+                tool !== 'bits-roulette' &&
+                    tool !== 'shoutout' &&
+                    !hasState &&
+                    !realtimeLiveRef.current
+                    ? true
+                    : false
+            );
             setBooted(true);
         },
         [tool]
@@ -138,6 +145,7 @@ export function useOverlayPanelStatus(
                     if (cancelled) return;
                     setRealtimeLive(status === 'SUBSCRIBED');
                     if (status === 'SUBSCRIBED') {
+                        if (Date.now() - lastPollAtRef.current < 2_500) return;
                         const ac = new AbortController();
                         void pollRef.current(ac.signal);
                     }

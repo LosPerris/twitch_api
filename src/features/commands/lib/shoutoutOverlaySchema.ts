@@ -128,8 +128,10 @@ export const DEFAULT_NAME_OFFSET: ShoutoutHudOffset = { x: 28, y: 12 };
 export const DEFAULT_MESSAGE_OFFSET: ShoutoutHudOffset = { x: 28, y: 22 };
 export const DEFAULT_BOX_ART_OFFSET: ShoutoutHudOffset = { x: 88, y: 88 };
 
-export const HUD_SNAP_GUIDES = [12, 50, 88] as const;
-export const HUD_SNAP_THRESHOLD = 6;
+/** Guías suaves: centro + inset cerca de bordes (el chip ancla en su centro). */
+export const HUD_SNAP_GUIDES = [8, 50, 92] as const;
+/** Umbral bajo: la zona entre borde y guía queda libre (antes 6% “comía” ese hueco). */
+export const HUD_SNAP_THRESHOLD = 2.5;
 
 export function clampHudAxis(raw: unknown, fallback: number): number {
     const n = typeof raw === 'number' ? raw : Number(raw);
@@ -250,6 +252,18 @@ export function clampAccentColor(raw: unknown): string {
     if (/^#[0-9a-f]{6}$/.test(s)) return s;
     return 'auto';
 }
+
+/** Alias — mismos valores (`auto` | #rrggbb) para nombre/juego/mensaje/chips. */
+export const clampOverlayColor = clampAccentColor;
+
+export const SHOUTOUT_COLOR_AUTO_FALLBACKS = {
+    accent: '#a855f7',
+    name: '#ffffff',
+    game: '#ffffff',
+    messageText: '#ffffff',
+    chip: '#000000',
+    messageBg: '#a855f7'
+} as const;
 
 export function fillShoutoutMessage(
     template: string,

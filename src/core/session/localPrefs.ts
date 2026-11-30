@@ -69,7 +69,5 @@ export function removeScopedPref(base: string, userId: string | undefined, legac
     try {
         if (userId) localStorage.removeItem(userPrefKey(base, userId));
         if (legacyKey) localStorage.removeItem(legacyKey);
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }

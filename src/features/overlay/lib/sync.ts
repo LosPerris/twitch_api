@@ -88,13 +88,17 @@ export async function publishOverlayState(
 
 export async function fetchOverlayLink(
     tool: OverlayTool,
-    session: Session
+    session: Session,
+    options?: { prizes?: string[] }
 ): Promise<string | null> {
     try {
         const res = await fetch(API_ENDPOINTS.OVERLAY_LINK, withApiCredentials({
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHeaders(session) },
-            body: JSON.stringify({ tool })
+            body: JSON.stringify({
+                tool,
+                ...(tool === 'bits-roulette' && options?.prizes ? { prizes: options.prizes } : {})
+            })
         }));
         if (res.ok) {
             const data = (await res.json()) as { url?: string };

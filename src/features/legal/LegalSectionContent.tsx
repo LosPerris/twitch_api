@@ -3,7 +3,6 @@ import React, { ReactNode } from 'react';
 
 const proseLink = 'text-brand-text underline underline-offset-2';
 
-/** Función simple para procesar markdown básico (negrita y enlaces) a JSX */
 function parseMarkdown(text: string): ReactNode[] {
     const parts = text.split(/(\*\*.*?\*\*|\[.*?\]\(.*?\))/g);
     return parts.map((part, index) => {

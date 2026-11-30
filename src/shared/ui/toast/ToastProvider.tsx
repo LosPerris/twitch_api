@@ -1,6 +1,8 @@
 import {
     createContext,
+    useCallback,
     useContext,
+    useMemo,
     type ReactNode
 } from 'react';
 import { AnimatedToastStack, useAnimatedToastStack, type ToastStatus } from './animated-toast-stack';
@@ -14,8 +16,20 @@ interface ToastPromiseMessages<T> {
     error: string | ((err: unknown) => string);
 }
 
+export type ConfirmToastOptions = {
+    id?: ToastId;
+    title: string;
+    description?: string;
+    cancelLabel: string;
+    confirmLabel: string;
+    onCancel: () => void;
+    onConfirm: () => void;
+};
+
 interface ToastContextValue {
     showToast: (message: string, type?: ToastType, id?: ToastId) => ToastId;
+    /** Toast persistente con Cancelar + acción primaria (p. ej. Guardar). */
+    showConfirmToast: (options: ConfirmToastOptions) => ToastId;
     dismissToast: (id?: ToastId) => void;
     showToastPromise: <T>(promise: Promise<T>, messages: ToastPromiseMessages<T>) => Promise<T>;
 }
@@ -40,67 +54,106 @@ export function promoteToasterAboveModals(): void {
     }
 }
 
-/** Compat: DashboardApp aún importa AppToaster; el toast vive en ToastProvider. */
-export function AppToaster() {
-    return null;
-}
-
 export function ToastProvider({ children }: { children: ReactNode }) {
     const { toasts, showToast: baseShowToast, dismissToast: baseDismissToast, updateToast } = useAnimatedToastStack({
         defaultDuration: 4000,
         limit: 5,
     });
 
-    const showToast = (message: string, type: ToastType = 'info', id?: ToastId): ToastId => {
-        promoteToasterAboveModals();
-        let status: ToastStatus = 'info';
-        if (type === 'success' || type === 'error' || type === 'loading') {
-            status = type;
-        } else if (type === 'warning') {
-            status = 'error'; // map warning to error
-        }
-        
-        return baseShowToast({
-            id: id ? String(id) : undefined,
-            title: message,
-            status,
-        });
-    };
+    const showToast = useCallback(
+        (message: string, type: ToastType = 'info', id?: ToastId): ToastId => {
+            promoteToasterAboveModals();
+            let status: ToastStatus = 'info';
+            if (type === 'success' || type === 'error' || type === 'loading') {
+                status = type;
+            } else if (type === 'warning') {
+                status = 'error'; // map warning to error
+            }
 
-    const dismissToast = (id?: ToastId) => {
-        if (id !== undefined) {
-            baseDismissToast(String(id));
-        }
-    };
-
-    const showToastPromise = <T,>(
-        promise: Promise<T>,
-        messages: ToastPromiseMessages<T>
-    ): Promise<T> => {
-        promoteToasterAboveModals();
-        const id = showToast(messages.loading, 'loading');
-        
-        promise
-            .then(data => {
-                updateToast(String(id), {
-                    title: typeof messages.success === 'function' ? messages.success(data) : messages.success,
-                    status: 'success',
-                    duration: 4000
-                });
-            })
-            .catch(err => {
-                updateToast(String(id), {
-                    title: typeof messages.error === 'function' ? messages.error(err) : messages.error,
-                    status: 'error',
-                    duration: 4000
-                });
+            return baseShowToast({
+                id: id ? String(id) : undefined,
+                title: message,
+                status
             });
-            
-        return promise;
-    };
+        },
+        [baseShowToast]
+    );
+
+    const dismissToast = useCallback(
+        (id?: ToastId) => {
+            if (id !== undefined) {
+                baseDismissToast(String(id));
+            }
+        },
+        [baseDismissToast]
+    );
+
+    const showConfirmToast = useCallback(
+        (options: ConfirmToastOptions): ToastId => {
+            promoteToasterAboveModals();
+            const id = options.id ? String(options.id) : undefined;
+            return baseShowToast({
+                id,
+                title: options.title,
+                description: options.description,
+                status: 'info',
+                duration: 0,
+                dismissible: false,
+                actions: [
+                    {
+                        label: options.cancelLabel,
+                        onClick: () => options.onCancel()
+                    },
+                    {
+                        label: options.confirmLabel,
+                        variant: 'primary',
+                        onClick: () => options.onConfirm()
+                    }
+                ]
+            });
+        },
+        [baseShowToast]
+    );
+
+    const showToastPromise = useCallback(
+        <T,>(promise: Promise<T>, messages: ToastPromiseMessages<T>): Promise<T> => {
+            promoteToasterAboveModals();
+            const id = showToast(messages.loading, 'loading');
+
+            promise
+                .then((data) => {
+                    updateToast(String(id), {
+                        title:
+                            typeof messages.success === 'function'
+                                ? messages.success(data)
+                                : messages.success,
+                        status: 'success',
+                        duration: 4000
+                    });
+                })
+                .catch((err) => {
+                    updateToast(String(id), {
+                        title:
+                            typeof messages.error === 'function'
+                                ? messages.error(err)
+                                : messages.error,
+                        status: 'error',
+                        duration: 4000
+                    });
+                });
+
+            return promise;
+        },
+        [showToast, updateToast]
+    );
+
+    const toastApi = useMemo(
+        () => ({ showToast, showConfirmToast, dismissToast, showToastPromise }),
+        [showToast, showConfirmToast, dismissToast, showToastPromise]
+    );
 
     return (
-        <ToastContext.Provider value={{ showToast, dismissToast, showToastPromise }}>
+        <ToastContext.Provider value={toastApi}>
             {children}
             <div 
                 {...{ [TOAST_POPOVER_ATTR]: '' }} 

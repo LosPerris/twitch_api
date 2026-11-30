@@ -15,7 +15,8 @@ export const OVERLAY_OBS_BASE_SIZE: Record<OverlayTool, { width: number; height:
     trends: { width: 900, height: 580 },
     roulette: { width: 720, height: 720 },
     questions: { width: 800, height: 280 },
-    'bits-roulette': { width: 720, height: 720 }
+    'bits-roulette': { width: 720, height: 720 },
+    shoutout: { width: 960, height: 540 }
 };
 
 /** Bits: el lienzo OBS cambia según la reacción del panel. */

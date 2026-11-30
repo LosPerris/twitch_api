@@ -27,6 +27,7 @@ export const API_ENDPOINTS = {
     DELETE_ACCOUNT: `${API_BASE}/dashboard/delete-account/`,
     TRACK_USAGE: `${API_BASE}/dashboard/track-usage/`,
     OVERLAY_STATE: `${API_BASE}/dashboard/overlay-state/`,
+    SHOUTOUT_OVERLAY_TEST: `${API_BASE}/dashboard/shoutout-overlay/test/`,
     OVERLAY_LINK: `${API_BASE}/dashboard/overlay-link/`,
     VALIDATE: `${API_BASE}/system/validate/`,
     REALTIME_TOKEN: `${API_BASE}/system/realtime-token/`,

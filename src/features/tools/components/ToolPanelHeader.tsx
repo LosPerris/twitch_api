@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ToolFocusExitButton } from '@/features/dashboard/layout/ToolFocusExitButton';
-import { toolHeaderConfigBar, toolHeaderTopRow } from '@/core/utils/tw';
+import { toolHeaderConfigBar, toolHeaderDivider, toolHeaderTopRow } from '@/core/utils/tw';
 import { useToolFocus } from '@/features/dashboard/lib/ui/ToolFocusContext';
 
 interface ToolPanelHeaderProps {
@@ -44,17 +44,29 @@ export function ToolPanelHeader({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                     {status}
+                    {status && primaryAction ? (
+                        <span className={toolHeaderDivider} aria-hidden />
+                    ) : null}
                     {primaryAction}
                 </div>
             </div>
 
             {showConfigBar ? (
                 <div className={toolHeaderConfigBar}>
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{config}</div>
+                    {config ? (
+                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                            {config}
+                        </div>
+                    ) : null}
+                    {config && trailing ? (
+                        <span className={toolHeaderDivider} aria-hidden />
+                    ) : null}
                     {trailing ? (
-                        <div className="flex shrink-0 flex-wrap items-center gap-1.5">{trailing}</div>
+                        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                            {trailing}
+                        </div>
                     ) : null}
                 </div>
             ) : null}

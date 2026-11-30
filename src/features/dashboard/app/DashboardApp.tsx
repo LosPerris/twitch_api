@@ -3,7 +3,7 @@ import { Sidebar } from '@/features/dashboard/layout/Sidebar';
 import { DashboardHeader } from '@/features/dashboard/layout/DashboardHeader';
 import { ApiHealthBanner } from '@/features/dashboard/layout/ApiHealthBanner';
 import { DashboardContent } from '@/features/dashboard/DashboardContent';
-import { ToastProvider, AppToaster, useToast } from '@/shared/ui/toast/ToastProvider';
+import { ToastProvider, useToast } from '@/shared/ui/toast/ToastProvider';
 import { OnlineStatusMonitor } from '@/shared/ui/OnlineStatusMonitor';
 import { VerifyingSessionModal } from '@/shared/ui/modals/VerifyingSessionModal';
 import { SessionProvider } from '@/shared/providers/SessionProvider';
@@ -164,6 +164,7 @@ function DashboardMain({
                     </div>
 
                     <div
+                        data-dashboard-scroll
                         className={
                             toolFocus
                                 ? [
@@ -229,7 +230,6 @@ export function DashboardApp() {
     return (
         <I18nProvider>
             <ToastProvider>
-                <AppToaster />
                 <SessionProvider requireAuth onSessionUser={bindCommandStoreUser}>
                     <ThemeEasterEggs />
                     <DashboardAppShell />

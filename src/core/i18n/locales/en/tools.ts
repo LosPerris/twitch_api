@@ -7,8 +7,15 @@ tools: {
             configTitle: 'Overlay settings',
             configDesc: 'Browser source appearance in OBS / Streamlabs.',
             sectionAppearance: 'Appearance',
+            sectionLook: 'Color',
+            sectionSize: 'Size',
             previewTitle: 'Preview',
-            previewHint: 'Color reference for the overlay.'
+            previewHint: 'Color reference for the overlay.',
+            previewHintRoulette:
+                'Same wheel as in the panel and OBS. Size (Small/Normal/Large) scales the preview like the browser source.',
+            previewTest: 'Test spin',
+            previewTesting: 'Spinning…',
+            previewReset: 'Reset preview'
         },
         stalker: {
             toasts: {
@@ -98,6 +105,7 @@ tools: {
             openEntries: 'Open entries',
             listUpdated: 'List updated',
             reloadUsers: 'Reload users',
+            reset: 'Reset giveaway',
             infoTooltip: "Pick a chat winner: everyone joins or with a keyword, and filter by roles",
             permissionsNeeded:
                 'Missing Twitch permission to read chatters. Reauthorize to draw from chat.',
@@ -105,6 +113,10 @@ tools: {
             twitchDelay: 'Twitch delay ~3s',
             waitingChat: 'Waiting for chat...',
             waitingKeyword: "Waiting for the command in chat...",
+            waitingEmptyTitle: 'No participants yet',
+            waitingEmptyClosed: 'Open entries to start gathering people.',
+            waitingEmptyPresence: 'Listening to chat. Eligible viewers will show up here.',
+            waitingEmptyKeyword: 'When they type the command in chat, they’ll appear here.',
             keywordHint: "Join with the chosen command · Twitch delay ~3s",
             entryPresence: "Everyone",
             entryKeyword: "Word",

@@ -291,6 +291,7 @@ globals: {
             rouletteAnnounceOn: 'Announcements turned on.',
             rouletteAnnounceOff: 'Announcements turned off.',
             rouletteNoParticipantsLeft: 'No participants left to re-spin.',
+            rouletteReset: 'Roulette reset.',
             trendsChatError: 'Trends chat error.',
             trendsWinner: (word: string, count: number): string => `Winning trend: ${word} (${count} mentions)!`,
             trendsTimeUp: 'Time is up!',

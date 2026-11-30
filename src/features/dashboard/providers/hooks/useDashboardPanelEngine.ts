@@ -2,44 +2,24 @@
 import type { Session } from '@/core/config/config';
 import { TabSyncService } from '@/features/dashboard/lib/tabs/tabSyncService';
 import { useDashboardRealtime } from '@/features/dashboard/hooks/useDashboardRealtime';
-import { formatFetchErrorForUi, isFetchNetworkError } from '@/core/api/apiError';
-import { logError } from '@/core/logging/logError';
-import { reportSessionLoadProgress } from '@/core/session/loadProgress';
-import { loadDashboardPanelData } from '@/features/dashboard/lib/data/loadDashboardPanelData';
 import type { ActivityLogItem } from '@/features/dashboard/lib/logs/activityLogDisplay';
 import type { DashboardProfile } from '@/features/dashboard/lib/data/dashboardSummary';
 import {
-    DASHBOARD_FALLBACK_POLL_MS,
-    DASHBOARD_POLL_MS,
     readPanelSyncPref,
     subscribeHomeDataReset,
-    writePanelSyncPref,
     consumeHomeDataResetPending
 } from '@/features/dashboard/lib/data/dashboardSync';
 import { EMPTY_DASHBOARD_LIVE_STATS, getStatsLocalDateString } from '@/features/dashboard/lib/data/dashboardStats';
 import type { useDashboardPanelState } from './useDashboardPanelState';
-
-const PANEL_SYNC_CHANNEL = 'dashboard_panel_data_sync';
-const POLL_MS = DASHBOARD_POLL_MS;
-const FALLBACK_POLL_MS = DASHBOARD_FALLBACK_POLL_MS;
-/** Con realtime no hay poll: resync al (re)conectar, al volver a la pestaña o al recuperar red. */
-const REALTIME_RESYNC_MIN_GAP_MS = 10_000;
-const REALTIME_RESYNC_ON_RETURN_MS = 60_000;
-
-function msSincePanelSync(userId: string | undefined): number {
-    const raw = readPanelSyncPref(userId);
-    return raw ? Date.now() - parseInt(raw, 10) : Number.POSITIVE_INFINITY;
-}
-
-async function waitForPanelFetchIdle(
-    isInFlight: () => boolean,
-    maxMs = 5_000
-): Promise<void> {
-    const started = Date.now();
-    while (isInFlight() && Date.now() - started < maxMs) {
-        await new Promise((r) => setTimeout(r, 50));
-    }
-}
+import {
+    FALLBACK_POLL_MS,
+    msSincePanelSync,
+    PANEL_SYNC_CHANNEL,
+    REALTIME_RESYNC_ON_RETURN_MS,
+    waitForPanelFetchIdle
+} from './dashboardPanelEngineUtils';
+import { useDashboardPanelPollResyncEffect, useDashboardPanelPollSetup } from './useDashboardPanelPoll';
+import { useDashboardPanelFetch } from './useDashboardPanelFetch';
 
 interface UseDashboardPanelEngineOptions {
     active: boolean;
@@ -109,185 +89,35 @@ export function useDashboardPanelEngine({
         currentActions.setSyncLabel(`${countdownRef.current}s`);
     }, []);
 
-    const fetchPanelData = useCallback(
-        async (options?: {
-            broadcast?: boolean;
-            retryOnNetwork?: boolean;
-            fresh?: boolean;
-            silent?: boolean;
-        }) => {
-            const sync = syncRef.current;
-            const currentActions = actionsRef.current;
-            const currentRefs = refsBag.current;
-            if (!sync?.isActive()) return false;
-            if (panelFetchInFlightRef.current) return false;
-            panelFetchInFlightRef.current = true;
+    const fetchRefs = {
+        syncRef,
+        countdownRef,
+        sessionRef,
+        actionsRef,
+        refsBag,
+        labelsRef,
+        panelFetchInFlightRef,
+        syncingTimerRef,
+        fetchPanelDataRef,
+        performSyncRef
+    };
 
-            const currentSession = sessionRef.current;
-            const broadcast = options?.broadcast === true && sync.getIsLeader();
-            if (!options?.silent) {
-                currentActions.setSyncing(true);
-                currentActions.setError(null);
-            }
-            reportSessionLoadProgress({
-                progress: 70,
-                label: labelsRef.current.fetchingPanelStats,
-                cached: false
-            });
+    const { performSync } = useDashboardPanelFetch(fetchRefs, updateSyncLabel);
 
-            const applyResult = (
-                result: Awaited<ReturnType<typeof loadDashboardPanelData>>,
-                opts: { broadcast: boolean; clearError?: boolean }
-            ) => {
-                const { analytics, analyticsLoaded, activity: activityLogs, profile: fetchedProfile, partialFailure } =
-                    result;
-                const liveSync = syncRef.current;
+    const pollRefs = {
+        countdownRef,
+        syncRef,
+        pollRef,
+        activeRef,
+        sessionRef,
+        refsBag,
+        actionsRef,
+        performSyncRef,
+        startSmartPollingRef,
+        panelBootstrappedRef
+    };
 
-                if (opts.broadcast && liveSync?.isActive() && liveSync.getIsLeader()) {
-                    if (analyticsLoaded) liveSync.broadcast('SYNC_STATS', analytics);
-                    liveSync.broadcast('SYNC_ACTIVITY', activityLogs);
-                    if (fetchedProfile) liveSync.broadcast('SYNC_PROFILE', fetchedProfile);
-                }
-
-                if (analyticsLoaded) currentActions.setStats(analytics);
-                currentActions.applyFetchedActivity(activityLogs);
-                if (fetchedProfile) currentActions.setProfile(fetchedProfile);
-                currentActions.markDataReady();
-                if (opts.clearError) currentActions.setError(null);
-                writePanelSyncPref(currentSession.userId, Date.now().toString());
-
-                if (currentRefs.isRealtimeLiveRef.current) {
-                    currentActions.setSyncLabel('Realtime');
-                } else {
-                    countdownRef.current = Math.ceil(POLL_MS / 1000);
-                    updateSyncLabel();
-                }
-
-                if (partialFailure) {
-                    logError('DashboardPanel', partialFailure, 'Carga parcial del panel');
-                }
-            };
-
-            try {
-                const result = await loadDashboardPanelData(currentSession, { fresh: options?.fresh });
-                // Aplicar aunque el tab no esté en modo live: el perfil lo usan bits y ajustes.
-                // `active` solo frena el polling, no esta respuesta.
-                if (sessionRef.current.userId !== currentSession.userId) {
-                    return false;
-                }
-
-                applyResult(result, { broadcast });
-                reportSessionLoadProgress({
-                    progress: 94,
-                    label: labelsRef.current.preparingHome,
-                    cached: false
-                });
-                return true;
-            } catch (e) {
-                if (sessionRef.current.userId !== currentSession.userId) {
-                    return false;
-                }
-
-                if (isFetchNetworkError(e) && options?.retryOnNetwork !== false) {
-                    await new Promise((r) => setTimeout(r, 800));
-                    if (sessionRef.current.userId === currentSession.userId) {
-                        try {
-                            const retry = await loadDashboardPanelData(currentSession, { fresh: options?.fresh });
-                            applyResult(retry, { broadcast, clearError: true });
-                            return true;
-                        } catch {
-                            // sigue al error de usuario
-                        }
-                    }
-                }
-
-                logError('DashboardPanel', e, 'Error cargando datos del panel');
-                if (!options?.silent) {
-                    const L = labelsRef.current;
-                    currentActions.setError(
-                        formatFetchErrorForUi(e, {
-                            network: L.fetchNetworkError,
-                            generic: L.fetchGenericError
-                        })
-                    );
-                }
-                return false;
-            } finally {
-                panelFetchInFlightRef.current = false;
-                if (syncingTimerRef.current) clearTimeout(syncingTimerRef.current);
-                syncingTimerRef.current = setTimeout(() => actionsRef.current.setSyncing(false), 800);
-            }
-        },
-        [updateSyncLabel]
-    );
-
-    fetchPanelDataRef.current = fetchPanelData;
-
-    const performSync = useCallback(async () => {
-        const sync = syncRef.current;
-        if (!sync?.getIsLeader() || !sync.isActive()) return;
-        await fetchPanelData({ broadcast: true, silent: true });
-    }, [fetchPanelData]);
-
-    performSyncRef.current = performSync;
-
-    const startSmartPolling = useCallback(() => {
-        const sync = syncRef.current;
-        if (!sync) return;
-
-        const currentRefs = refsBag.current;
-        const userId = sessionRef.current.userId;
-        const pollMs = currentRefs.isRealtimeLiveRef.current ? POLL_MS : FALLBACK_POLL_MS;
-        const lastSyncRaw = readPanelSyncPref(userId);
-        const now = Date.now();
-        let countdown = Math.ceil(pollMs / 1000);
-
-        if (lastSyncRaw) {
-            const elapsed = now - parseInt(lastSyncRaw, 10);
-            if (elapsed < pollMs) {
-                countdown = Math.ceil((pollMs - elapsed) / 1000);
-            } else if (sync.getIsLeader()) {
-                void performSync();
-            }
-        } else {
-            countdown = Math.ceil(pollMs / 1000);
-        }
-
-        countdownRef.current = countdown;
-        updateSyncLabel();
-
-        if (pollRef.current) clearInterval(pollRef.current);
-        pollRef.current = setInterval(() => {
-            if (
-                document.visibilityState === 'hidden' ||
-                refsBag.current.isRealtimeLiveRef.current ||
-                !activeRef.current
-            ) {
-                return;
-            }
-
-            if (!sync.getIsLeader()) {
-                updateSyncLabel();
-                return;
-            }
-
-            countdownRef.current -= 1;
-            if (countdownRef.current <= 0) {
-                void performSync();
-                countdownRef.current = Math.ceil(pollMs / 1000);
-            }
-            updateSyncLabel();
-        }, 1000);
-    }, [performSync, updateSyncLabel]);
-
-    startSmartPollingRef.current = startSmartPolling;
-
-    const handleRealtimeDisconnect = useCallback(() => {
-        if (!activeRef.current) return;
-        actionsRef.current.setSyncLabel(`${Math.ceil(FALLBACK_POLL_MS / 1000)}s`);
-        void performSyncRef.current();
-        startSmartPollingRef.current();
-    }, []);
+    const { handleRealtimeDisconnect } = useDashboardPanelPollSetup(pollRefs, updateSyncLabel, performSync);
 
     const { isLive: isRealtimeLive } = useDashboardRealtime({
         id: 'dashboard',
@@ -309,32 +139,11 @@ export function useDashboardPanelEngine({
         actionsRef.current.setIsRealtimeLive(isRealtimeLive);
     }, [isRealtimeLive]);
 
-    useEffect(() => {
-        if (isRealtimeLive) {
-            actionsRef.current.setSyncLabel('Realtime');
-            if (pollRef.current) clearInterval(pollRef.current);
-            pollRef.current = null;
-            if (
-                active &&
-                panelBootstrappedRef.current &&
-                msSincePanelSync(sessionRef.current.userId) > REALTIME_RESYNC_MIN_GAP_MS
-            ) {
-                void performSyncRef.current();
-            }
-        } else if (active && state.isTabLeader) {
-            startSmartPollingRef.current();
-        } else if (pollRef.current) {
-            clearInterval(pollRef.current);
-            pollRef.current = null;
-        }
-
-        return () => {
-            if (pollRef.current) {
-                clearInterval(pollRef.current);
-                pollRef.current = null;
-            }
-        };
-    }, [active, isRealtimeLive, state.isTabLeader]);
+    useDashboardPanelPollResyncEffect(pollRefs, {
+        active,
+        isRealtimeLive,
+        isTabLeader: state.isTabLeader
+    });
 
     useEffect(() => {
         if (!state.isTabLeader) return;

@@ -1,0 +1,8 @@
+---
+import OverlayLayout from '../../layouts/OverlayLayout.astro';
+import { OverlayShoutoutRoot } from '@/features/overlay/apps/OverlayShoutoutApp';
+---
+
+<OverlayLayout title="Shoutout clip">
+    <OverlayShoutoutRoot client:only="react" />
+</OverlayLayout>

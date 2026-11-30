@@ -40,7 +40,6 @@ export const THEME_DEFINITIONS: Record<Theme, ThemeDefinition> = {
     }
 };
 
-/** Mapeo directo de Theme a su color meta (theme-color) */
 export const THEME_META_COLORS: Record<Theme, string> = Object.entries(THEME_DEFINITIONS).reduce(
     (acc, [key, def]) => {
         acc[key as Theme] = def.metaColor;
@@ -49,7 +48,6 @@ export const THEME_META_COLORS: Record<Theme, string> = Object.entries(THEME_DEF
     {} as Record<Theme, string>
 );
 
-/** Validador de tipo para temas soportados */
 export function isTheme(value: unknown): value is Theme {
     return typeof value === 'string' && (SUPPORTED_THEMES as readonly string[]).includes(value);
 }

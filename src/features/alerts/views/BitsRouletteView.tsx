@@ -6,7 +6,7 @@ import { useBitsRouletteView } from '@/features/alerts/views/bitsRoulette/useBit
 import { BitsRouletteHeader } from '@/features/alerts/views/bitsRoulette/BitsRouletteHeader';
 import { BitsRouletteConfigForm } from '@/features/alerts/views/bitsRoulette/BitsRouletteConfigForm';
 import { BitsRouletteReactionPanels } from '@/features/alerts/views/bitsRoulette/BitsRouletteReactionPanels';
-import { BitsRouletteFooterActions } from '@/features/alerts/views/bitsRoulette/BitsRouletteFooterActions';
+import { BitsUnsavedToast } from '@/features/alerts/views/bitsRoulette/BitsUnsavedToast';
 import { BitsOverlayConfigPanel } from '@/features/alerts/views/bitsRoulette/overlayConfig/BitsOverlayConfigPanel';
 
 function scrollDashboardTop() {
@@ -50,7 +50,11 @@ export function BitsRouletteView({ active = true }: { active?: boolean }) {
     }
 
     return (
-        <div className={`${toolPanelShell(vm.focusMode)} ${vm.focusMode ? '' : fadeIn}`}>
+        <div
+            className={`${toolPanelShell(vm.focusMode)} min-h-0 overflow-hidden ${
+                vm.focusMode ? 'h-full' : `${fadeIn} max-h-[calc(100dvh-10.5rem)]`
+            }`}
+        >
             <BitsRouletteHeader
                 active={vm.active}
                 aT={vm.aT}
@@ -69,11 +73,11 @@ export function BitsRouletteView({ active = true }: { active?: boolean }) {
                 onOpenConfig={openConfig}
             />
 
-            <div className={`overflow-y-auto p-5 ${vm.focusMode ? 'min-h-0 flex-1' : ''}`}>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3 sm:p-4">
                 <UpdateTwitchPermissionsCallout
                     hints={['bits']}
                     message={vm.aT.permissionsNeeded}
-                    className="mb-4"
+                    className="mb-2 shrink-0"
                 />
 
                 <BitsRouletteConfigForm
@@ -86,30 +90,36 @@ export function BitsRouletteView({ active = true }: { active?: boolean }) {
                     setCooldownSec={vm.setCooldownSec}
                 />
 
-                <BitsRouletteReactionPanels
-                    aT={vm.aT}
-                    reactionMode={vm.reactionMode}
-                    messageTemplate={vm.messageTemplate}
-                    setMessageTemplate={vm.setMessageTemplate}
-                    imageUrlDraft={vm.imageUrlDraft}
-                    onImageUrlDraftChange={vm.onImageUrlDraftChange}
-                    imageUrlError={vm.imageUrlError}
-                    imageCaption={vm.imageCaption}
-                    setImageCaption={vm.setImageCaption}
-                    previewImageUrl={vm.previewImageUrl}
-                    options={vm.options}
-                    setOptions={vm.setOptions}
-                    maxOptions={vm.maxOptions}
-                    profile={vm.profile}
-                />
-
-                <BitsRouletteFooterActions
-                    aT={vm.aT}
-                    saveLocalConfig={vm.saveLocalConfig}
-                    testSpin={vm.testSpin}
-                    testing={vm.testing}
-                />
+                <div className="mt-2 min-h-0 flex-1 overflow-hidden">
+                    <BitsRouletteReactionPanels
+                        aT={vm.aT}
+                        reactionMode={vm.reactionMode}
+                        messageTemplates={vm.messageTemplates}
+                        onMessageTemplateChange={vm.onMessageTemplateChange}
+                        addMessageTemplate={vm.addMessageTemplate}
+                        removeMessageTemplate={vm.removeMessageTemplate}
+                        insertMessageVar={vm.insertMessageVar}
+                        messageInputRefs={vm.messageInputRefs}
+                        focusedMessageIndexRef={vm.focusedMessageIndexRef}
+                        imageUrls={vm.imageUrls}
+                        onImageUrlChange={vm.onImageUrlChange}
+                        addImageUrl={vm.addImageUrl}
+                        removeImageUrl={vm.removeImageUrl}
+                        imageUrlError={vm.imageUrlError}
+                        options={vm.options}
+                        setOptions={vm.setOptions}
+                        maxOptions={vm.maxOptions}
+                        profile={vm.profile}
+                    />
+                </div>
             </div>
+
+            <BitsUnsavedToast
+                dirty={vm.dirty}
+                aT={vm.aT}
+                saveLocalConfig={vm.saveLocalConfig}
+                cancelLocalConfig={vm.cancelLocalConfig}
+            />
         </div>
     );
 }

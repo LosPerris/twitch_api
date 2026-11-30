@@ -58,9 +58,7 @@ function tickSilent(ctx: AudioContext): void {
         src.buffer = buffer;
         src.connect(ctx.destination);
         src.start(0);
-    } catch {
-        /* empty */
-    }
+    } catch { /* ignore */ }
 }
 
 export function unlockBitsConfettiAudio(): void {
@@ -303,11 +301,7 @@ export function playBitsConfettiSound(id: BitsConfettiSoundId): void {
             if (!ok) return;
             try {
                 schedulePlayback(ctx, sound);
-            } catch {
-                /* empty */
-            }
+            } catch { /* ignore */ }
         });
-    } catch {
-        /* empty */
-    }
+    } catch { /* ignore */ }
 }

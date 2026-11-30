@@ -28,3 +28,5 @@ export interface SubscriberEntry {
     callbacks: RealtimeCallbacks;
     options: RealtimeSubscribeOptions;
 }
+
+export type ReconnectReason = 'benign' | 'error' | 'failed';

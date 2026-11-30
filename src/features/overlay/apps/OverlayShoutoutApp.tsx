@@ -29,13 +29,11 @@ import {
     twitchGameBoxArtUrl,
     frameAlignClass,
     cornerRadiusClass,
-    avatarShapeClass,
-    avatarSizeClass,
-    fontSizeClasses,
     animDurationMs,
     animClassName
 } from '@/features/commands/lib/shoutoutOverlayPrefs';
 import { ShoutoutHudLayers } from '@/features/commands/components/ShoutoutHudLayers';
+import { ShoutoutFallbackStage } from '@/features/commands/components/ShoutoutFallbackStage';
 
 function isTwitchCdnAvatarUrl(url: string): boolean {
     try {
@@ -173,7 +171,6 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
     const avatarSize = parseAvatarSize(shoutoutState.avatarSize);
     const avatarShape = parseAvatarShape(shoutoutState.avatarShape);
     const fontSize = parseFontSize(shoutoutState.fontSize);
-    const fonts = fontSizeClasses(fontSize);
     const frameAlign = parseFrameAlign(shoutoutState.frameAlign);
     const frameStyle = parseFrameStyle(shoutoutState.frameStyle);
     const cornerRadius = parseCornerRadius(shoutoutState.cornerRadius);
@@ -265,75 +262,79 @@ function OverlayShoutoutContent({ session }: { session: Session }) {
                         maxWidth: isBleed ? '100%' : scale >= 100 ? 920 : `${Math.round(9.2 * scale)}px`
                     }}
                 >
-                    <ShoutoutHudLayers
-                        accent={accent}
-                        displayName={last.displayName || last.login}
-                        gameName={last.gameName}
-                        message={messageText}
-                        avatarUrl={avatarUrl}
-                        boxArtUrl={boxArtUrl}
-                        showLogo={shoutoutState.showLogo !== false}
-                        showGame={shoutoutState.showGame !== false}
-                        showBoxArt={shoutoutState.showBoxArt !== false}
-                        showMessage={shoutoutState.showMessage !== false}
-                        logoOffset={logoOffset}
-                        nameOffset={nameOffset}
-                        messageOffset={messageOffset}
-                        boxArtOffset={boxArtOffset}
-                        boxArtSize={boxArtSize}
-                        avatarSize={avatarSize}
-                        avatarShape={avatarShape}
-                        fontSize={fontSize}
-                        hudOpacity={shoutoutState.hudOpacity}
-                    />
-                    <div className="aspect-video w-full bg-black">
-                        {videoUrl ? (
-                            <video
-                                key={last.id}
-                                ref={videoRef}
-                                src={videoUrl}
-                                className="h-full w-full object-contain"
-                                autoPlay
-                                playsInline
-                                muted={videoMuted}
-                                preload="auto"
-                                controls={false}
-                                disablePictureInPicture
+                    {videoUrl ? (
+                        <>
+                            <ShoutoutHudLayers
+                                accent={accent}
+                                nameColor={shoutoutState.nameColor}
+                                gameColor={shoutoutState.gameColor}
+                                messageTextColor={shoutoutState.messageTextColor}
+                                chipColor={shoutoutState.chipColor}
+                                messageBgColor={shoutoutState.messageBgColor}
+                                displayName={last.displayName || last.login}
+                                gameName={last.gameName}
+                                message={messageText}
+                                avatarUrl={avatarUrl}
+                                boxArtUrl={boxArtUrl}
+                                showLogo={shoutoutState.showLogo !== false}
+                                showGame={shoutoutState.showGame !== false}
+                                showBoxArt={shoutoutState.showBoxArt !== false}
+                                showMessage={shoutoutState.showMessage !== false}
+                                logoOffset={logoOffset}
+                                nameOffset={nameOffset}
+                                messageOffset={messageOffset}
+                                boxArtOffset={boxArtOffset}
+                                boxArtSize={boxArtSize}
+                                avatarSize={avatarSize}
+                                avatarShape={avatarShape}
+                                fontSize={fontSize}
+                                hudOpacity={shoutoutState.hudOpacity}
                             />
-                        ) : (
-                            <div className="flex h-full w-full flex-col items-center justify-center gap-3">
-                                {avatarUrl ? (
-                                    <img
-                                        src={avatarUrl}
-                                        alt=""
-                                        className={`${avatarSizeClass(avatarSize, 'fallback')} ${avatarShapeClass(avatarShape)} border-4 object-cover`}
-                                        style={{ borderColor: accent }}
-                                        referrerPolicy="no-referrer"
-                                    />
-                                ) : null}
-                                <p className={`font-bold text-white/90 ${fonts.name}`}>
-                                    {last.displayName || last.login}
-                                </p>
-                                {shoutoutState.showGame !== false && last.gameName ? (
-                                    <p className={`text-white/75 ${fonts.game}`}>{last.gameName}</p>
-                                ) : null}
-                                {shoutoutState.showBoxArt !== false && boxArtUrl ? (
-                                    <img
-                                        src={boxArtUrl}
-                                        alt=""
-                                        width={144}
-                                        height={192}
-                                        className={`${boxArtSize === 'lg' ? 'h-36 w-[6.5rem]' : boxArtSize === 'sm' ? 'h-20 w-14' : 'h-28 w-20'} rounded-md object-cover shadow-lg ring-1 ring-white/20`}
-                                        referrerPolicy="no-referrer"
-                                    />
-                                ) : null}
+                            <div className="aspect-video w-full bg-black">
+                                <video
+                                    key={last.id}
+                                    ref={videoRef}
+                                    src={videoUrl}
+                                    className="h-full w-full object-contain"
+                                    autoPlay
+                                    playsInline
+                                    muted={videoMuted}
+                                    preload="auto"
+                                    controls={false}
+                                    disablePictureInPicture
+                                />
                             </div>
-                        )}
-                    </div>
-                    {showProgress && videoUrl ? (
+                        </>
+                    ) : (
+                        <div className="relative aspect-video w-full">
+                            <ShoutoutFallbackStage
+                                accent={accent}
+                                nameColor={shoutoutState.nameColor}
+                                gameColor={shoutoutState.gameColor}
+                                messageTextColor={shoutoutState.messageTextColor}
+                                chipColor={shoutoutState.chipColor}
+                                messageBgColor={shoutoutState.messageBgColor}
+                                displayName={last.displayName || last.login}
+                                gameName={last.gameName}
+                                message={messageText}
+                                avatarUrl={avatarUrl}
+                                boxArtUrl={boxArtUrl}
+                                showLogo={shoutoutState.showLogo !== false}
+                                showGame={shoutoutState.showGame !== false}
+                                showBoxArt={shoutoutState.showBoxArt !== false}
+                                showMessage={shoutoutState.showMessage !== false}
+                                boxArtSize={boxArtSize}
+                                avatarSize={avatarSize}
+                                avatarShape={avatarShape}
+                                fontSize={fontSize}
+                                hudOpacity={shoutoutState.hudOpacity}
+                            />
+                        </div>
+                    )}
+                    {showProgress ? (
                         <div className="absolute inset-x-0 bottom-0 z-10 h-0.5 bg-white/10">
                             <div
-                                key={`prog-${last.id}`}
+                                key={`prog-${last.id}-${videoUrl ? 'clip' : 'fallback'}`}
                                 className="h-full origin-left"
                                 style={{
                                     width: '100%',

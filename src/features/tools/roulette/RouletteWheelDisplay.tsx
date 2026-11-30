@@ -23,7 +23,7 @@ export interface RouletteWheelDisplayProps {
     pointerSide?: RoulettePointerSide;
     /** Oculta “N Participantes · En el chat” (p. ej. ruleta de premios). */
     showResultMeta?: boolean;
-    /** Si false, los nombres de segmento siguen visibles al girar (p. ej. premios bits). */
+    /** Si true, oculta nombres de segmento mientras gira. */
     hideLabelsWhileSpinning?: boolean;
     /** Avatar del canal en el hub (p. ej. Ruleta Bits). */
     centerAvatarUrl?: string | null;
@@ -47,7 +47,7 @@ export function RouletteWheelDisplay({
     variant = 'full',
     pointerSide = 'top',
     showResultMeta = true,
-    hideLabelsWhileSpinning = true,
+    hideLabelsWhileSpinning = false,
     centerAvatarUrl = null,
     announceWinnerInChat = true,
     winnerSubtitle = null,

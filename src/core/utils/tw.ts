@@ -1,8 +1,9 @@
 export const card =
-    'rounded-xl border border-border-subtle bg-bg-card p-4 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-sm transition-all duration-300 hover:border-border-strong hover:bg-bg-card-hover';
+    'rounded-xl border border-border-subtle bg-bg-card p-4 shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-all duration-300 hover:border-border-strong hover:bg-bg-card-hover';
 
-/** Panel calmado (Settings/Analytics): borde suave, sin hover de acento. */
-export const panelCard = 'rounded-xl border border-border-subtle bg-bg-panel shadow-[0_8px_30px_rgba(0,0,0,0.15)] backdrop-blur-md';
+/** Panel calmado (Settings/Analytics): borde suave, sin hover de acento.
+ * Sin backdrop-blur ni box-shadow doble: el borde basta para separar del fondo. */
+export const panelCard = 'rounded-xl border border-border-subtle bg-bg-panel';
 
 export const toolPanelShell = (focusMode = false) =>
     focusMode
@@ -14,6 +15,10 @@ export const toolHeaderTopRow =
 
 export const toolHeaderConfigBar =
     'flex flex-wrap items-center justify-between gap-2.5 border-t border-border-subtle px-5 py-2.5';
+
+/** Separador vertical entre grupos del header de herramientas. */
+export const toolHeaderDivider =
+    'mx-0.5 hidden h-5 w-px shrink-0 self-center bg-border-subtle sm:block';
 
 export const fadeIn = 'animate-fade-soft opacity-0';
 
@@ -36,7 +41,7 @@ export const toolConfigControl =
     `inline-flex h-8 shrink-0 items-center gap-2 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 text-[0.8125rem] font-medium leading-none text-text-main ${hoverSubtleControl}`;
 
 export const toolConfigInput =
-    `h-8 w-full rounded-lg border border-border-subtle bg-bg-secondary px-3 py-0 text-[0.8125rem] leading-none text-text-main outline-none ${hoverSubtleControl} focus:border-primary focus:bg-primary/[0.02] disabled:cursor-not-allowed disabled:opacity-50`;
+    `h-8 w-full rounded-lg border border-border-subtle bg-bg-secondary px-3 py-0 text-[0.8125rem] leading-none text-text-main outline-none shadow-none ${hoverSubtleControl} focus:border-primary focus:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-50`;
 
 export const toolConfigSegment =
     'inline-flex h-8 shrink-0 items-center rounded-lg border border-border-subtle bg-bg-secondary p-0.5 text-[0.75rem]';
@@ -101,7 +106,6 @@ export const cardFooterFlex =
 export const gameResponseCard =
     'mt-4 flex items-center gap-3 rounded-xl border px-5 py-3 text-[0.8125rem] leading-normal backdrop-blur-[10px]';
 
-/* —— Modales —— */
 export const dialogBase =
     'modal-dialog fixed inset-0 z-[2000] m-0 h-full max-h-none w-full max-w-none overflow-hidden border-none bg-transparent p-0 shadow-none';
 
@@ -172,7 +176,6 @@ export const sheetOut = 'animate-sheet-out';
 export const aboutFadeIn = 'opacity-0 animate-about-in';
 export const aboutLegoIn = 'opacity-0 animate-about-lego';
 
-/* —— Sidebar (dashboard + docs) —— */
 /** Misma curva en shell, labels y margen del main. */
 export const SIDEBAR_MOTION =
     'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]';

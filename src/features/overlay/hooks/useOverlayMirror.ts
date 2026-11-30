@@ -162,7 +162,7 @@ export function useOverlayMirror<T extends OverlayTool>(
                 setState(emptyStateRef.current);
                 lastReceivedFingerprintRef.current = '';
                 // bits-roulette: sin estado en KV es idle normal (config va en la URL).
-                setStale(tool !== 'bits-roulette' && !realtimeLiveRef.current);
+                setStale(tool !== 'bits-roulette' && tool !== 'shoutout' && !realtimeLiveRef.current);
                 syncPollInterval(null);
                 return;
             }
@@ -291,6 +291,9 @@ export function useOverlayMirror<T extends OverlayTool>(
                     if (cancelled) return;
                     if (status === 'SUBSCRIBED') {
                         setRealtimeLive(true);
+                        // El GET de arranque ya cargó KV. Otro GET aquí solo si el socket
+                        // vuelve tras un hueco (reconexión), no en el subscribe inicial.
+                        if (Date.now() - lastPollAtRef.current < 2_500) return;
                         syncAc?.abort();
                         syncAc = new AbortController();
                         void pollRef.current(syncAc.signal);

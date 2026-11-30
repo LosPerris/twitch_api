@@ -248,9 +248,7 @@ export function AboutTechCards() {
     const persistOrder = useCallback((next: TechCardId[]) => {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-            /* ignore */
-        }
+        } catch { /* ignore */ }
     }, []);
 
     const onDragEnd = ({ active, over }: DragEndEvent) => {

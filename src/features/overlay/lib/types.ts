@@ -31,7 +31,6 @@ export interface RouletteOverlayState {
     updatedAt: number;
 }
 
-/** Estado mirror bits-roulette: cheer del servidor + spin local en OBS. */
 export interface BitsRouletteOverlayState extends RouletteOverlayState {
     lastCheer?: {
         id: string;
@@ -39,6 +38,8 @@ export interface BitsRouletteOverlayState extends RouletteOverlayState {
         userName?: string;
         at: number;
     } | null;
+    reactionImageUrl?: string | null;
+    reactionMessageTemplate?: string | null;
 }
 
 export interface TrendsOverlayState {
@@ -93,7 +94,6 @@ export type ShoutoutAnimSpeed = 'slow' | 'normal' | 'fast';
 export interface ShoutoutOverlayLast {
     id: string;
     clipId: string;
-    /** MP4 firmado — opcional si fallback solo avatar. */
     videoUrl?: string;
     login: string;
     displayName: string;
@@ -117,6 +117,11 @@ export interface ShoutoutOverlayState {
     showMessage: boolean;
     message: string;
     accentColor: string;
+    nameColor: string;
+    gameColor: string;
+    messageTextColor: string;
+    chipColor: string;
+    messageBgColor: string;
     enterAnim: ShoutoutAnimMode;
     exitAnim: ShoutoutAnimMode;
     animSpeed: ShoutoutAnimSpeed;
@@ -129,20 +134,16 @@ export interface ShoutoutOverlayState {
     logoPosition: ShoutoutHudPosition;
     namePosition: ShoutoutHudPosition;
     messagePosition: ShoutoutHudPosition;
-    /** Portada del juego (grande, aparte del texto). */
     boxArtPosition: ShoutoutHudPosition;
     logoOffset: ShoutoutHudOffset;
     nameOffset: ShoutoutHudOffset;
     messageOffset: ShoutoutHudOffset;
     boxArtOffset: ShoutoutHudOffset;
     boxArtSize: ShoutoutAvatarSize;
-    /** Escala del card en el canvas OBS (50–100). */
     scalePercent: number;
-    /** Segundos extra de hold antes de la animación de salida (0–5). */
     exitDelaySec: number;
     avatarSize: ShoutoutAvatarSize;
     avatarShape: ShoutoutAvatarShape;
-    /** Opacidad del chip HUD (40–90). */
     hudOpacity: number;
     fontSize: ShoutoutFontSize;
     frameAlign: ShoutoutFrameAlign;
@@ -181,7 +182,9 @@ export function emptyRouletteOverlayState(): RouletteOverlayState {
 export function emptyBitsRouletteOverlayState(): BitsRouletteOverlayState {
     return {
         ...emptyRouletteOverlayState(),
-        lastCheer: null
+        lastCheer: null,
+        reactionImageUrl: null,
+        reactionMessageTemplate: null
     };
 }
 
@@ -221,6 +224,11 @@ export function emptyShoutoutOverlayState(): ShoutoutOverlayState {
         showMessage: true,
         message: '¡Ve a seguir a {user}!',
         accentColor: 'auto',
+        nameColor: 'auto',
+        gameColor: 'auto',
+        messageTextColor: 'auto',
+        chipColor: 'auto',
+        messageBgColor: 'auto',
         enterAnim: 'slide',
         exitAnim: 'fade',
         animSpeed: 'normal',

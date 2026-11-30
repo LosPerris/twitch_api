@@ -3,13 +3,19 @@ import { normalizeConfettiSound } from '@/features/alerts/lib/bitsConfettiSound'
 import {
     BITS_ROULETTE_PREF,
     DEFAULT_BITS_ROULETTE_URL,
-    normalizeImageUrl,
+    normalizeBitsFontFamily,
+    normalizeBitsFontSize,
+    normalizeImagePickMode,
+    normalizeImageUrls,
+    normalizeLayoutAlign,
     normalizeMessageTemplate,
+    normalizeMessageTemplates,
     normalizeOptionalMessage,
     normalizePrizeOptions,
     normalizeReactionMode,
     normalizeSpinBanner,
     normalizeWinnerHoldSec,
+    resolveBitsLayoutOffset,
     type BitsRouletteUrlConfig
 } from '@/features/alerts/lib/bitsRouletteUrl';
 
@@ -19,6 +25,11 @@ export function readBitsRoulettePrefs(userId?: string, maxOptions?: number): Bit
         if (!raw) return { ...DEFAULT_BITS_ROULETTE_URL };
         const parsed = JSON.parse(raw) as Partial<BitsRouletteUrlConfig>;
         const reactionMode = normalizeReactionMode(parsed.reactionMode);
+        const imageUrls = normalizeImageUrls(parsed.imageUrls, parsed.imageUrl);
+        const messageTemplates = normalizeMessageTemplates(
+            parsed.messageTemplates,
+            parsed.messageTemplate
+        );
         return {
             threshold: Number(parsed.threshold) || DEFAULT_BITS_ROULETTE_URL.threshold,
             matchMode: parsed.matchMode === 'min' ? 'min' : 'exact',
@@ -32,11 +43,18 @@ export function readBitsRoulettePrefs(userId?: string, maxOptions?: number): Bit
             winnerHoldSec: normalizeWinnerHoldSec(parsed.winnerHoldSec),
             spinBanner: normalizeSpinBanner(parsed.spinBanner),
             reactionMode,
-            imageUrl: normalizeImageUrl(parsed.imageUrl),
+            imageUrl: imageUrls[0] || '',
+            imageUrls,
+            imagePickMode: normalizeImagePickMode(parsed.imagePickMode),
+            messageTemplates,
             messageTemplate:
                 reactionMode === 'image'
                     ? normalizeOptionalMessage(parsed.messageTemplate)
-                    : normalizeMessageTemplate(parsed.messageTemplate)
+                    : normalizeMessageTemplate(messageTemplates[0] || parsed.messageTemplate),
+            layoutAlign: normalizeLayoutAlign(parsed.layoutAlign),
+            layoutOffset: resolveBitsLayoutOffset(parsed.layoutOffset, parsed.layoutAlign),
+            fontSize: normalizeBitsFontSize(parsed.fontSize),
+            fontFamily: normalizeBitsFontFamily(parsed.fontFamily)
         };
     } catch {
         return { ...DEFAULT_BITS_ROULETTE_URL };

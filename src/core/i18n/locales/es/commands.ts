@@ -156,6 +156,8 @@ commands: {
                     sectionPresets: 'Plantilla',
                     sectionMessage: 'Mensaje',
                     elements: 'Elementos',
+                    toggleOn: 'Activado',
+                    toggleOff: 'Apagado',
                     showLogo: 'Logo',
                     showGame: 'Juego',
                     showBoxArt: 'Portada',

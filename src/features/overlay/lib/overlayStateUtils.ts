@@ -3,6 +3,7 @@ import type {
     OverlayTool,
     QuestionsOverlayState,
     RouletteOverlayState,
+    ShoutoutOverlayState,
     TrendsOverlayState
 } from '@/features/overlay/lib/types';
 
@@ -36,6 +37,9 @@ export const OVERLAY_POLL_ROULETTE_MS = 1500;
 export const OVERLAY_POLL_SPINNING_MS = 800;
 /** bits-roulette en reposo. El giro es local; 10 s basta para ver el cheer sin 30 GET/min. */
 export const OVERLAY_POLL_BITS_MS = 10_000;
+/** shoutout: realtime + poll moderado mientras hay clip activo. */
+export const OVERLAY_POLL_SHOUTOUT_MS = 5_000;
+export const SHOUTOUT_OVERLAY_FALLBACK_MS = 30_000;
 
 export interface OverlayPollAnchors {
     winnerShownAt: number | null;
@@ -99,6 +103,9 @@ export function resolveOverlayPollIntervalMs(
     if (tool === 'bits-roulette') return OVERLAY_POLL_BITS_MS;
 
     if (!state) return OVERLAY_POLL_IDLE_MS;
+
+    // Como bits: poll corto siempre. En local sin Realtime, 60s idle hacía parecer que “no sale nada”.
+    if (tool === 'shoutout') return OVERLAY_POLL_SHOUTOUT_MS;
 
     if (tool === 'trends') {
         const trends = state as TrendsOverlayState;
@@ -164,4 +171,24 @@ export function shouldShowRouletteOverlay(
 /** Visible con pregunta actual o mientras se escucha el chat (espera). */
 export function shouldShowQuestionsOverlay(state: QuestionsOverlayState): boolean {
     return Boolean(state.current) || state.isActive;
+}
+
+/** Visible mientras el último SO no haya caducado (clip o fallback avatar). */
+export function shouldShowShoutoutOverlay(
+    state: ShoutoutOverlayState,
+    now = Date.now()
+): boolean {
+    const last = state.lastShoutout;
+    if (!last?.id) return false;
+    const hasClip = Boolean(last.videoUrl);
+    const hasAvatarFallback = Boolean(last.avatarUrl) && !hasClip;
+    if (!hasClip && !hasAvatarFallback) return false;
+    const base =
+        typeof last.durationMs === 'number' && last.durationMs > 0
+            ? last.durationMs
+            : SHOUTOUT_OVERLAY_FALLBACK_MS;
+    const exitDelayMs = Math.min(5, Math.max(0, Number(state.exitDelaySec) || 0)) * 1000;
+    const duration = base + exitDelayMs;
+    const at = typeof last.at === 'number' ? last.at : 0;
+    return now - at < duration;
 }

@@ -194,7 +194,7 @@ export function OverlayConfigShell<T extends string>({
                                     ) : null}
                                 </div>
                             ) : null}
-                            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+                            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                                 {preview}
                             </div>
                         </aside>

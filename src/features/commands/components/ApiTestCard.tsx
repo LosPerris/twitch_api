@@ -90,12 +90,18 @@ export function ApiTestCard({
                 ) : null}
             </header>
 
-            <div className="p-5 text-text-main">
+            <form
+                className="p-5 text-text-main"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    if (result.status === 'loading') return;
+                    void onTest();
+                }}
+            >
                 <div className={formGrid}>{children}</div>
 
                 <button
-                    type="button"
-                    onClick={() => void onTest()}
+                    type="submit"
                     disabled={result.status === 'loading'}
                     className={btnPrimary}
                 >
@@ -107,50 +113,52 @@ export function ApiTestCard({
                     {result.status === 'loading' ? t.commands.apiTest.btnTesting : finalBtnLabel}
                 </button>
 
-                <div
-                    className={`${responseCard} ${
-                        visible ? 'flex animate-reveal-card' : 'hidden'
-                    } ${
-                        result.status === 'success'
-                            ? 'border-primary/30 bg-primary/10'
-                            : result.status === 'error'
-                              ? 'border-error/30 bg-error/15'
-                              : ''
-                    }`}
-                    style={{
-                        opacity: isHiding ? 0 : 1,
-                        transition: isHiding ? 'opacity 2s ease-out' : undefined
-                    }}
-                >
-                    {result.status === 'success' && (
-                        <Check className="size-5 shrink-0 text-primary" />
-                    )}
-                    {result.status === 'error' && (
-                        <AlertTriangle className="size-5 shrink-0 text-error" />
-                    )}
+                <div className="mt-3 [overflow-anchor:none]">
                     <div
-                        className={`min-w-0 flex-1 whitespace-pre-wrap break-words ${
+                        className={`${responseCard} mt-0 ${
+                            visible ? 'flex animate-reveal-card' : 'hidden'
+                        } ${
                             result.status === 'success'
-                                ? 'text-text-main'
+                                ? 'border-primary/30 bg-primary/10'
                                 : result.status === 'error'
-                                  ? 'text-error'
-                                  : 'text-text-main'
+                                  ? 'border-error/30 bg-error/15'
+                                  : ''
                         }`}
+                        style={{
+                            opacity: isHiding ? 0 : 1,
+                            transition: isHiding ? 'opacity 2s ease-out' : undefined
+                        }}
                     >
-                        {result.message}
-                        {result.status === 'error' && docsHref && docsLabel ? (
-                            <a
-                                href={docsHref}
-                                onClick={saveDocsReturnPath}
-                                className="mt-2 inline-flex items-center gap-1.5 text-[0.8rem] font-semibold text-brand-text underline-offset-2 hover:underline"
-                            >
-                                <BookOpen className="size-3.5 shrink-0" aria-hidden />
-                                {docsLabel}
-                            </a>
-                        ) : null}
+                        {result.status === 'success' && (
+                            <Check className="size-5 shrink-0 text-primary" />
+                        )}
+                        {result.status === 'error' && (
+                            <AlertTriangle className="size-5 shrink-0 text-error" />
+                        )}
+                        <div
+                            className={`min-w-0 flex-1 whitespace-pre-wrap break-words ${
+                                result.status === 'success'
+                                    ? 'text-text-main'
+                                    : result.status === 'error'
+                                      ? 'text-error'
+                                      : 'text-text-main'
+                            }`}
+                        >
+                            {result.message}
+                            {result.status === 'error' && docsHref && docsLabel ? (
+                                <a
+                                    href={docsHref}
+                                    onClick={saveDocsReturnPath}
+                                    className="mt-2 inline-flex items-center gap-1.5 text-[0.8rem] font-semibold text-brand-text underline-offset-2 hover:underline"
+                                >
+                                    <BookOpen className="size-3.5 shrink-0" aria-hidden />
+                                    {docsLabel}
+                                </a>
+                            ) : null}
+                        </div>
                     </div>
                 </div>
-            </div>
+            </form>
         </div>
     );
 }

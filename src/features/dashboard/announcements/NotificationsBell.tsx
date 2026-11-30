@@ -100,9 +100,7 @@ export function NotificationsBell() {
                     n.id === notification.id ? { ...n, read_at: new Date().toISOString() } : n
                 )
             );
-        } catch {
-            /* ignore */
-        }
+        } catch { /* ignore */ }
         if (yearMonth) {
             navigateDashboard('reports', { month: yearMonth });
         }
@@ -111,9 +109,7 @@ export function NotificationsBell() {
     const onDismissNotification = async (notification: ServerNotification) => {
         try {
             await markServerNotificationRead(session, notification.id);
-        } catch {
-            /* ignore */
-        }
+        } catch { /* ignore */ }
         setServerNotifications((prev) => prev.filter((n) => n.id !== notification.id));
     };
 
@@ -121,9 +117,7 @@ export function NotificationsBell() {
         try {
             await markAllServerNotificationsRead(session);
             setServerNotifications([]);
-        } catch {
-            /* ignore */
-        }
+        } catch { /* ignore */ }
     };
 
     return (

@@ -2,6 +2,7 @@ import type { ShoutoutOverlayLast, ShoutoutOverlayState } from '@/features/overl
 import { emptyShoutoutOverlayState } from '@/features/overlay/lib/types';
 import {
     clampAccentColor,
+    clampOverlayColor,
     clampExitDelaySec,
     clampHudOpacity,
     clampMaxDurationSec,
@@ -51,6 +52,11 @@ export function normalizeShoutoutOverlayState(raw: unknown): ShoutoutOverlayStat
                 ? base.message
                 : clampMessage(o.message),
         accentColor: clampAccentColor(o.accentColor),
+        nameColor: clampOverlayColor(o.nameColor),
+        gameColor: clampOverlayColor(o.gameColor),
+        messageTextColor: clampOverlayColor(o.messageTextColor),
+        chipColor: clampOverlayColor(o.chipColor),
+        messageBgColor: clampOverlayColor(o.messageBgColor),
         enterAnim: parseAnim(o.enterAnim, 'slide'),
         exitAnim: parseAnim(o.exitAnim, 'fade'),
         animSpeed: parseAnimSpeed(o.animSpeed),
@@ -111,6 +117,11 @@ export function shoutoutSettingsPayload(
         showMessage: state.showMessage !== false,
         message: clampMessage(state.message),
         accentColor: clampAccentColor(state.accentColor),
+        nameColor: clampOverlayColor(state.nameColor),
+        gameColor: clampOverlayColor(state.gameColor),
+        messageTextColor: clampOverlayColor(state.messageTextColor),
+        chipColor: clampOverlayColor(state.chipColor),
+        messageBgColor: clampOverlayColor(state.messageBgColor),
         enterAnim: parseAnim(state.enterAnim, 'slide'),
         exitAnim: parseAnim(state.exitAnim, 'fade'),
         animSpeed: parseAnimSpeed(state.animSpeed),

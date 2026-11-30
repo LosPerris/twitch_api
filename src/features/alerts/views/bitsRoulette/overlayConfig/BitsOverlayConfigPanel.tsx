@@ -3,17 +3,33 @@ import {
     OverlayAppearanceFields,
     OverlayConfigShell
 } from '@/features/overlay/components/overlayConfigShell';
-import { BitsRouletteConfigForm } from '@/features/alerts/views/bitsRoulette/BitsRouletteConfigForm';
-import { BitsRouletteReactionPanels } from '@/features/alerts/views/bitsRoulette/BitsRouletteReactionPanels';
+import {
+    BitsOverlayBannerSection,
+    BitsOverlayCardSection,
+    BitsOverlayEffectsSection,
+    BitsOverlayLayoutSection,
+    BitsOverlaySelectionSection,
+    BitsOverlayTextSection
+} from '@/features/alerts/views/bitsRoulette/overlayConfig/BitsOverlaySections';
+import { BitsOverlayRoulettePreview } from '@/features/alerts/views/bitsRoulette/overlayConfig/BitsOverlayRoulettePreview';
+import { BitsOverlayLayoutPreview } from '@/features/alerts/views/bitsRoulette/overlayConfig/BitsOverlayLayoutPreview';
 import { BitsRouletteFooterActions } from '@/features/alerts/views/bitsRoulette/BitsRouletteFooterActions';
-import { BitsOverlayRouletteLook } from '@/features/alerts/views/bitsRoulette/overlayConfig/BitsOverlayRouletteLook';
-import { BitsOverlayMessageImageLook } from '@/features/alerts/views/bitsRoulette/overlayConfig/BitsOverlayMessageImageLook';
 import {
     normalizeSpinBanner,
+    type BitsReactionMode,
     type BitsRouletteUrlConfig
 } from '@/features/alerts/lib/bitsRouletteUrl';
 import { patchBitsRoulettePrefs, readBitsRoulettePrefs } from '@/features/alerts/lib/bitsRoulettePrefs';
 import { useRequiredSession } from '@/core/session/useSession';
+import { readScopedPref } from '@/core/session/localPrefs';
+import {
+    overlayColorPrefKey,
+    overlayScalePrefKey
+} from '@/features/overlay/components/overlaySetup/overlaySetupPrefs';
+import {
+    isOverlayScaleId,
+    type OverlayScaleId
+} from '@/features/overlay/lib/overlayAppearance';
 import type { useBitsRouletteView } from '@/features/alerts/views/bitsRoulette/useBitsRouletteView';
 
 type BitsVm = ReturnType<typeof useBitsRouletteView>;
@@ -23,31 +39,89 @@ type BitsOverlayConfigPanelProps = {
     vm: BitsVm;
 };
 
+type BitsSectionId =
+    | 'look'
+    | 'banner'
+    | 'selection'
+    | 'text'
+    | 'layout'
+    | 'card'
+    | 'effects'
+    | 'test';
+
+function bitsSectionsForMode(
+    mode: BitsReactionMode,
+    aT: BitsVm['aT']
+): { id: BitsSectionId; label: string }[] {
+    const look = { id: 'look' as const, label: aT.sectionLook };
+    const card = { id: 'card' as const, label: aT.sectionCard };
+    const test = { id: 'test' as const, label: aT.sectionTest };
+
+    if (mode === 'roulette') {
+        return [
+            look,
+            { id: 'banner', label: aT.sectionBanner },
+            card,
+            { id: 'effects', label: aT.sectionEffects },
+            test
+        ];
+    }
+
+    if (mode === 'message') {
+        return [
+            look,
+            { id: 'selection', label: aT.sectionSelection },
+            { id: 'text', label: aT.sectionText },
+            { id: 'layout', label: aT.sectionLayout },
+            card,
+            test
+        ];
+    }
+
+    return [
+        look,
+        { id: 'selection', label: aT.sectionSelection },
+        { id: 'text', label: aT.sectionText },
+        { id: 'layout', label: aT.sectionLayout },
+        card,
+        { id: 'effects', label: aT.sectionEffects },
+        test
+    ];
+}
+
 export function BitsOverlayConfigPanel({ onBack, vm }: BitsOverlayConfigPanelProps) {
     const session = useRequiredSession();
     const aT = vm.aT;
+    const tool = 'bits-roulette' as const;
     const spinBannerInputRef = useRef<HTMLInputElement>(null);
     const [bitsConfig, setBitsConfig] = useState<BitsRouletteUrlConfig>(() =>
         readBitsRoulettePrefs(session.userId)
     );
+    const [previewColor, setPreviewColor] = useState(
+        () => readScopedPref(overlayColorPrefKey(tool), session.userId) || 'auto'
+    );
+    const [previewScale, setPreviewScale] = useState<OverlayScaleId>(() => {
+        const stored = readScopedPref(overlayScalePrefKey(tool), session.userId);
+        return stored && isOverlayScaleId(stored) ? stored : 'md';
+    });
 
     useEffect(() => {
         setBitsConfig(readBitsRoulettePrefs(session.userId));
     }, [session.userId, vm.reactionMode]);
 
     const sections = useMemo(
-        () =>
-            [
-                { id: 'rules' as const, label: aT.sectionRules },
-                { id: 'reaction' as const, label: aT.sectionReaction },
-                { id: 'appearance' as const, label: aT.sectionAppearance },
-                { id: 'test' as const, label: aT.sectionTest }
-            ],
-        [aT]
+        () => bitsSectionsForMode(vm.reactionMode, aT),
+        [vm.reactionMode, aT]
     );
 
     const updateBits = (patch: Partial<BitsRouletteUrlConfig>) => {
         setBitsConfig(patchBitsRoulettePrefs(session.userId, patch));
+    };
+
+    const sectionProps = {
+        bitsConfig,
+        bitsT: aT,
+        onBitsUpdate: updateBits
     };
 
     const insertSpinBannerVar = (token: string) => {
@@ -70,140 +144,116 @@ export function BitsOverlayConfigPanel({ onBack, vm }: BitsOverlayConfigPanelPro
         });
     };
 
-    const modeLabel =
-        vm.reactionMode === 'message'
-            ? aT.reactionModeMessage
-            : vm.reactionMode === 'image'
-              ? aT.reactionModeImage
-              : aT.reactionModeRoulette;
-
-    const enableToggle = (
-        <label
-            className={`inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border px-3 text-[0.75rem] font-medium transition ${
-                vm.enabled
-                    ? 'border-success/30 bg-success/10 text-success'
-                    : 'border-border-subtle text-text-muted hover:bg-white/[0.02] hover:text-text-main'
-            } ${vm.saving ? 'cursor-not-allowed opacity-50' : ''}`}
-        >
-            <input
-                type="checkbox"
-                checked={vm.enabled}
-                disabled={vm.saving}
-                onChange={(e) => void vm.toggleEnabled(e.target.checked)}
-                className="size-3.5 shrink-0 accent-primary"
+    const preview =
+        vm.reactionMode === 'roulette' ? (
+            <BitsOverlayRoulettePreview
+                prizes={vm.options}
+                wheelColor={previewColor}
+                scale={previewScale}
+                cardStyle={bitsConfig.cardStyle}
+                showDonor={bitsConfig.showDonor}
+                donorLabel={aT.donorLabel}
             />
-            {aT.enabled}
-        </label>
-    );
+        ) : (
+            <BitsOverlayLayoutPreview
+                mode={vm.reactionMode === 'image' ? 'image' : 'message'}
+                scale={previewScale}
+                color={previewColor}
+                config={{
+                    ...bitsConfig,
+                    imageUrls: vm.previewImageUrls,
+                    imageUrl: vm.previewImageUrls[0] || '',
+                    messageTemplates:
+                        vm.reactionMode === 'message'
+                            ? vm.messageTemplates.length > 0
+                                ? vm.messageTemplates
+                                : bitsConfig.messageTemplates
+                            : bitsConfig.messageTemplates,
+                    messageTemplate:
+                        vm.reactionMode === 'message'
+                            ? vm.messageTemplates[0] || bitsConfig.messageTemplate
+                            : bitsConfig.messageTemplate
+                }}
+                donorLabel={aT.donorLabel}
+                onOffsetChange={(layoutOffset) => updateBits({ layoutOffset })}
+            />
+        );
 
     return (
         <OverlayConfigShell
-            tool="bits-roulette"
+            key={vm.reactionMode}
+            tool={tool}
             title={aT.configTitle}
             description={aT.configDesc}
             backLabel={aT.back}
             onBack={onBack}
             sections={sections}
-            enableToggle={enableToggle}
             previewTitle={aT.previewTitle}
             previewHint={aT.previewHint}
-            preview={
-                <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-[#121216]">
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center">
-                        <p className="text-[0.7rem] font-medium uppercase tracking-wide text-text-muted">
-                            {modeLabel}
-                        </p>
-                        {vm.reactionMode === 'roulette' ? (
-                            <p className="text-[0.8125rem] font-semibold text-text-main">
-                                {(vm.options.filter(Boolean).slice(0, 3).join(' · ') ||
-                                    aT.optionsTitle) +
-                                    (vm.options.filter(Boolean).length > 3 ? '…' : '')}
-                            </p>
-                        ) : null}
-                        {vm.reactionMode === 'message' ? (
-                            <p className="max-w-[90%] text-[0.8125rem] font-semibold text-text-main">
-                                {vm.messageTemplate || aT.messageTemplate}
-                            </p>
-                        ) : null}
-                        {vm.reactionMode === 'image' ? (
-                            vm.previewImageUrl ? (
-                                <img
-                                    src={vm.previewImageUrl}
-                                    alt=""
-                                    className="max-h-[55%] max-w-[70%] rounded-md object-contain"
-                                />
-                            ) : (
-                                <p className="text-[0.75rem] text-text-muted">{aT.imageUrl}</p>
-                            )
-                        ) : null}
-                    </div>
-                </div>
-            }
+            preview={preview}
         >
-            {(active) => (
-                <>
-                    {active === 'rules' ? (
-                        <BitsRouletteConfigForm
-                            aT={aT}
-                            threshold={vm.threshold}
-                            setThreshold={vm.setThreshold}
-                            matchMode={vm.matchMode}
-                            setMatchMode={vm.setMatchMode}
-                            cooldownSec={vm.cooldownSec}
-                            setCooldownSec={vm.setCooldownSec}
+            {(active) => {
+                if (active === 'look') {
+                    return (
+                        <OverlayAppearanceFields
+                            tool={tool}
+                            showColor
+                            showScale
+                            onColorChange={setPreviewColor}
+                            onScaleChange={setPreviewScale}
                         />
-                    ) : null}
-                    {active === 'reaction' ? (
-                        <BitsRouletteReactionPanels
-                            aT={aT}
-                            reactionMode={vm.reactionMode}
-                            messageTemplate={vm.messageTemplate}
-                            setMessageTemplate={vm.setMessageTemplate}
-                            imageUrlDraft={vm.imageUrlDraft}
-                            onImageUrlDraftChange={vm.onImageUrlDraftChange}
-                            imageUrlError={vm.imageUrlError}
-                            imageCaption={vm.imageCaption}
-                            setImageCaption={vm.setImageCaption}
-                            previewImageUrl={vm.previewImageUrl}
-                            options={vm.options}
-                            setOptions={vm.setOptions}
-                            maxOptions={vm.maxOptions}
-                            profile={vm.profile}
+                    );
+                }
+                if (active === 'banner') {
+                    return (
+                        <BitsOverlayBannerSection
+                            {...sectionProps}
+                            spinBannerInputRef={spinBannerInputRef}
+                            onInsertSpinBannerVar={insertSpinBannerVar}
                         />
-                    ) : null}
-                    {active === 'appearance' ? (
-                        <div className="space-y-5">
-                            <OverlayAppearanceFields tool="bits-roulette" />
-                            <div className="space-y-3 border-t border-border-subtle pt-4">
-                                {vm.reactionMode === 'roulette' ? (
-                                    <BitsOverlayRouletteLook
-                                        bitsConfig={bitsConfig}
-                                        bitsT={aT}
-                                        spinBannerInputRef={spinBannerInputRef}
-                                        onBitsUpdate={updateBits}
-                                        onInsertSpinBannerVar={insertSpinBannerVar}
-                                    />
-                                ) : (
-                                    <BitsOverlayMessageImageLook
-                                        bitsMode={vm.reactionMode}
-                                        bitsConfig={bitsConfig}
-                                        bitsT={aT}
-                                        onBitsUpdate={updateBits}
-                                    />
-                                )}
-                            </div>
+                    );
+                }
+                if (active === 'selection') {
+                    return <BitsOverlaySelectionSection {...sectionProps} />;
+                }
+                if (active === 'text') {
+                    return (
+                        <BitsOverlayTextSection
+                            {...sectionProps}
+                            showCaption={vm.reactionMode === 'image'}
+                        />
+                    );
+                }
+                if (active === 'layout') {
+                    return <BitsOverlayLayoutSection {...sectionProps} />;
+                }
+                if (active === 'card') {
+                    return (
+                        <BitsOverlayCardSection
+                            {...sectionProps}
+                            showCardStyle={vm.reactionMode !== 'image'}
+                        />
+                    );
+                }
+                if (active === 'effects') {
+                    return <BitsOverlayEffectsSection {...sectionProps} />;
+                }
+                if (active === 'test') {
+                    return (
+                        <div className="space-y-3">
+                            <p className="text-[0.75rem] leading-snug text-text-muted">
+                                {aT.previewHint}
+                            </p>
+                            <BitsRouletteFooterActions
+                                aT={aT}
+                                testSpin={vm.testSpin}
+                                testing={vm.testing}
+                            />
                         </div>
-                    ) : null}
-                    {active === 'test' ? (
-                        <BitsRouletteFooterActions
-                            aT={aT}
-                            saveLocalConfig={vm.saveLocalConfig}
-                            testSpin={vm.testSpin}
-                            testing={vm.testing}
-                        />
-                    ) : null}
-                </>
-            )}
+                    );
+                }
+                return null;
+            }}
         </OverlayConfigShell>
     );
 }

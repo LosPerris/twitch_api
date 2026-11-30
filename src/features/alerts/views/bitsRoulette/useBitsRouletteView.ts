@@ -11,11 +11,16 @@ import {
     writeBitsRoulettePrefs
 } from '@/features/alerts/lib/bitsRoulettePrefs';
 import {
+    BITS_IMAGE_URLS_MAX,
+    BITS_IMAGE_URLS_MIN,
+    BITS_MESSAGE_TEMPLATES_MAX,
+    BITS_MESSAGE_TEMPLATES_MIN,
     BITS_ROULETTE_OPTIONS_MIN,
+    DEFAULT_BITS_MESSAGE_TEMPLATE,
     isValidBitsImageUrl,
     maxBitsRouletteOptionsForRole,
-    normalizeImageUrl,
-    normalizeMessageTemplate,
+    normalizeImageUrls,
+    normalizeMessageTemplates,
     normalizeOptionalMessage,
     normalizePrizeOptions,
     type BitsMatchMode,
@@ -27,6 +32,56 @@ import { useDashboardPanel } from '@/features/dashboard/providers/DashboardPanel
 interface BitsAlertSubscription {
     enabled: boolean;
     eventsubId: string | null;
+}
+
+type HomeDraft = {
+    threshold: number;
+    matchMode: BitsMatchMode;
+    options: string[];
+    cooldownSec: number;
+    reactionMode: BitsReactionMode;
+    messageTemplates: string[];
+    imageUrls: string[];
+};
+
+function imageUrlsFromConfig(cfg: BitsRouletteUrlConfig): string[] {
+    if (cfg.imageUrls.length > 0) return cfg.imageUrls;
+    if (cfg.imageUrl) return [cfg.imageUrl];
+    return [''];
+}
+
+function messageTemplatesFromConfig(cfg: BitsRouletteUrlConfig): string[] {
+    const list =
+        cfg.messageTemplates?.length > 0
+            ? cfg.messageTemplates
+            : cfg.messageTemplate
+              ? [cfg.messageTemplate]
+              : [DEFAULT_BITS_MESSAGE_TEMPLATE];
+    return list.length > 0 ? list : [DEFAULT_BITS_MESSAGE_TEMPLATE];
+}
+
+function draftFromConfig(cfg: BitsRouletteUrlConfig): HomeDraft {
+    return {
+        threshold: cfg.threshold,
+        matchMode: cfg.matchMode,
+        options: cfg.options,
+        cooldownSec: cfg.cooldownSec,
+        reactionMode: cfg.reactionMode,
+        messageTemplates: messageTemplatesFromConfig(cfg),
+        imageUrls: imageUrlsFromConfig(cfg)
+    };
+}
+
+function draftKey(draft: HomeDraft): string {
+    return JSON.stringify({
+        threshold: draft.threshold,
+        matchMode: draft.matchMode,
+        options: draft.options,
+        cooldownSec: draft.cooldownSec,
+        reactionMode: draft.reactionMode,
+        messageTemplates: draft.messageTemplates,
+        imageUrls: draft.imageUrls
+    });
 }
 
 export function useBitsRouletteView(active: boolean) {
@@ -52,21 +107,20 @@ export function useBitsRouletteView(active: boolean) {
         () => readBitsRoulettePrefs(session.userId, maxOptions),
         [session.userId, maxOptions]
     );
+    const [savedDraft, setSavedDraft] = useState<HomeDraft>(() => draftFromConfig(initial));
     const [threshold, setThreshold] = useState(initial.threshold);
     const [matchMode, setMatchMode] = useState<BitsMatchMode>(initial.matchMode);
     const [options, setOptions] = useState<string[]>(initial.options);
     const [cooldownSec, setCooldownSec] = useState(initial.cooldownSec);
     const [announceChat, setAnnounceChat] = useState(initial.announceChat);
     const [reactionMode, setReactionMode] = useState<BitsReactionMode>(initial.reactionMode);
-    const [imageUrl, setImageUrl] = useState(initial.imageUrl);
-    const [messageTemplate, setMessageTemplate] = useState(initial.messageTemplate);
-    const [imageCaption, setImageCaption] = useState(
-        initial.reactionMode === 'image'
-            ? normalizeOptionalMessage(initial.messageTemplate)
-            : ''
+    const [messageTemplates, setMessageTemplates] = useState<string[]>(() =>
+        messageTemplatesFromConfig(initial)
     );
-    const [imageUrlDraft, setImageUrlDraft] = useState(initial.imageUrl);
+    const [imageUrls, setImageUrls] = useState<string[]>(() => imageUrlsFromConfig(initial));
     const [imageUrlError, setImageUrlError] = useState(false);
+    const messageInputRefs = useRef<Array<HTMLInputElement | null>>([]);
+    const focusedMessageIndexRef = useRef(0);
     const reactionGroupRef = useRef<HTMLDivElement>(null);
     const reactionBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const [reactionPill, setReactionPill] = useState<{
@@ -76,6 +130,21 @@ export function useBitsRouletteView(active: boolean) {
         height: number;
     } | null>(null);
     const [smoothReactionPill, setSmoothReactionPill] = useState(false);
+
+    const applyDraft = (draft: HomeDraft) => {
+        setThreshold(draft.threshold);
+        setMatchMode(draft.matchMode);
+        setOptions(draft.options);
+        setCooldownSec(draft.cooldownSec);
+        setReactionMode(draft.reactionMode);
+        setMessageTemplates(
+            draft.messageTemplates.length > 0
+                ? draft.messageTemplates
+                : [DEFAULT_BITS_MESSAGE_TEMPLATE]
+        );
+        setImageUrls(draft.imageUrls.length > 0 ? draft.imageUrls : ['']);
+        setImageUrlError(false);
+    };
 
     useEffect(() => {
         if (!active) return;
@@ -90,20 +159,10 @@ export function useBitsRouletteView(active: boolean) {
                 if (cancelled) return;
                 setEnabled(Boolean(data.subscription?.enabled));
                 const cfg = readBitsRoulettePrefs(session.userId, maxOptions);
-                setThreshold(cfg.threshold);
-                setMatchMode(cfg.matchMode);
-                setOptions(cfg.options);
-                setCooldownSec(cfg.cooldownSec);
+                const draft = draftFromConfig(cfg);
+                setSavedDraft(draft);
+                applyDraft(draft);
                 setAnnounceChat(cfg.announceChat);
-                setReactionMode(cfg.reactionMode);
-                setImageUrl(cfg.imageUrl);
-                setImageUrlDraft(cfg.imageUrl);
-                setMessageTemplate(cfg.messageTemplate);
-                setImageCaption(
-                    cfg.reactionMode === 'image'
-                        ? normalizeOptionalMessage(cfg.messageTemplate)
-                        : ''
-                );
             } catch {
                 if (!cancelled) showToast(aT.loadError, 'error');
             } finally {
@@ -121,50 +180,93 @@ export function useBitsRouletteView(active: boolean) {
             if (prev.length <= maxOptions) return prev;
             return prev.slice(0, maxOptions);
         });
+        setSavedDraft((prev) =>
+            prev.options.length <= maxOptions
+                ? prev
+                : { ...prev, options: prev.options.slice(0, maxOptions) }
+        );
     }, [maxOptions]);
+
+    const currentDraft: HomeDraft = {
+        threshold,
+        matchMode,
+        options,
+        cooldownSec,
+        reactionMode,
+        messageTemplates,
+        imageUrls
+    };
+
+    const dirty = draftKey(currentDraft) !== draftKey(savedDraft);
 
     const saveLocalConfig = () => {
         const prev = readBitsRoulettePrefs(session.userId, maxOptions);
         const cleaned = normalizePrizeOptions(options, maxOptions);
-        let nextImageUrl = imageUrl;
-        let nextMessage = normalizeMessageTemplate(messageTemplate);
+        let nextImageUrl = prev.imageUrl;
+        let nextImageUrls = prev.imageUrls;
+        let nextMessage = prev.messageTemplate;
+        let nextMessageTemplates = prev.messageTemplates;
+        let nextOptions = prev.options;
 
         if (reactionMode === 'roulette') {
             if (cleaned.length < BITS_ROULETTE_OPTIONS_MIN) {
                 showToast(aT.optionsMin, 'warning');
                 return;
             }
+            nextOptions = cleaned;
+        } else if (cleaned.length >= BITS_ROULETTE_OPTIONS_MIN) {
+            nextOptions = cleaned;
         }
-        if (reactionMode === 'image') {
-            const normalized = normalizeImageUrl(imageUrlDraft);
-            if (!normalized) {
+
+        if (reactionMode === 'message') {
+            const normalized = normalizeMessageTemplates(messageTemplates);
+            if (normalized.length < BITS_MESSAGE_TEMPLATES_MIN) {
+                showToast(aT.messageTemplatesMin, 'warning');
+                return;
+            }
+            nextMessageTemplates = normalized;
+            nextMessage = normalized[0] || DEFAULT_BITS_MESSAGE_TEMPLATE;
+            setMessageTemplates(normalized);
+        } else if (reactionMode === 'image') {
+            const normalized = normalizeImageUrls(imageUrls);
+            if (normalized.length < BITS_IMAGE_URLS_MIN) {
                 setImageUrlError(true);
                 showToast(aT.imageUrlError, 'warning');
                 return;
             }
-            nextImageUrl = normalized;
-            nextMessage = normalizeOptionalMessage(imageCaption);
-            setImageUrl(normalized);
-            setImageUrlDraft(normalized);
+            nextImageUrls = normalized;
+            nextImageUrl = normalized[0] || '';
+            nextMessage = normalizeOptionalMessage(prev.messageTemplate);
+            setImageUrls(normalized);
             setImageUrlError(false);
-            setImageCaption(nextMessage);
         }
 
         const next: BitsRouletteUrlConfig = {
             ...prev,
             threshold,
             matchMode,
-            options: cleaned,
+            options: nextOptions,
             cooldownSec,
-            announceChat,
+            announceChat: prev.announceChat,
             reactionMode,
             imageUrl: nextImageUrl,
-            messageTemplate: nextMessage
+            imageUrls: nextImageUrls,
+            imagePickMode: prev.imagePickMode,
+            messageTemplate: nextMessage,
+            messageTemplates: nextMessageTemplates
         };
-        setOptions(cleaned);
-        setMessageTemplate(nextMessage);
+
         writeBitsRoulettePrefs(session.userId, next);
-        showToast(aT.savedLocal, 'success');
+        const saved = draftFromConfig(next);
+        setSavedDraft(saved);
+        if (reactionMode === 'roulette') {
+            setOptions(nextOptions);
+        }
+        showToast(aT.saved, 'success', 'bits-roulette-save');
+    };
+
+    const cancelLocalConfig = () => {
+        applyDraft(savedDraft);
     };
 
     const reactionModes: { id: BitsReactionMode; label: string }[] = [
@@ -205,7 +307,7 @@ export function useBitsRouletteView(active: boolean) {
         aT.reactionModeImage
     ]);
 
-    const previewImageUrl = normalizeImageUrl(imageUrlDraft);
+    const previewImageUrls = normalizeImageUrls(imageUrls);
 
     const toggleEnabled = async (nextEnabled: boolean) => {
         setSaving(true);
@@ -254,8 +356,11 @@ export function useBitsRouletteView(active: boolean) {
     };
 
     const selectReactionMode = (id: BitsReactionMode) => {
+        if (id === reactionMode) return;
         setReactionMode(id);
+        // El modo se aplica al instante; no cuenta como draft pendiente de Guardar.
         patchBitsRoulettePrefs(session.userId, { reactionMode: id }, maxOptions);
+        setSavedDraft((prev) => ({ ...prev, reactionMode: id }));
     };
 
     const toggleAnnounceChat = () => {
@@ -271,9 +376,70 @@ export function useBitsRouletteView(active: boolean) {
         });
     };
 
-    const onImageUrlDraftChange = (value: string) => {
-        setImageUrlDraft(value);
+    const onImageUrlChange = (index: number, value: string) => {
+        setImageUrls((prev) => prev.map((item, i) => (i === index ? value : item)));
         setImageUrlError(value.trim().length > 0 && !isValidBitsImageUrl(value));
+    };
+
+    const addImageUrl = () => {
+        setImageUrls((prev) => (prev.length >= BITS_IMAGE_URLS_MAX ? prev : [...prev, '']));
+    };
+
+    const removeImageUrl = (index: number) => {
+        setImageUrls((prev) => {
+            if (prev.length <= BITS_IMAGE_URLS_MIN) {
+                return prev.map((item, i) => (i === index ? '' : item));
+            }
+            return prev.filter((_, i) => i !== index);
+        });
+        setImageUrlError(false);
+    };
+
+    const onMessageTemplateChange = (index: number, value: string) => {
+        setMessageTemplates((prev) => prev.map((item, i) => (i === index ? value : item)));
+    };
+
+    const addMessageTemplate = () => {
+        setMessageTemplates((prev) =>
+            prev.length >= BITS_MESSAGE_TEMPLATES_MAX
+                ? prev
+                : [...prev, DEFAULT_BITS_MESSAGE_TEMPLATE]
+        );
+    };
+
+    const removeMessageTemplate = (index: number) => {
+        setMessageTemplates((prev) => {
+            if (prev.length <= BITS_MESSAGE_TEMPLATES_MIN) {
+                return prev.map((item, i) =>
+                    i === index ? DEFAULT_BITS_MESSAGE_TEMPLATE : item
+                );
+            }
+            return prev.filter((_, i) => i !== index);
+        });
+    };
+
+    const insertMessageVar = (token: string) => {
+        const index = Math.min(
+            Math.max(0, focusedMessageIndexRef.current),
+            Math.max(0, messageTemplates.length - 1)
+        );
+        const el = messageInputRefs.current[index];
+        const current = messageTemplates[index] || '';
+        if (!el) {
+            setMessageTemplates((prev) =>
+                prev.map((item, i) => (i === index ? `${item}${token}` : item))
+            );
+            return;
+        }
+        const start = el.selectionStart ?? current.length;
+        const end = el.selectionEnd ?? current.length;
+        const next = `${current.slice(0, start)}${token}${current.slice(end)}`;
+        setMessageTemplates((prev) => prev.map((item, i) => (i === index ? next : item)));
+        requestAnimationFrame(() => {
+            const pos = Math.min(start + token.length, next.length);
+            el.focus();
+            el.setSelectionRange(pos, pos);
+        });
     };
 
     return {
@@ -286,6 +452,7 @@ export function useBitsRouletteView(active: boolean) {
         saving,
         testing,
         enabled,
+        dirty,
         threshold,
         setThreshold,
         matchMode,
@@ -301,18 +468,24 @@ export function useBitsRouletteView(active: boolean) {
         reactionBtnRefs,
         reactionPill,
         smoothReactionPill,
-        messageTemplate,
-        setMessageTemplate,
-        imageUrlDraft,
-        onImageUrlDraftChange,
+        messageTemplates,
+        onMessageTemplateChange,
+        addMessageTemplate,
+        removeMessageTemplate,
+        insertMessageVar,
+        messageInputRefs,
+        focusedMessageIndexRef,
+        imageUrls,
+        onImageUrlChange,
+        addImageUrl,
+        removeImageUrl,
         imageUrlError,
-        imageCaption,
-        setImageCaption,
-        previewImageUrl,
+        previewImageUrls,
         options,
         setOptions,
         toggleEnabled,
         saveLocalConfig,
+        cancelLocalConfig,
         testSpin
     };
 }

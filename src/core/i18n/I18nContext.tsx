@@ -26,18 +26,14 @@ function loadLocale(): Locale {
         if (stored && (SUPPORTED_LOCALES as ReadonlyArray<string>).includes(stored)) {
             return stored as Locale;
         }
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
     return 'es';
 }
 
 function persistLocale(locale: Locale): void {
     try {
         localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }
 
 const LOCALE_MAP: Record<Locale, Translations> = { es, en, pt };
@@ -77,7 +73,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
-/** Hook para acceder a las traducciones y al locale activo. */
 export function useTranslation(): I18nContextValue {
     return useContext(I18nContext);
 }

@@ -1,13 +1,8 @@
-/**
- * Tipos base del sistema de temas visuales de LosPerris API.
- */
-
 export const SUPPORTED_THEMES = ['dark', 'light', 'liga', 'minimal', 'matrix'] as const;
 
 export type Theme = (typeof SUPPORTED_THEMES)[number];
 
 export interface ThemeDefinition {
-    /** Identificador único del tema */
     id: Theme;
     /** Clave de traducción para el nombre legible en la interfaz */
     nameKey: string;

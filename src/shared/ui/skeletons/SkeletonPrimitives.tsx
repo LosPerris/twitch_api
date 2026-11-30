@@ -8,7 +8,6 @@ interface SkeletonProps {
     'aria-hidden'?: boolean;
 }
 
-/** Bloque base con animación pulse. */
 export function Skeleton({ className = '', style, 'aria-hidden': ariaHidden = true }: SkeletonProps) {
     return (
         <div

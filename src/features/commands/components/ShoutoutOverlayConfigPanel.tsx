@@ -136,23 +136,25 @@ export function ShoutoutOverlayConfigPanel({ onBack }: ShoutoutOverlayConfigPane
             previewTitle={overlayT.previewTitle}
             previewHint={overlayT.previewHint}
             preview={
-                <ShoutoutOverlayPreview
-                    overlay={overlay}
-                    userLabel={testUser.trim() || session.login || 'streamer'}
-                    gameLabel="Just Chatting"
-                    replayLabel={overlayT.previewReplay}
-                    pauseLabel={overlayT.previewPause}
-                    playLabel={overlayT.previewPlay}
-                    clipSampleLabel={overlayT.previewClipSample}
-                    clipModeLabel={overlayT.previewModeClip}
-                    fallbackModeLabel={overlayT.previewModeFallback}
-                    fallbackAvatarLabel={overlayT.previewFallbackAvatar}
-                    fallbackNoneLabel={overlayT.previewFallbackNone}
-                    volumeLabel={overlayT.volume}
-                    avatarUrl={session.profile_image_url}
-                    interactive={!busy}
-                    patch={patch}
-                />
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+                    <ShoutoutOverlayPreview
+                        overlay={overlay}
+                        userLabel={testUser.trim() || session.login || 'streamer'}
+                        gameLabel="Just Chatting"
+                        replayLabel={overlayT.previewReplay}
+                        pauseLabel={overlayT.previewPause}
+                        playLabel={overlayT.previewPlay}
+                        clipSampleLabel={overlayT.previewClipSample}
+                        clipModeLabel={overlayT.previewModeClip}
+                        fallbackModeLabel={overlayT.previewModeFallback}
+                        fallbackAvatarLabel={overlayT.previewFallbackAvatar}
+                        fallbackNoneLabel={overlayT.previewFallbackNone}
+                        volumeLabel={overlayT.volume}
+                        avatarUrl={session.profile_image_url}
+                        interactive={!busy}
+                        patch={patch}
+                    />
+                </div>
             }
         >
             {(active) => (

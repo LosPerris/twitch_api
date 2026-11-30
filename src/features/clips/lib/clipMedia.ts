@@ -1,13 +1,26 @@
-/** Helpers de media de clips — resolución de URL vía API; descarga en cliente. */
+/** Helpers de media de clips — resolución de URL vía API; descarga en cliente.
+ * Hosts alineados con backend `clipMediaUrl.ts` (twitch / jtvnw / twitchcdn / cloudfront).
+ */
 
 const PREVIEW_SUFFIX_RE = /-preview-[^/.]+\.(?:jpg|jpeg|png|webp)$/i;
+const CLIP_VIDEO_URL_MAX = 4096;
+
+function isTrustedClipMediaHost(host: string): boolean {
+    const h = host.toLowerCase();
+    return (
+        h.endsWith('.twitch.tv') ||
+        h.endsWith('.jtvnw.net') ||
+        h.endsWith('.twitchcdn.net') ||
+        h.endsWith('.cloudfront.net')
+    );
+}
 
 /** Helix thumbnail → URL del MP4 en el CDN de Twitch (legacy; clips nuevos suelen denegar). */
 export function clipThumbnailToMp4Url(thumbnailUrl: string): string | null {
     if (!thumbnailUrl) return null;
     try {
         const url = new URL(thumbnailUrl);
-        if (!/\.twitch\.tv$/i.test(url.hostname) && !/\.jtvnw\.net$/i.test(url.hostname)) {
+        if (url.protocol !== 'https:' || !isTrustedClipMediaHost(url.hostname)) {
             return null;
         }
         let path = url.pathname;
@@ -19,7 +32,10 @@ export function clipThumbnailToMp4Url(thumbnailUrl: string): string | null {
             return null;
         }
         url.pathname = path;
-        return url.toString();
+        url.search = '';
+        url.hash = '';
+        const out = url.toString();
+        return out.length <= CLIP_VIDEO_URL_MAX ? out : null;
     } catch {
         return null;
     }

@@ -100,7 +100,5 @@ export function writeSidebarFavoritesPref(favorites: DashboardTab[]): void {
     try {
         const cleaned = favorites.filter(canFavoriteTab).slice(0, 8);
         localStorage.setItem(SIDEBAR_FAVORITES_PREF, JSON.stringify(cleaned));
-    } catch {
-        /* ignore */
-    }
+    } catch { /* ignore */ }
 }

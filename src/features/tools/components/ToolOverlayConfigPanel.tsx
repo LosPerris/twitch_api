@@ -5,10 +5,17 @@ import {
 } from '@/features/overlay/components/overlayConfigShell';
 import type { OverlayTool } from '@/features/overlay/lib/types';
 import { useTranslation } from '@/core/i18n/I18nContext';
-import { resolveWheelPalette } from '@/features/tools/roulette/lib/wheelUtils';
 import { readScopedPref } from '@/core/session/localPrefs';
-import { overlayColorPrefKey } from '@/features/overlay/components/overlaySetup/overlaySetupPrefs';
+import {
+    overlayColorPrefKey,
+    overlayScalePrefKey
+} from '@/features/overlay/components/overlaySetup/overlaySetupPrefs';
 import { useRequiredSession } from '@/core/session/useSession';
+import {
+    isOverlayScaleId,
+    type OverlayScaleId
+} from '@/features/overlay/lib/overlayAppearance';
+import { RouletteOverlayPreview } from '@/features/tools/roulette/RouletteOverlayPreview';
 
 type ToolOverlayConfigPanelProps = {
     tool: Extract<OverlayTool, 'roulette' | 'trends' | 'questions'>;
@@ -17,6 +24,8 @@ type ToolOverlayConfigPanelProps = {
     showPreview?: boolean;
     onColorChange?: (color: string) => void;
 };
+
+type ToolSectionId = 'look' | 'size';
 
 export function ToolOverlayConfigPanel({
     tool,
@@ -31,13 +40,27 @@ export function ToolOverlayConfigPanel({
     const [previewColor, setPreviewColor] = useState(
         () => readScopedPref(overlayColorPrefKey(tool), session.userId) || 'auto'
     );
+    const [previewScale, setPreviewScale] = useState<OverlayScaleId>(() => {
+        const stored = readScopedPref(overlayScalePrefKey(tool), session.userId);
+        return stored && isOverlayScaleId(stored) ? stored : 'md';
+    });
 
-    const sections = useMemo(
-        () => [{ id: 'appearance' as const, label: cT.sectionAppearance }],
-        [cT.sectionAppearance]
-    );
+    const sections = useMemo(() => {
+        const list: { id: ToolSectionId; label: string }[] = [];
+        if (showColor) list.push({ id: 'look', label: cT.sectionLook });
+        list.push({ id: 'size', label: cT.sectionSize });
+        return list;
+    }, [cT.sectionLook, cT.sectionSize, showColor]);
 
-    const palette = resolveWheelPalette(previewColor);
+    const preview =
+        showPreview && tool === 'roulette' ? (
+            <RouletteOverlayPreview wheelColor={previewColor} scale={previewScale} />
+        ) : undefined;
+
+    const handleColorChange = (color: string) => {
+        setPreviewColor(color);
+        onColorChange?.(color);
+    };
 
     return (
         <OverlayConfigShell
@@ -47,37 +70,33 @@ export function ToolOverlayConfigPanel({
             backLabel={cT.back}
             onBack={onBack}
             sections={sections}
-            previewTitle={showPreview ? cT.previewTitle : undefined}
-            previewHint={showPreview ? cT.previewHint : undefined}
-            preview={
-                showPreview ? (
-                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-[#121216]">
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div
-                                className="flex size-[42%] items-center justify-center rounded-full border-4 shadow-lg"
-                                style={{
-                                    borderColor: palette.primaryHex,
-                                    background: `conic-gradient(${palette.primaryHex}, color-mix(in srgb, ${palette.primaryHex} 45%, #0a0a0f), ${palette.primaryHex})`
-                                }}
-                            >
-                                <div className="size-[42%] rounded-full bg-[#121216]" />
-                            </div>
-                        </div>
-                    </div>
-                ) : undefined
-            }
+            previewTitle={preview ? cT.previewTitle : undefined}
+            previewHint={preview ? cT.previewHintRoulette : undefined}
+            preview={preview}
         >
-            {() => (
-                <OverlayAppearanceFields
-                    tool={tool}
-                    showColor={showColor}
-                    showScale
-                    onColorChange={(color) => {
-                        setPreviewColor(color);
-                        onColorChange?.(color);
-                    }}
-                />
-            )}
+            {(active) => {
+                if (active === 'look' && showColor) {
+                    return (
+                        <OverlayAppearanceFields
+                            tool={tool}
+                            showColor
+                            showScale={false}
+                            onColorChange={handleColorChange}
+                        />
+                    );
+                }
+                if (active === 'size') {
+                    return (
+                        <OverlayAppearanceFields
+                            tool={tool}
+                            showColor={false}
+                            showScale
+                            onScaleChange={setPreviewScale}
+                        />
+                    );
+                }
+                return null;
+            }}
         </OverlayConfigShell>
     );
 }
