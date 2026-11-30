@@ -14,7 +14,8 @@ overlay: {
         },
         setupModal: {
             titlePrefix: 'Overlay —',
-            description: 'Follow the instructions to connect the overlay to your streaming software.',
+            description:
+                'Copy the browser source URL and follow the OBS or Streamlabs guide. Color and size are set in the tool panel.',
             warning: 'The URL contains your secret token.',
             warningBold: 'Do not share it publicly.',
             generating: 'Generating link…',
@@ -32,36 +33,37 @@ overlay: {
                 sourceDetail: 'Sources → Browser Source.',
                 urlTitle: 'Paste URL',
                 urlDetail:
-                    'Copy the URL from the button below (includes your chosen color and size) and paste it in OBS.',
+                    'Copy the URL from the button below and paste it in OBS (includes color and size from the panel).',
                 sizeTitle: 'Width and height',
                 sizeDetail: (size: string): string =>
-                    `Set exactly ${size}, transparent background. If you change Small/Normal/Large above, use these new dimensions.`,
+                    `Set exactly ${size}, transparent background. If you change size in the panel, use these dimensions.`,
                 refreshTitle: 'On scene active',
                 refreshDetail:
                     'Check "Refresh browser when scene becomes active". If it stays blank when you return, try "Shutdown source when not visible".'
             },
             obsNote:
-                'Pick color and size above before copying the URL. The overlay only displays; to start, spin, or reset, use the panel.',
+                'Color and size are set under Configure overlay in the panel. The overlay only displays; to start, spin, or reset, use the panel.',
             slTitle: 'Setup in Streamlabs',
             slSteps: {
                 sourceTitle: 'New source',
                 sourceDetail: 'Sources → Custom Widget or Browser Source.',
                 urlTitle: 'Paste URL',
                 urlDetail:
-                    'Copy the URL from the button below (includes your chosen color and size) and paste it in Streamlabs.',
+                    'Copy the URL from the button below and paste it in Streamlabs (includes color and size from the panel).',
                 sizeTitle: 'Width and height',
                 sizeDetail: (size: string): string =>
-                    `Set exactly ${size}, no background color. If you change Small/Normal/Large above, use these new dimensions.`,
+                    `Set exactly ${size}, no background color. If you change size in the panel, use these dimensions.`,
                 refreshTitle: 'On scene show',
                 refreshDetail: 'Enable auto-refresh if your plan allows it.'
             },
             slNote:
-                'Pick color and size above before copying the URL. If the source is black, check dimensions, transparent background, and refresh on scene show.',
+                'Color and size are set under Configure overlay in the panel. If the source is black, check dimensions, transparent background, and refresh on scene show.',
             tools: {
                 trends: 'Trends',
                 roulette: 'Roulette',
                 questions: 'Questions',
-                'bits-roulette': 'Bits'
+                'bits-roulette': 'Bits',
+                shoutout: 'Shoutout'
             },
             sizes: {
                 trends: (w: number, h: number): string =>
@@ -69,13 +71,14 @@ overlay: {
                 roulette: (w: number, h: number): string => `${w} × ${h} px`,
                 questions: (w: number, h: number): string =>
                     `${w} × ${h} px (current question; full width if preferred)`,
-                'bits-roulette': (w: number, h: number): string => `${w} × ${h} px`
+                'bits-roulette': (w: number, h: number): string => `${w} × ${h} px`,
+                shoutout: (w: number, h: number): string => `${w} × ${h} px`
             }
         },
         appearance: {
             title: 'On-stream appearance',
             badge: 'Overlay only',
-            desc: 'Color, size, and alert options go in the URL. OBS/Streamlabs dimensions below update when you pick Small, Normal, or Large.',
+            desc: 'Color and size are stored in the URL when you copy it. Re-copy the source under Overlay if you change these values.',
             colorLabel: 'Color',
             customColor: 'Custom color',
             preset: 'Preset',
@@ -108,7 +111,8 @@ overlay: {
             rouletteErrorTitle: 'Roulette Overlay',
             bitsRouletteErrorTitle: 'Bits Roulette Overlay',
             trendsErrorTitle: 'Trends Overlay',
-            questionsErrorTitle: 'Questions Overlay'
+            questionsErrorTitle: 'Questions Overlay',
+            shoutoutErrorTitle: 'Shoutout Overlay'
         }
     }
 };

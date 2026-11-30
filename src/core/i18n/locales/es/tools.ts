@@ -1,6 +1,15 @@
 /** Fragmento i18n: tools (es). */
 export const tools = {
 tools: {
+        overlayConfig: {
+            openConfig: 'Configurar overlay',
+            back: 'Volver',
+            configTitle: 'Configuración del overlay',
+            configDesc: 'Apariencia de la fuente en OBS / Streamlabs.',
+            sectionAppearance: 'Apariencia',
+            previewTitle: 'Vista previa',
+            previewHint: 'Referencia del color en el overlay.'
+        },
         stalker: {
             toasts: {
                 copied: 'Copiado al portapapeles',

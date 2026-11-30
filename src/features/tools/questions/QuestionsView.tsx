@@ -1,15 +1,31 @@
-import { Eraser, History, MessageCircleQuestion, Play, Pause, Square, Trash2 } from 'lucide-react';
+import {
+    Eraser,
+    History,
+    MessageCircleQuestion,
+    Play,
+    Pause,
+    Settings2,
+    Square,
+    Trash2
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuestions } from './hooks/useQuestions';
 import { QuestionsList } from './components/QuestionsList';
 import { QuestionsHistoryModal } from './components/QuestionsHistoryModal';
 import { ToolPanelHeader } from '@/features/tools/components/ToolPanelHeader';
 import { ToolMoreMenu } from '@/features/tools/components/ToolMoreMenu';
+import { ToolOverlayConfigPanel } from '@/features/tools/components/ToolOverlayConfigPanel';
 import { EligibilityDropdown } from '@/features/tools/components/EligibilityDropdown';
 import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayConnectionBadge';
 import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
 import { useOverlayPublish } from '@/features/overlay/hooks/useOverlayPublish';
-import { toolPanelShell, fadeIn, toolConfigInput, toolHeaderIconBtn } from '@/core/utils/tw';
+import {
+    btnSecondary,
+    toolPanelShell,
+    fadeIn,
+    toolConfigInput,
+    toolHeaderIconBtn
+} from '@/core/utils/tw';
 import { InlineIcon } from '@/shared/ui/Icon';
 import { QuestionsListSkeleton } from '@/shared/ui/skeletons/QuestionsListSkeleton';
 import { useTranslation } from '@/core/i18n/I18nContext';
@@ -21,8 +37,15 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
     const session = useRequiredSession();
     const { t } = useTranslation();
     const qT = t.tools.questions;
+    const cT = t.tools.overlayConfig;
     const { focusMode } = useToolFocus();
     const [historyOpen, setHistoryOpen] = useState(false);
+    const [configOpen, setConfigOpen] = useState(false);
+
+    useEffect(() => {
+        const el = document.querySelector<HTMLElement>('[data-dashboard-scroll]');
+        if (el) el.scrollTop = 0;
+    }, [configOpen]);
 
     const {
         isActive,
@@ -97,6 +120,14 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
         [qT, clearDone, clearAll, items, isActive]
     );
 
+    if (configOpen) {
+        return (
+            <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
+                <ToolOverlayConfigPanel tool="questions" onBack={() => setConfigOpen(false)} />
+            </div>
+        );
+    }
+
     return (
         <div
             className={`${toolPanelShell(focusMode)} ${
@@ -168,6 +199,14 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
                     <>
                         <OverlayConnectionBadge tool="questions" active={active} compact />
                         <OverlayUrlButton tool="questions" compact />
+                        <button
+                            type="button"
+                            onClick={() => setConfigOpen(true)}
+                            className={`${btnSecondary} inline-flex h-8 items-center gap-1.5 !px-3 text-[0.75rem]`}
+                        >
+                            <Settings2 className="size-3.5 shrink-0" aria-hidden />
+                            {cT.openConfig}
+                        </button>
                         <ToolMoreMenu items={moreItems} helpText={qT.tooltip} />
                     </>
                 }

@@ -10,15 +10,22 @@ import type {
     ShoutoutHudOffset,
     ShoutoutHudPosition
 } from '@/features/overlay/lib/types';
-import { SHOUTOUT_ANIMS, clampHudOpacity } from '@/features/commands/lib/shoutoutOverlaySchema';
+import {
+    SHOUTOUT_ANIMS,
+    clampHudOpacity,
+    clampOverlayColor
+} from '@/features/commands/lib/shoutoutOverlaySchema';
 import type { CSSProperties } from 'react';
 
 /** Layout libre: ancla en el centro del chip. */
 export function hudOffsetStyle(offset: ShoutoutHudOffset): CSSProperties {
     return {
+        position: 'absolute',
         left: `${offset.x}%`,
         top: `${offset.y}%`,
-        transform: 'translate(-50%, -50%)'
+        right: 'auto',
+        bottom: 'auto',
+        transform: 'translate3d(-50%, -50%, 0)'
     };
 }
 
@@ -116,15 +123,21 @@ export function avatarSizeClass(size: ShoutoutAvatarSize, context: 'hud' | 'fall
     }
 }
 
+/**
+ * Tamaños del HUD en la vista previa del panel.
+ * Usan `cqw` respecto al frame (`container-type: size`) para
+ * guardar las mismas proporciones que OBS al achicar/agrandar el preview.
+ * Referencia ≈ 900px de ancho de overlay.
+ */
 export function previewAvatarSizeClass(size: ShoutoutAvatarSize): string {
     switch (size) {
         case 'sm':
-            return 'h-8 w-8';
+            return 'h-[4.5cqw] w-[4.5cqw]';
         case 'lg':
-            return 'h-14 w-14';
+            return 'h-[7cqw] w-[7cqw]';
         case 'md':
         default:
-            return 'h-11 w-11';
+            return 'h-[6cqw] w-[6cqw]';
     }
 }
 
@@ -133,12 +146,12 @@ export function boxArtSizeClass(size: ShoutoutAvatarSize, compact = false): stri
     if (compact) {
         switch (size) {
             case 'sm':
-                return 'h-14 w-10';
+                return 'h-[9cqw] w-[6.2cqw]';
             case 'lg':
-                return 'h-24 w-[4.3rem]';
+                return 'h-[16cqw] w-[11.5cqw]';
             case 'md':
             default:
-                return 'h-[4.5rem] w-[3.25rem]';
+                return 'h-[12.5cqw] w-[9cqw]';
         }
     }
     switch (size) {
@@ -188,22 +201,22 @@ export function previewFontSizeClasses(size: ShoutoutFontSize): {
     switch (size) {
         case 'sm':
             return {
-                name: 'text-[0.7rem]',
-                game: 'text-[0.6rem]',
-                message: 'text-[0.6rem]'
+                name: 'text-[1.75cqw]',
+                game: 'text-[1.35cqw]',
+                message: 'text-[1.35cqw]'
             };
         case 'lg':
             return {
-                name: 'text-[0.9375rem]',
-                game: 'text-[0.75rem]',
-                message: 'text-[0.75rem]'
+                name: 'text-[2.2cqw]',
+                game: 'text-[1.75cqw]',
+                message: 'text-[1.75cqw]'
             };
         case 'md':
         default:
             return {
-                name: 'text-[0.8125rem]',
-                game: 'text-[0.7rem]',
-                message: 'text-[0.7rem]'
+                name: 'text-[2cqw]',
+                game: 'text-[1.55cqw]',
+                message: 'text-[1.55cqw]'
             };
     }
 }
@@ -234,4 +247,38 @@ export function animClassName(
 export function hudChipBg(opacity: number): string {
     const o = clampHudOpacity(opacity) / 100;
     return `rgba(0,0,0,${o})`;
+}
+
+/** #rrggbb + alpha 0–1 → rgba(). */
+export function hexWithAlpha(hex: string, alpha01: number): string {
+    const h = hex.trim().toLowerCase();
+    const m = /^#([0-9a-f]{6})$/.exec(h);
+    if (!m) return hex;
+    const n = Number.parseInt(m[1], 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    const a = Math.min(1, Math.max(0, alpha01));
+    return `rgba(${r},${g},${b},${Math.round(a * 1000) / 1000})`;
+}
+
+export function resolveOverlayHex(raw: unknown, fallbackHex: string): string {
+    const c = clampOverlayColor(raw);
+    return c === 'auto' ? fallbackHex : c;
+}
+
+export function resolveChipBackground(chipColor: unknown, opacity: number): string {
+    const o = clampHudOpacity(opacity) / 100;
+    const c = clampOverlayColor(chipColor);
+    if (c === 'auto') return hudChipBg(opacity);
+    return hexWithAlpha(c, o);
+}
+
+export function resolveMessageBackground(
+    messageBgColor: unknown,
+    accentHex: string
+): string {
+    const c = clampOverlayColor(messageBgColor);
+    if (c === 'auto') return hexWithAlpha(accentHex, 0.8);
+    return hexWithAlpha(c, 0.8);
 }

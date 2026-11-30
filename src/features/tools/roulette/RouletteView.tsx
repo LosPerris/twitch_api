@@ -1,5 +1,5 @@
-import { Dices, History, Loader2, MessageSquare, Pause, Play, RotateCw, Trash2 } from 'lucide-react';
-import { Fragment, useEffect, useRef } from 'react';
+import { Dices, History, Loader2, MessageSquare, Pause, Play, RotateCw, Settings2, Trash2 } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useRouletteController } from '@/features/tools/roulette/hooks/useRouletteController';
 import { RouletteWheelDisplay } from '@/features/tools/roulette/RouletteWheelDisplay';
@@ -7,9 +7,18 @@ import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayCon
 import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
 import { UpdateTwitchPermissionsCallout } from '@/features/dashboard/components/UpdateTwitchPermissions';
 import { useOverlayPublish } from '@/features/overlay/hooks/useOverlayPublish';
-import { fadeIn, hoverSubtleIconBtn, toolPanelShell, toolHeaderIconBtn, toolConfigInput, toolConfigSegment } from '@/core/utils/tw';
+import {
+    btnSecondary,
+    fadeIn,
+    hoverSubtleIconBtn,
+    toolPanelShell,
+    toolHeaderIconBtn,
+    toolConfigInput,
+    toolConfigSegment
+} from '@/core/utils/tw';
 import { EligibilityDropdown } from '@/features/tools/components/EligibilityDropdown';
 import { ToolPanelHeader } from '@/features/tools/components/ToolPanelHeader';
+import { ToolOverlayConfigPanel } from '@/features/tools/components/ToolOverlayConfigPanel';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import { useTranslation } from '@/core/i18n/I18nContext';
@@ -19,9 +28,11 @@ export function RouletteView({ active = true }: { active?: boolean }) {
     const session = useRequiredSession();
     const { t } = useTranslation();
     const rlT = t.tools.roulette;
+    const cT = t.tools.overlayConfig;
     const { showToast } = useToast();
     const { focusMode } = useToolFocus();
     const listRef = useRef<HTMLUListElement>(null);
+    const [configOpen, setConfigOpen] = useState(false);
 
     const handleStateChange = useOverlayPublish({
         tool: 'roulette',
@@ -56,7 +67,8 @@ export function RouletteView({ active = true }: { active?: boolean }) {
         onWheelTransitionEnd,
         toggleAnnounceWinner,
         dismissWinner,
-        removeWinnerAndRespin
+        removeWinnerAndRespin,
+        setWheelColor
     } = useRouletteController({
         session,
         active,
@@ -70,6 +82,11 @@ export function RouletteView({ active = true }: { active?: boolean }) {
         el.scrollTop = el.scrollHeight;
     }, [chatters]);
 
+    useEffect(() => {
+        const el = document.querySelector<HTMLElement>('[data-dashboard-scroll]');
+        if (el) el.scrollTop = 0;
+    }, [configOpen]);
+
     const entryLocked = isOpen || isSpinning;
 
     const guideStep = winner ? 3 : chatters.length > 0 ? 2 : 1;
@@ -78,6 +95,19 @@ export function RouletteView({ active = true }: { active?: boolean }) {
         { n: 2, label: rlT.guide.stepSpin },
         { n: 3, label: rlT.guide.stepWinner }
     ] as const;
+
+    if (configOpen) {
+        return (
+            <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
+                <ToolOverlayConfigPanel
+                    tool="roulette"
+                    onBack={() => setConfigOpen(false)}
+                    showPreview
+                    onColorChange={setWheelColor}
+                />
+            </div>
+        );
+    }
 
     return (
         <div className={`${toolPanelShell(focusMode)} ${focusMode ? '' : fadeIn}`}>
@@ -198,6 +228,14 @@ export function RouletteView({ active = true }: { active?: boolean }) {
                         ) : null}
                         <OverlayConnectionBadge tool="roulette" active={active} compact />
                         <OverlayUrlButton tool="roulette" compact />
+                        <button
+                            type="button"
+                            onClick={() => setConfigOpen(true)}
+                            className={`${btnSecondary} inline-flex h-8 items-center gap-1.5 !px-3 text-[0.75rem]`}
+                        >
+                            <Settings2 className="size-3.5 shrink-0" aria-hidden />
+                            {cT.openConfig}
+                        </button>
                         <InfoTooltip text={rlT.infoTooltip} />
                     </>
                 }

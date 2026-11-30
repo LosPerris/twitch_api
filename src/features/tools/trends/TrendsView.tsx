@@ -8,8 +8,10 @@ import {
     Plus,
     Play,
     Clock,
-    RotateCw
+    RotateCw,
+    Settings2
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useTrendsController } from '@/features/tools/trends/hooks/useTrendsController';
 import { TrendsLeaderboardDisplay } from '@/features/tools/trends/TrendsLeaderboardDisplay';
@@ -17,8 +19,16 @@ import { formatTrendsTime } from '@/features/tools/trends/TrackerRow';
 import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayConnectionBadge';
 import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
 import { useOverlayPublish } from '@/features/overlay/hooks/useOverlayPublish';
-import { fadeIn, hoverSubtleIconBtn, toolPanelShell, toolHeaderIconBtn, toolConfigControl } from '@/core/utils/tw';
+import {
+    btnSecondary,
+    fadeIn,
+    hoverSubtleIconBtn,
+    toolPanelShell,
+    toolHeaderIconBtn,
+    toolConfigControl
+} from '@/core/utils/tw';
 import { ToolPanelHeader } from '@/features/tools/components/ToolPanelHeader';
+import { ToolOverlayConfigPanel } from '@/features/tools/components/ToolOverlayConfigPanel';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import { InlineIcon } from '@/shared/ui/Icon';
@@ -29,8 +39,15 @@ export function TrendsView({ active = true }: { active?: boolean }) {
     const session = useRequiredSession();
     const { t } = useTranslation();
     const trends = t.tools.trends;
+    const cT = t.tools.overlayConfig;
     const { showToast } = useToast();
     const { focusMode } = useToolFocus();
+    const [configOpen, setConfigOpen] = useState(false);
+
+    useEffect(() => {
+        const el = document.querySelector<HTMLElement>('[data-dashboard-scroll]');
+        if (el) el.scrollTop = 0;
+    }, [configOpen]);
 
     const handleStateChange = useOverlayPublish({
         tool: 'trends',
@@ -65,6 +82,14 @@ export function TrendsView({ active = true }: { active?: boolean }) {
         onStateChange: handleStateChange,
         showToast
     });
+
+    if (configOpen) {
+        return (
+            <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
+                <ToolOverlayConfigPanel tool="trends" onBack={() => setConfigOpen(false)} />
+            </div>
+        );
+    }
 
     const statusContent = connected ? (
         <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-success">
@@ -178,6 +203,14 @@ export function TrendsView({ active = true }: { active?: boolean }) {
                         </button>
                         <OverlayConnectionBadge tool="trends" active={active} compact />
                         <OverlayUrlButton tool="trends" compact />
+                        <button
+                            type="button"
+                            onClick={() => setConfigOpen(true)}
+                            className={`${btnSecondary} inline-flex h-8 items-center gap-1.5 !px-3 text-[0.75rem]`}
+                        >
+                            <Settings2 className="size-3.5 shrink-0" aria-hidden />
+                            {cT.openConfig}
+                        </button>
                         <InfoTooltip text={trends.tooltip} placement="bottom" />
                     </>
                 }

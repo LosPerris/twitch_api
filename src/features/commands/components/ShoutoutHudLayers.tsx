@@ -13,8 +13,12 @@ import {
     boxArtSizeClass,
     fontSizeClasses,
     previewFontSizeClasses,
-    hudChipBg,
-    clampHudOpacity
+    clampHudOpacity,
+    resolveOverlayHex,
+    resolveChipBackground,
+    resolveMessageBackground,
+    hexWithAlpha,
+    SHOUTOUT_COLOR_AUTO_FALLBACKS
 } from '@/features/commands/lib/shoutoutOverlayPrefs';
 
 export type ShoutoutHudLayerId = 'logo' | 'name' | 'message' | 'boxart';
@@ -22,6 +26,11 @@ export type ShoutoutHudLayerId = 'logo' | 'name' | 'message' | 'boxart';
 export interface ShoutoutHudLayersProps {
     compact?: boolean;
     accent: string;
+    nameColor?: string;
+    gameColor?: string;
+    messageTextColor?: string;
+    chipColor?: string;
+    messageBgColor?: string;
     displayName: string;
     gameName?: string;
     message?: string;
@@ -69,6 +78,11 @@ function layerShell(
 export function ShoutoutHudLayers({
     compact = false,
     accent,
+    nameColor = 'auto',
+    gameColor = 'auto',
+    messageTextColor = 'auto',
+    chipColor = 'auto',
+    messageBgColor = 'auto',
     displayName,
     gameName,
     message,
@@ -93,14 +107,23 @@ export function ShoutoutHudLayers({
     onLayerPointerDown
 }: ShoutoutHudLayersProps) {
     const fonts = compact ? previewFontSizeClasses(fontSize) : fontSizeClasses(fontSize);
-    const chipBg = hudChipBg(clampHudOpacity(hudOpacity));
+    const chipBg = resolveChipBackground(chipColor, clampHudOpacity(hudOpacity));
+    const nameHex = resolveOverlayHex(nameColor, SHOUTOUT_COLOR_AUTO_FALLBACKS.name);
+    const gameHex = resolveOverlayHex(gameColor, SHOUTOUT_COLOR_AUTO_FALLBACKS.game);
+    const gameResolved =
+        gameColor === 'auto' || !gameColor ? hexWithAlpha(gameHex, 0.8) : gameHex;
+    const msgTextHex = resolveOverlayHex(
+        messageTextColor,
+        SHOUTOUT_COLOR_AUTO_FALLBACKS.messageText
+    );
+    const msgBg = resolveMessageBackground(messageBgColor, accent);
     const shapeClass = avatarShapeClass(avatarShape);
     const sizeClass = compact
         ? previewAvatarSizeClass(avatarSize)
         : avatarSizeClass(avatarSize, 'hud');
     const avatarClass = avatarIsBrand
-        ? `${sizeClass} ${shapeClass} border-2 bg-[#1a1a22] object-contain p-1 shadow-lg`
-        : `${sizeClass} ${shapeClass} border-2 object-cover shadow-lg`;
+        ? `${sizeClass} ${shapeClass} ${compact ? 'border-[0.35cqw] p-[0.35cqw]' : 'border-2 p-1'} bg-[#1a1a22] object-contain shadow-lg`
+        : `${sizeClass} ${shapeClass} ${compact ? 'border-[0.35cqw]' : 'border-2'} object-cover shadow-lg`;
 
     const showAvatar = showLogo && Boolean(avatarUrl);
     const showNameBlock = Boolean(displayName) || (showGame && Boolean(gameName));
@@ -115,7 +138,7 @@ export function ShoutoutHudLayers({
             <div
                 key="logo"
                 data-hud-layer="logo"
-                className={`absolute flex ${pe}`}
+                className={`absolute flex w-max select-none ${pe}`}
                 style={layerShell(
                     interactive,
                     draggingId === 'logo',
@@ -146,7 +169,7 @@ export function ShoutoutHudLayers({
             <div
                 key="name"
                 data-hud-layer="name"
-                className={`absolute max-w-[78%] ${pe}`}
+                className={`absolute w-max max-w-[78%] select-none ${pe}`}
                 style={layerShell(
                     interactive,
                     draggingId === 'name',
@@ -159,18 +182,26 @@ export function ShoutoutHudLayers({
                 }
             >
                 <div
-                    className={`min-w-0 rounded-xl backdrop-blur-sm ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'}`}
+                    className={`min-w-0 backdrop-blur-sm ${
+                        compact
+                            ? 'rounded-[1.2cqw] px-[1.4cqw] py-[0.85cqw]'
+                            : 'rounded-xl px-3 py-2'
+                    }`}
                     style={{ backgroundColor: chipBg }}
                 >
                     {displayName ? (
                         <p
-                            className={`truncate font-bold leading-tight text-white drop-shadow ${fonts.name}`}
+                            className={`truncate font-bold leading-tight drop-shadow ${fonts.name}`}
+                            style={{ color: nameHex }}
                         >
                             {displayName}
                         </p>
                     ) : null}
                     {showGame && gameName ? (
-                        <p className={`mt-0.5 truncate text-white/80 ${fonts.game}`}>
+                        <p
+                            className={`mt-0.5 truncate ${fonts.game}`}
+                            style={{ color: gameResolved }}
+                        >
                             {gameName}
                         </p>
                     ) : null}
@@ -184,7 +215,7 @@ export function ShoutoutHudLayers({
             <div
                 key="msg"
                 data-hud-layer="message"
-                className={`absolute max-w-[78%] ${pe}`}
+                className={`absolute w-max max-w-[78%] select-none ${pe}`}
                 style={layerShell(
                     interactive,
                     draggingId === 'message',
@@ -197,10 +228,12 @@ export function ShoutoutHudLayers({
                 }
             >
                 <p
-                    className={`max-w-md rounded-lg font-semibold text-white shadow ${fonts.message} ${
-                        compact ? 'px-2.5 py-1 leading-snug' : 'px-3 py-1.5'
+                    className={`max-w-md rounded-lg font-semibold shadow ${fonts.message} ${
+                        compact
+                            ? 'rounded-[0.9cqw] px-[1.4cqw] py-[0.55cqw] leading-snug'
+                            : 'px-3 py-1.5'
                     }`}
-                    style={{ backgroundColor: `${accent}cc` }}
+                    style={{ backgroundColor: msgBg, color: msgTextHex }}
                 >
                     {message}
                 </p>
@@ -213,7 +246,7 @@ export function ShoutoutHudLayers({
             <div
                 key="boxart"
                 data-hud-layer="boxart"
-                className={`absolute ${pe}`}
+                className={`absolute w-max select-none ${pe}`}
                 style={layerShell(
                     interactive,
                     draggingId === 'boxart',

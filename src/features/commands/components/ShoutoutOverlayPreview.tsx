@@ -6,7 +6,7 @@ import {
     type CSSProperties,
     type PointerEvent as ReactPointerEvent
 } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import type { ShoutoutHudOffset, ShoutoutOverlayState } from '@/features/overlay/lib/types';
 import {
     fillShoutoutMessage,
@@ -91,6 +91,8 @@ interface ShoutoutOverlayPreviewProps {
     userLabel: string;
     gameLabel: string;
     replayLabel: string;
+    pauseLabel: string;
+    playLabel: string;
     clipSampleLabel: string;
     fallbackModeLabel: string;
     clipModeLabel: string;
@@ -109,6 +111,8 @@ export function ShoutoutOverlayPreview({
     userLabel,
     gameLabel,
     replayLabel,
+    pauseLabel,
+    playLabel,
     fallbackModeLabel,
     clipModeLabel,
     fallbackNoneLabel,
@@ -169,9 +173,17 @@ export function ShoutoutOverlayPreview({
     );
     const boxArtSize = parseAvatarSize(overlay.boxArtSize);
 
+    const resolvedById: Record<ShoutoutHudLayerId, ShoutoutHudOffset> = {
+        logo: logoOffset,
+        name: nameOffset,
+        message: messageOffset,
+        boxart: boxArtOffset
+    };
+
     const [previewMode, setPreviewMode] = useState<PreviewMode>('clip');
     const [phase, setPhase] = useState<'enter' | 'exit'>('enter');
     const [playId, setPlayId] = useState(0);
+    const [paused, setPaused] = useState(false);
     const [draggingId, setDraggingId] = useState<ShoutoutHudLayerId | null>(null);
     const [draftOffsets, setDraftOffsets] = useState<Partial<
         Record<ShoutoutHudLayerId, ShoutoutHudOffset>
@@ -183,7 +195,16 @@ export function ShoutoutOverlayPreview({
     const dragRef = useRef<{
         id: ShoutoutHudLayerId;
         pointerId: number;
+        /** Delta cursor→centro del chip, en % del frame. */
+        grabX: number;
+        grabY: number;
     } | null>(null);
+    const offsetsRef = useRef(resolvedById);
+    offsetsRef.current = resolvedById;
+    const draftRef = useRef(draftOffsets);
+    draftRef.current = draftOffsets;
+    const patchRef = useRef(patch);
+    patchRef.current = patch;
 
     const clearTimers = () => {
         if (exitTimer.current) window.clearTimeout(exitTimer.current);
@@ -193,6 +214,7 @@ export function ShoutoutOverlayPreview({
     };
 
     const holdWithDelay = 2000 + Math.min(5, Math.max(0, overlay.exitDelaySec || 0)) * 450;
+    const freezeMotion = paused || Boolean(draggingId);
 
     const runCycle = () => {
         clearTimers();
@@ -208,7 +230,11 @@ export function ShoutoutOverlayPreview({
     };
 
     useEffect(() => {
-        if (draggingId) return;
+        if (freezeMotion) {
+            clearTimers();
+            setPhase('enter');
+            return clearTimers;
+        }
         runCycle();
         return clearTimers;
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,11 +248,7 @@ export function ShoutoutOverlayPreview({
         overlay.showMessage,
         overlay.showProgress,
         overlay.message,
-        overlay.accentColor,
-        overlay.logoOffset,
-        overlay.nameOffset,
-        overlay.messageOffset,
-        overlay.boxArtOffset,
+        // Colores / offsets: solo re-render; no reiniciar enter/exit.
         overlay.boxArtSize,
         overlay.scalePercent,
         overlay.exitDelaySec,
@@ -239,7 +261,9 @@ export function ShoutoutOverlayPreview({
         overlay.cornerRadius,
         overlay.shadow,
         previewMode,
-        user
+        user,
+        paused,
+        draggingId
     ]);
 
     useEffect(() => {
@@ -253,6 +277,10 @@ export function ShoutoutOverlayPreview({
         if (!el || previewMode !== 'clip') return;
         el.muted = true;
         el.volume = 0;
+        if (freezeMotion) {
+            el.pause();
+            return;
+        }
         const play = () => {
             void el.play().catch(() => {
                 /* autoplay bloqueado — muted suele bastar */
@@ -262,7 +290,7 @@ export function ShoutoutOverlayPreview({
         return () => {
             el.pause();
         };
-    }, [playId, previewMode, phase]);
+    }, [playId, previewMode, phase, freezeMotion]);
 
     const pointToOffset = useCallback((clientX: number, clientY: number): ShoutoutHudOffset => {
         const box = frameRef.current?.getBoundingClientRect();
@@ -275,68 +303,113 @@ export function ShoutoutOverlayPreview({
 
     const onLayerPointerDown = useCallback(
         (id: ShoutoutHudLayerId, event: ReactPointerEvent<HTMLDivElement>) => {
-            if (!interactive || !patch || previewMode !== 'clip') return;
+            if (!interactive || !patchRef.current || previewMode !== 'clip') return;
             event.preventDefault();
             event.stopPropagation();
+
+            const box = frameRef.current?.getBoundingClientRect();
+            if (!box || box.width < 1 || box.height < 1) return;
+
+            const current = draftRef.current[id] ?? offsetsRef.current[id];
+            const pointer = pointToOffset(event.clientX, event.clientY);
+            const grabX = pointer.x - current.x;
+            const grabY = pointer.y - current.y;
+
             clearTimers();
             setPhase('enter');
-            const offset = pointToOffset(event.clientX, event.clientY);
-            dragRef.current = { id, pointerId: event.pointerId };
+            setPaused(true);
+            dragRef.current = { id, pointerId: event.pointerId, grabX, grabY };
             setDraggingId(id);
-            setDraftOffsets({ [id]: offset });
-            event.currentTarget.setPointerCapture(event.pointerId);
+            setDraftOffsets({ [id]: current });
+
+            const onMove = (moveEvent: PointerEvent) => {
+                const drag = dragRef.current;
+                if (!drag || moveEvent.pointerId !== drag.pointerId) return;
+                const raw = pointToOffset(moveEvent.clientX, moveEvent.clientY);
+                setDraftOffsets({
+                    [drag.id]: {
+                        x: clampHudAxis(raw.x - drag.grabX, raw.x),
+                        y: clampHudAxis(raw.y - drag.grabY, raw.y)
+                    }
+                });
+            };
+
+            const onUp = (upEvent: PointerEvent) => {
+                const drag = dragRef.current;
+                if (!drag || upEvent.pointerId !== drag.pointerId) return;
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+
+                const raw = pointToOffset(upEvent.clientX, upEvent.clientY);
+                const next = snapHudOffset({
+                    x: clampHudAxis(raw.x - drag.grabX, raw.x),
+                    y: clampHudAxis(raw.y - drag.grabY, raw.y)
+                });
+                patchRef.current?.({ [OFFSET_KEYS[drag.id]]: next }, true);
+                dragRef.current = null;
+                setDraggingId(null);
+                // Mantener draft hasta que overlay confirme (evita flash al soltar).
+                setDraftOffsets({ [drag.id]: next });
+            };
+
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
         },
-        [interactive, patch, previewMode, pointToOffset]
+        [interactive, previewMode, pointToOffset]
     );
 
-    const onFramePointerMove = useCallback(
-        (event: ReactPointerEvent<HTMLDivElement>) => {
-            const drag = dragRef.current;
-            if (!drag || event.pointerId !== drag.pointerId) return;
-            setDraftOffsets({ [drag.id]: pointToOffset(event.clientX, event.clientY) });
-        },
-        [pointToOffset]
-    );
+    useEffect(() => {
+        if (draggingId) return;
+        const d = draftRef.current;
+        if (!d.logo && !d.name && !d.message && !d.boxart) return;
+        const matches =
+            (!d.logo || (d.logo.x === logoOffset.x && d.logo.y === logoOffset.y)) &&
+            (!d.name || (d.name.x === nameOffset.x && d.name.y === nameOffset.y)) &&
+            (!d.message ||
+                (d.message.x === messageOffset.x && d.message.y === messageOffset.y)) &&
+            (!d.boxart ||
+                (d.boxart.x === boxArtOffset.x && d.boxart.y === boxArtOffset.y));
+        if (matches) setDraftOffsets({});
+    }, [draggingId, logoOffset, nameOffset, messageOffset, boxArtOffset]);
 
-    const endDrag = useCallback(
-        (event: ReactPointerEvent<HTMLDivElement>) => {
-            const drag = dragRef.current;
-            if (!drag || event.pointerId !== drag.pointerId) return;
-            const raw = pointToOffset(event.clientX, event.clientY);
-            const next = snapHudOffset(raw);
-            const key = OFFSET_KEYS[drag.id];
-            patch?.({ [key]: next }, true);
-            dragRef.current = null;
-            setDraggingId(null);
-            setDraftOffsets({});
-            try {
-                event.currentTarget.releasePointerCapture(event.pointerId);
-            } catch {
-                /* already released */
-            }
-        },
-        [patch, pointToOffset]
-    );
+    const togglePause = () => {
+        setPaused((p) => !p);
+    };
+
+    const replay = () => {
+        setPaused(false);
+        runCycle();
+    };
 
     const cls = previewAnimClass(phase === 'exit' ? exitAnim : enterAnim, phase);
     const showFallback = previewMode === 'fallback' && overlay.fallback === 'avatar';
     const totalSec = overlay.maxDurationSec + (overlay.exitDelaySec || 0);
     const canDrag = interactive && Boolean(patch) && previewMode === 'clip';
+    const activeDraft = draggingId ? draftOffsets[draggingId] : null;
 
+    /** Frame estable (sin transform) — el drag mide contra este rect. */
     const frameShell = [
-        'relative overflow-hidden bg-black/80',
+        'relative overflow-hidden bg-black/80 [container-type:size]',
         radiusClass,
         !isBleed ? 'border' : '',
-        showShadow ? 'shadow-[0_16px_48px_rgba(0,0,0,0.55)]' : '',
-        draggingId ? '' : cls
+        showShadow ? 'shadow-[0_16px_48px_rgba(0,0,0,0.55)]' : ''
     ]
         .filter(Boolean)
         .join(' ');
+
+    const mediaAnimClass = freezeMotion ? '' : cls;
 
     const hud = (
         <ShoutoutHudLayers
             compact
             accent={accent}
+            nameColor={overlay.nameColor}
+            gameColor={overlay.gameColor}
+            messageTextColor={overlay.messageTextColor}
+            chipColor={overlay.chipColor}
+            messageBgColor={overlay.messageBgColor}
             displayName={user}
             gameName={gameLabel}
             message={message}
@@ -414,35 +487,34 @@ export function ShoutoutOverlayPreview({
                 <div className={`absolute inset-0 flex p-3 sm:p-4 ${frameAlignClass(frameAlign)}`}>
                     <div
                         ref={frameRef}
-                        key={draggingId ? 'drag' : playId}
                         className={frameShell}
                         style={{
                             borderColor: isBleed ? 'transparent' : `${accent}55`,
                             width: isBleed ? '100%' : `${scale}%`,
                             aspectRatio: '16 / 9'
                         }}
-                        onPointerMove={canDrag ? onFramePointerMove : undefined}
-                        onPointerUp={canDrag ? endDrag : undefined}
-                        onPointerCancel={canDrag ? endDrag : undefined}
                     >
                         {showFallback ? (
-                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#16161f] to-[#050508]">
+                            <div
+                                key={playId}
+                                className={`absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#16161f] to-[#050508] ${mediaAnimClass}`}
+                            >
                                 {overlay.showLogo !== false ? (
                                     <img
                                         src={avatarSrc}
                                         alt=""
-                                        className={`h-28 w-28 border-4 ${avatarShapeClass(avatarShape)} ${
+                                        className={`h-[18cqw] w-[18cqw] border-[0.55cqw] ${avatarShapeClass(avatarShape)} ${
                                             avatarIsBrand
-                                                ? 'bg-[#1a1a22] object-contain p-1 shadow-lg'
+                                                ? 'bg-[#1a1a22] object-contain p-[0.5cqw] shadow-lg'
                                                 : 'object-cover shadow-lg'
                                         }`}
                                         style={{ borderColor: accent }}
                                         referrerPolicy="no-referrer"
                                     />
                                 ) : null}
-                                <p className="text-base font-bold text-white">{user}</p>
+                                <p className="text-[2.4cqw] font-bold text-white">{user}</p>
                                 {overlay.showGame !== false ? (
-                                    <p className="text-[0.75rem] text-white/70">{gameLabel}</p>
+                                    <p className="text-[1.7cqw] text-white/70">{gameLabel}</p>
                                 ) : null}
                                 {showBoxArt ? (
                                     <img
@@ -450,13 +522,13 @@ export function ShoutoutOverlayPreview({
                                         alt=""
                                         width={144}
                                         height={192}
-                                        className="h-[4.5rem] w-[3.25rem] rounded-md object-cover shadow-lg ring-1 ring-white/20"
+                                        className="h-[12.5cqw] w-[9cqw] rounded-md object-cover shadow-lg ring-1 ring-white/20"
                                         referrerPolicy="no-referrer"
                                     />
                                 ) : null}
                                 {overlay.showMessage !== false && message ? (
                                     <p
-                                        className="mt-1 max-w-[80%] rounded-lg px-3 py-1.5 text-center text-[0.75rem] font-semibold text-white shadow"
+                                        className="mt-[0.6cqw] max-w-[80%] rounded-[0.9cqw] px-[1.6cqw] py-[0.7cqw] text-center text-[1.7cqw] font-semibold text-white shadow"
                                         style={{ backgroundColor: `${accent}cc` }}
                                     >
                                         {message}
@@ -465,7 +537,11 @@ export function ShoutoutOverlayPreview({
                             </div>
                         ) : (
                             <>
-                                <div className="absolute inset-0 bg-black">
+                                {/* Solo el media anima con transform; el HUD vive fuera. */}
+                                <div
+                                    key={playId}
+                                    className={`absolute inset-0 bg-black ${mediaAnimClass}`}
+                                >
                                     <video
                                         ref={videoRef}
                                         src={SAMPLE_CLIP_VIDEO}
@@ -483,22 +559,49 @@ export function ShoutoutOverlayPreview({
                                         {HUD_SNAP_GUIDES.map((g) => (
                                             <span
                                                 key={`v-${g}`}
-                                                className="absolute top-0 bottom-0 w-px bg-white/25"
+                                                className="absolute top-0 bottom-0 w-px bg-white/20"
                                                 style={{ left: `${g}%` }}
                                             />
                                         ))}
                                         {HUD_SNAP_GUIDES.map((g) => (
                                             <span
                                                 key={`h-${g}`}
-                                                className="absolute left-0 right-0 h-px bg-white/25"
+                                                className="absolute left-0 right-0 h-px bg-white/20"
                                                 style={{ top: `${g}%` }}
                                             />
                                         ))}
+                                        {activeDraft ? (
+                                            <>
+                                                <span
+                                                    className="absolute top-0 bottom-0 w-0.5"
+                                                    style={{
+                                                        left: `${activeDraft.x}%`,
+                                                        backgroundColor: accent
+                                                    }}
+                                                />
+                                                <span
+                                                    className="absolute left-0 right-0 h-0.5"
+                                                    style={{
+                                                        top: `${activeDraft.y}%`,
+                                                        backgroundColor: accent
+                                                    }}
+                                                />
+                                            </>
+                                        ) : null}
                                     </div>
                                 ) : null}
-                                {hud}
-                                {showProgress && !draggingId ? (
-                                    <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+                                <div
+                                    className={`absolute inset-0 z-10 ${mediaAnimClass}`}
+                                    style={
+                                        freezeMotion
+                                            ? { opacity: 1, transform: 'none' }
+                                            : undefined
+                                    }
+                                >
+                                    {hud}
+                                </div>
+                                {showProgress && !freezeMotion ? (
+                                    <div className="absolute inset-x-0 bottom-0 z-20 h-0.5 bg-white/10">
                                         <div
                                             className="h-full origin-left"
                                             style={{
@@ -525,14 +628,29 @@ export function ShoutoutOverlayPreview({
                 <p className="text-[0.6875rem] tabular-nums text-text-muted">
                     {overlay.volume}% · {totalSec}s
                 </p>
-                <button
-                    type="button"
-                    onClick={runCycle}
-                    className={`${btnSecondary} inline-flex h-8 items-center justify-center gap-1.5 !px-3 text-[0.75rem]`}
-                >
-                    <RotateCcw className="size-3.5 shrink-0" aria-hidden />
-                    {replayLabel}
-                </button>
+                <div className="flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        onClick={togglePause}
+                        className={`${btnSecondary} inline-flex h-8 items-center justify-center gap-1.5 !px-3 text-[0.75rem]`}
+                        aria-pressed={paused}
+                    >
+                        {paused ? (
+                            <Play className="size-3.5 shrink-0" aria-hidden />
+                        ) : (
+                            <Pause className="size-3.5 shrink-0" aria-hidden />
+                        )}
+                        {paused ? playLabel : pauseLabel}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={replay}
+                        className={`${btnSecondary} inline-flex h-8 items-center justify-center gap-1.5 !px-3 text-[0.75rem]`}
+                    >
+                        <RotateCcw className="size-3.5 shrink-0" aria-hidden />
+                        {replayLabel}
+                    </button>
+                </div>
             </div>
         </div>
     );
