@@ -111,18 +111,27 @@ export const verifyOverlayReadToken = (token: string): OverlayReadPayload | null
         };
         if (data.scope !== 'overlay:read' || !data.exp || data.exp < Date.now()) return null;
         if (!data.userId || !data.tool || !data.login) return null;
+        const maxPrizes =
+            typeof data.maxPrizes === 'number' &&
+            data.maxPrizes >= 2 &&
+            data.maxPrizes <= 10
+                ? Math.floor(data.maxPrizes)
+                : undefined;
+        const prizesRaw = Array.isArray(data.prizes) ? data.prizes : undefined;
+        const prizes = prizesRaw
+            ? prizesRaw
+                  .map((item) => String(item ?? '').trim())
+                  .filter((item) => item.length > 0 && item.length <= 40)
+                  .slice(0, maxPrizes ?? 10)
+            : undefined;
         const payload: OverlayReadPayload = {
             userId: data.userId,
             tool: data.tool,
             login: data.login,
             displayName: data.displayName || data.login,
             profile_image_url: data.profile_image_url,
-            maxPrizes:
-                typeof data.maxPrizes === 'number' &&
-                data.maxPrizes >= 2 &&
-                data.maxPrizes <= 10
-                    ? Math.floor(data.maxPrizes)
-                    : undefined,
+            maxPrizes,
+            ...(prizes && prizes.length >= 2 ? { prizes } : {}),
             iat: data.iat
         };
         overlayTokenCache.set(token, {
@@ -137,12 +146,14 @@ export const verifyOverlayReadToken = (token: string): OverlayReadPayload | null
 
 /** Tokens emitidos antes de la revocación (regenerate-key, delete-account) quedan invalidados. */
 export async function isOverlayTokenRevoked(payload: OverlayReadPayload): Promise<boolean> {
-    if (!payload.iat) return false;
     const result = await cacheService.getSensitive<number>(overlayRevokeKey(payload.userId));
     if (result.status === 'unavailable') {
         throw new Error('OVERLAY_REVOCATION_STORE_UNAVAILABLE');
     }
-    return typeof result.value === 'number' && payload.iat < result.value;
+    if (typeof result.value !== 'number') return false;
+    // Sin fecha de emisión no se puede demostrar que el enlace es posterior a la revocación.
+    if (!payload.iat) return true;
+    return payload.iat < result.value;
 }
 
 export const verifyAuthExchange = (token: string): AuthExchangePayload | null => {

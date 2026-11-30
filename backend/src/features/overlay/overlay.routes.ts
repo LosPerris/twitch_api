@@ -1,10 +1,16 @@
 import { Router } from 'express';
 import * as overlayController from './overlay.controller';
+import { testShoutoutOverlay } from '../commands/shoutout.controller';
 import { csrfProtection } from '../../core/middleware/csrfProtection';
 import { requireCookieSession } from '../../core/middleware/requireCookieSession';
 import { globalRateLimiter } from '../../core/middleware/redisRateLimiter';
 import { validate } from '../../core/middleware/validate';
-import { overlayToolParamSchema, putOverlayStateSchema, overlayLinkSchema } from './overlay.schema';
+import {
+    overlayToolParamSchema,
+    putOverlayStateSchema,
+    overlayLinkSchema,
+    shoutoutOverlayTestSchema
+} from './overlay.schema';
 
 /**
  * Overlay OBS — montado bajo `/dashboard` (mismas URLs canónicas):
@@ -33,6 +39,14 @@ router.post(
     csrfProtection,
     validate(overlayLinkSchema),
     /* codeql[js/missing-rate-limiting] */ overlayController.createOverlayLink
+);
+router.post(
+    '/shoutout-overlay/test',
+    requireCookieSession,
+    globalRateLimiter,
+    csrfProtection,
+    validate(shoutoutOverlayTestSchema),
+    /* codeql[js/missing-rate-limiting] */ testShoutoutOverlay
 );
 
 export default router;

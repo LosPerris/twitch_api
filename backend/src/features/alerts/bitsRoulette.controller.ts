@@ -81,6 +81,18 @@ export const announceBitsWinnerHandler = async (req: AuthenticatedRequest, res: 
     if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
     const body = req.body as { cheerId: string; prize: string; lang?: 'es' | 'en' | 'pt' };
     const overlayAuth = Boolean(res.locals.isOverlayReadRequest);
+    const overlayPrizes = res.locals.overlayPrizes as string[] | undefined;
+
+    if (overlayAuth) {
+        if (!Array.isArray(overlayPrizes) || overlayPrizes.length < 2) {
+            return jsonError(
+                res,
+                403,
+                'Vuelve a copiar la URL del overlay de bits desde el panel (premios firmados).',
+                { code: 'OVERLAY_PRIZES_REQUIRED' }
+            );
+        }
+    }
 
     let token = req.twitchToken;
     if (!token) {
@@ -112,10 +124,16 @@ export const announceBitsWinnerHandler = async (req: AuthenticatedRequest, res: 
             token,
             cheerId: body.cheerId,
             prize: body.prize,
-            lang: body.lang
+            lang: body.lang,
+            ...(overlayAuth ? { allowedPrizes: overlayPrizes } : {})
         });
         if (result === 'stale') {
             return jsonError(res, 409, 'Ese cheer ya no se puede anunciar.');
+        }
+        if (result === 'forbidden_prize') {
+            return jsonError(res, 403, 'El premio no está permitido para este overlay.', {
+                code: 'OVERLAY_PRIZE_FORBIDDEN'
+            });
         }
         return res.json({ success: true, sent: result === 'sent' });
     } catch (err) {

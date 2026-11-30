@@ -64,6 +64,11 @@ export interface ShoutoutOverlaySettings {
     showMessage: boolean;
     message: string;
     accentColor: string;
+    nameColor: string;
+    gameColor: string;
+    messageTextColor: string;
+    chipColor: string;
+    messageBgColor: string;
     enterAnim: ShoutoutAnimMode;
     exitAnim: ShoutoutAnimMode;
     animSpeed: ShoutoutAnimSpeed;
@@ -177,11 +182,14 @@ export function sanitizeShoutoutOverlaySettings(
     const clipMode = parseShoutoutClipMode(src.clipMode);
     const fallbackRaw = typeof src.fallback === 'string' ? src.fallback : 'avatar';
     const fallback: ShoutoutFallbackMode = fallbackRaw === 'none' ? 'none' : 'avatar';
-    const accent = String(src.accentColor ?? 'auto')
-        .trim()
-        .toLowerCase();
-    const accentColor =
-        accent === 'auto' || /^#[0-9a-f]{6}$/.test(accent) ? accent || 'auto' : 'auto';
+    const parseColor = (raw: unknown): string => {
+        const s = String(raw ?? 'auto')
+            .trim()
+            .toLowerCase();
+        if (s === 'auto' || s === '') return 'auto';
+        return /^#[0-9a-f]{6}$/.test(s) ? s : 'auto';
+    };
+    const accentColor = parseColor(src.accentColor);
     // Vacío permitido (Custom sin texto). Solo default si el campo no viene en absoluto.
     const message =
         typeof src.message === 'string'
@@ -200,6 +208,11 @@ export function sanitizeShoutoutOverlaySettings(
         showMessage: src.showMessage !== false,
         message,
         accentColor,
+        nameColor: parseColor(src.nameColor),
+        gameColor: parseColor(src.gameColor),
+        messageTextColor: parseColor(src.messageTextColor),
+        chipColor: parseColor(src.chipColor),
+        messageBgColor: parseColor(src.messageBgColor),
         enterAnim: parseAnim(src.enterAnim, 'slide'),
         exitAnim: parseAnim(src.exitAnim, 'fade'),
         animSpeed: pickEnum(src.animSpeed, ANIM_SPEEDS, 'normal'),

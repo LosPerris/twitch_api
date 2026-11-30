@@ -15,6 +15,11 @@ export interface BitsRouletteConfig {
 
 export const DEFAULT_BITS_OPTIONS = ['Premio 1', 'Premio 2', 'Premio 3'];
 
+/** Mantener en sync con BITS_ROULETTE_OPTIONS_MIN en FE bitsRouletteUrl.ts */
+export const BITS_PRIZE_OPTIONS_MIN = 2;
+/** Mantener en sync con BITS_ROULETTE_OPTIONS_HARD_MAX en FE bitsRouletteUrl.ts */
+export const BITS_PRIZE_OPTIONS_HARD_MAX = 10;
+
 export function matchesBitsThreshold(
     bits: number,
     threshold: number,
@@ -30,8 +35,10 @@ export function normalizePrizeOptions(raw: unknown): string[] {
     const cleaned = list
         .map((item) => String(item ?? '').trim())
         .filter((item) => item.length > 0)
-        .slice(0, 10);
-    return cleaned.length >= 2 ? cleaned : [...DEFAULT_BITS_OPTIONS];
+        .slice(0, BITS_PRIZE_OPTIONS_HARD_MAX);
+    return cleaned.length >= BITS_PRIZE_OPTIONS_MIN
+        ? cleaned
+        : [...DEFAULT_BITS_OPTIONS];
 }
 
 /** Twitch pide rechazar mensajes con más de 10 minutos de desfase. */

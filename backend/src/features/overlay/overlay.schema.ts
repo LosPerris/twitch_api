@@ -29,6 +29,19 @@ export const putOverlayStateSchema = z.object({
 
 export const overlayLinkSchema = z.object({
     body: z.object({
-        tool: overlayToolEnum
+        tool: overlayToolEnum,
+        /** Premios actuales del panel — se firman en el token bits-roulette. */
+        prizes: z.array(z.string().trim().min(1).max(40)).min(2).max(10).optional()
+    })
+});
+
+export const shoutoutOverlayTestSchema = z.object({
+    body: z.object({
+        touser: z
+            .string()
+            .trim()
+            .min(1)
+            .max(25)
+            .regex(/^[a-zA-Z0-9_]{1,25}$/)
     })
 });

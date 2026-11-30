@@ -15,6 +15,8 @@ import {
     broadcastOverlayState,
     overlayRealtimeTopic
 } from '../../core/overlay/overlayRealtime';
+import { sanitizeShoutoutOverlaySettings } from '../commands/shoutoutOverlay.logic';
+import { normalizePrizeOptions } from '../alerts/bitsRoulette.logic';
 
 function overlayToolMismatch(res: Response, requestedTool: string): boolean {
     const tokenTool = res.locals?.overlayTool as string | undefined;
@@ -77,8 +79,20 @@ export const putOverlayState = async (req: AuthenticatedRequest, res: Response) 
     }
 
     try {
-        const payload = { ...state, updatedAt: Date.now() };
         const key = overlayStateKey(userId, tool);
+        let payload: Record<string, unknown> = { ...state, updatedAt: Date.now() };
+
+        // Shoutout: sanitizar settings; lastShoutout solo lo escribe el bot/servicio.
+        if (tool === 'shoutout') {
+            const prev = await cacheService.get<Record<string, unknown>>(key);
+            const settings = sanitizeShoutoutOverlaySettings(state, prev);
+            payload = {
+                ...settings,
+                lastShoutout: prev?.lastShoutout ?? null,
+                updatedAt: Date.now()
+            };
+        }
+
         await cacheService.set(key, payload, CACHE_TTL_MATRIX.OVERLAY_STATE.default);
         await broadcastOverlayState(userId, tool, payload);
         return res.json({ success: true });
@@ -90,7 +104,10 @@ export const putOverlayState = async (req: AuthenticatedRequest, res: Response) 
 
 export const createOverlayLink = async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.userId;
-    const { tool } = req.body as { tool: 'roulette' | 'trends' | 'questions' | 'bits-roulette' };
+    const { tool, prizes: rawPrizes } = req.body as {
+        tool: 'roulette' | 'trends' | 'questions' | 'bits-roulette' | 'shoutout';
+        prizes?: string[];
+    };
 
     if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
 
@@ -103,6 +120,23 @@ export const createOverlayLink = async (req: AuthenticatedRequest, res: Response
     }
 
     try {
+        const maxPrizes =
+            tool === 'bits-roulette'
+                ? resolveMaxBitsRouletteOptions(apiUser as { role?: string | null })
+                : undefined;
+        let prizes: string[] | undefined;
+        if (tool === 'bits-roulette') {
+            if (!Array.isArray(rawPrizes) || rawPrizes.length < 2) {
+                return jsonError(
+                    res,
+                    400,
+                    'Incluye al menos 2 premios al generar el enlace del overlay de bits.',
+                    { code: 'BITS_PRIZES_REQUIRED' }
+                );
+            }
+            prizes = normalizePrizeOptions(rawPrizes).slice(0, maxPrizes ?? 10);
+        }
+
         const overlayToken = signOverlayReadToken({
             userId,
             tool,
@@ -111,9 +145,8 @@ export const createOverlayLink = async (req: AuthenticatedRequest, res: Response
             profile_image_url: apiUser.profileImageUrl,
             ...(tool === 'bits-roulette'
                 ? {
-                      maxPrizes: resolveMaxBitsRouletteOptions(
-                          apiUser as { role?: string | null }
-                      )
+                      maxPrizes,
+                      prizes
                   }
                 : {})
         });

@@ -302,7 +302,9 @@ export async function announceBitsWinner(input: {
     cheerId: string;
     prize: string;
     lang?: string;
-}): Promise<'sent' | 'duplicate' | 'stale'> {
+    /** Si viene (token OBS), el premio debe coincidir exactamente con uno firmado. */
+    allowedPrizes?: readonly string[];
+}): Promise<'sent' | 'duplicate' | 'stale' | 'forbidden_prize'> {
     const raw = await cacheGet<{
         id?: string;
         bits?: number;
@@ -314,6 +316,13 @@ export async function announceBitsWinner(input: {
         return 'stale';
     }
 
+    const prize = String(input.prize ?? '').trim();
+    if (input.allowedPrizes) {
+        if (!input.allowedPrizes.some((allowed) => allowed === prize)) {
+            return 'forbidden_prize';
+        }
+    }
+
     const claimKey = `alerts:bits-announced:${input.userId}:${input.cheerId}`;
     const claim = await setIfAbsent(claimKey, '1', ANNOUNCE_TTL_SEC);
     if (claim === 'exists') return 'duplicate';
@@ -321,7 +330,7 @@ export async function announceBitsWinner(input: {
         throw new Error('KV_UNAVAILABLE');
     }
 
-    const message = bitsWinnerChatMessage(input.lang, raw.userName || '', input.prize, Number(raw.bits));
+    const message = bitsWinnerChatMessage(input.lang, raw.userName || '', prize, Number(raw.bits));
     if (!message) {
         await cacheDel(claimKey);
         return 'stale';
