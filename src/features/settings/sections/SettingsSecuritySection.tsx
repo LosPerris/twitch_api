@@ -2,12 +2,16 @@ import { Key, EyeOff, Eye, Check, RotateCw, Copy } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SettingsRow } from '@/features/settings/components/SettingsGroup';
 import { useTranslation } from '@/core/i18n/I18nContext';
+import { readScopedPref, writeScopedPref } from '@/core/session/localPrefs';
+import { useRequiredSession } from '@/core/session/useSession';
 import {
     formatAuditAbsoluteTime,
     formatAuditRelativeTime
 } from '@/features/dashboard/lib/logs/auditLogDisplay';
 
 const ROTATE_NUDGE_MS = 90 * 24 * 60 * 60 * 1000;
+const ROTATE_NUDGE_SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
+const ROTATE_NUDGE_SNOOZE_PREF = 'api_key_rotate_nudge_until';
 
 interface SettingsSecuritySectionProps {
     apiKey: string;
@@ -45,9 +49,14 @@ export function SettingsSecuritySection({
     onRegenKey
 }: SettingsSecuritySectionProps) {
     const { t, locale } = useTranslation();
+    const session = useRequiredSession();
     const pT = t.settings.panels;
     const [isKeyCopied, setIsKeyCopied] = useState(false);
-    const [nudgeDismissed, setNudgeDismissed] = useState(false);
+    const [snoozeUntil, setSnoozeUntil] = useState(() => {
+        const raw = readScopedPref(ROTATE_NUDGE_SNOOZE_PREF, session.userId);
+        const until = Number(raw);
+        return Number.isFinite(until) ? until : 0;
+    });
 
     const handleCopyKey = () => {
         onCopyKey();
@@ -63,11 +72,17 @@ export function SettingsSecuritySection({
         : pT.keyRotatedUnknown;
 
     const showRotateNudge = useMemo(() => {
-        if (nudgeDismissed || !apiKeyRotatedAt) return false;
+        if (!apiKeyRotatedAt || Date.now() < snoozeUntil) return false;
         const rotatedMs = new Date(apiKeyRotatedAt).getTime();
         if (Number.isNaN(rotatedMs)) return false;
         return Date.now() - rotatedMs >= ROTATE_NUDGE_MS;
-    }, [apiKeyRotatedAt, nudgeDismissed]);
+    }, [apiKeyRotatedAt, snoozeUntil]);
+
+    const dismissRotateNudge = () => {
+        const until = Date.now() + ROTATE_NUDGE_SNOOZE_MS;
+        writeScopedPref(ROTATE_NUDGE_SNOOZE_PREF, session.userId, String(until));
+        setSnoozeUntil(until);
+    };
 
     return (
         <SettingsRow
@@ -175,7 +190,7 @@ export function SettingsSecuritySection({
                         </button>
                         <button
                             type="button"
-                            onClick={() => setNudgeDismissed(true)}
+                            onClick={dismissRotateNudge}
                             className="rounded-md px-2 py-1 text-[0.7rem] text-text-muted transition-colors hover:bg-white/[0.04] hover:text-text-main"
                         >
                             {t.announcements.dismiss}
