@@ -175,7 +175,11 @@ export default defineConfig({
         resolve: {
             alias: {
                 '@': path.resolve(root, 'src'),
-                '@contracts': path.resolve(root, 'backend/src/core/schemas')
+                '@contracts': path.resolve(root, 'backend/src/core/schemas'),
+                '@starlight/utils/navigation': path.resolve(root, 'node_modules/@astrojs/starlight/dist/utils/navigation.js'),
+                '@starlight/utils/routing/types': path.resolve(root, 'node_modules/@astrojs/starlight/dist/utils/routing/types.js'),
+                '@starlight/user-components/Icon.astro': path.resolve(root, 'node_modules/@astrojs/starlight/dist/user-components/Icon.astro'),
+                '@starlight/user-components/Badge.astro': path.resolve(root, 'node_modules/@astrojs/starlight/dist/user-components/Badge.astro')
             },
             dedupe: ['react', 'react-dom']
         },
