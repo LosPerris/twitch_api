@@ -117,14 +117,16 @@ describe('followAlertUrl', () => {
         expect(parsed.messageTemplates[0]).toContain('{name}');
     });
 
-    it('encodes and parses card=none', () => {
+    it('encodes and parses sin marco', () => {
         const encoded = appendFollowAlertParams('https://example.com/overlay/follow-alert/', {
             ...DEFAULT_FOLLOW_ALERT_URL,
+            frameShape: 'none',
             cardStyle: 'none'
         });
-        expect(encoded).toContain('card=none');
+        expect(encoded).toContain('shape=none');
         const parsed = parseFollowAlertUrlConfig(new URL(encoded).search);
         expect(parsed.cardStyle).toBe('none');
+        expect(parsed.frameShape).toBe('none');
     });
 
     it('encodes text style flags (tb=0, ti=1)', () => {
