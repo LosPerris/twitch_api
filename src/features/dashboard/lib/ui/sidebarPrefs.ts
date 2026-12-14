@@ -9,6 +9,7 @@ export const COLLAPSIBLE_NAV_CATEGORIES = [
     'commands',
     'tools',
     'alerts',
+    'timers',
     'minigames'
 ] as const;
 
@@ -20,6 +21,7 @@ const DEFAULT_SECTIONS: Record<CollapsibleNavCategory, boolean> = {
     commands: true,
     tools: false,
     alerts: true,
+    timers: true,
     minigames: false
 };
 
@@ -60,6 +62,7 @@ export function readSidebarSectionsPref(): Record<CollapsibleNavCategory, boolea
             commands: sectionFlag(parsed.commands, DEFAULT_SECTIONS.commands),
             tools: sectionFlag(parsed.tools, DEFAULT_SECTIONS.tools),
             alerts: sectionFlag(parsed.alerts, DEFAULT_SECTIONS.alerts),
+            timers: sectionFlag(parsed.timers, DEFAULT_SECTIONS.timers),
             minigames: sectionFlag(parsed.minigames, DEFAULT_SECTIONS.minigames)
         };
     } catch {

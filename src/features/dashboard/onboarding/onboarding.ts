@@ -26,5 +26,5 @@ export const ONBOARDING_TOUR_STEPS: readonly OnboardingTourStep[] = [
     { id: 'home-resources', target: '[data-tour="home-resources"]', tab: 'home' },
     { id: 'analytics',      target: '[data-tour="analytics"]',      tab: 'analytics' },
     { id: 'followage',      target: '[data-tour="command-generator"]', tab: 'followage' },
-    { id: 'overlay-setup',  target: '[data-tour="overlay-setup"]',  tab: 'trends' }
+    { id: 'overlay-setup',  target: '[data-tour="overlay-setup"]',  tab: 'alertFollow' }
 ];

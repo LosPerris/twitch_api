@@ -1,5 +1,5 @@
 import type { OverlayPlatform } from '@/features/overlay/lib/overlaySetupGuide';
-import { themeActiveChip, themeIdleChip } from '@/core/utils/tw';
+import { SegmentToggle } from '@/shared/ui/SegmentToggle';
 import { PLATFORMS } from '@/features/overlay/components/overlaySetup/overlaySetupPrefs';
 
 interface OverlaySetupPlatformTabsProps {
@@ -14,28 +14,13 @@ export function OverlaySetupPlatformTabs({
     ariaLabel
 }: OverlaySetupPlatformTabsProps) {
     return (
-        <div
-            className="flex w-full items-center gap-1 rounded-xl border border-border-subtle bg-bg-secondary p-1"
-            role="tablist"
+        <SegmentToggle
+            value={platform}
+            onChange={onPlatformChange}
             aria-label={ariaLabel}
-        >
-            {PLATFORMS.map(({ id, label }) => {
-                const selected = platform === id;
-                return (
-                    <button
-                        key={id}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        onClick={() => onPlatformChange(id)}
-                        className={`flex-1 rounded-lg py-2.5 text-[0.75rem] font-medium ${
-                            selected ? themeActiveChip : themeIdleChip
-                        }`}
-                    >
-                        {label}
-                    </button>
-                );
-            })}
-        </div>
+            className="!h-10"
+            buttonClassName="text-[0.8125rem]"
+            options={PLATFORMS.map(({ id, label }) => ({ id, label }))}
+        />
     );
 }

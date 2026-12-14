@@ -25,6 +25,8 @@ type OverlayConfigShellProps<T extends string> = {
     preview?: ReactNode;
     previewTitle?: string;
     previewHint?: string;
+    /** Antes de abrir el modal de URL (p. ej. flush draft home → prefs). */
+    onBeforeOverlayUrl?: () => void;
     children: (active: T) => ReactNode;
 };
 
@@ -41,6 +43,7 @@ export function OverlayConfigShell<T extends string>({
     preview,
     previewTitle,
     previewHint,
+    onBeforeOverlayUrl,
     children
 }: OverlayConfigShellProps<T>) {
     const [active, setActive] = useState<T>(initialSection ?? sections[0]!.id);
@@ -107,7 +110,11 @@ export function OverlayConfigShell<T extends string>({
                         <div className="flex shrink-0 flex-wrap items-center gap-2">
                             {enableToggle}
                             <OverlayConnectionBadge tool={tool} active compact />
-                            <OverlayUrlButton tool={tool} compact />
+                            <OverlayUrlButton
+                                tool={tool}
+                                compact
+                                onBeforeOpen={onBeforeOverlayUrl}
+                            />
                         </div>
                     </div>
                 </header>

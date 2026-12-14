@@ -161,8 +161,15 @@ export function useOverlayMirror<T extends OverlayTool>(
                 };
                 setState(emptyStateRef.current);
                 lastReceivedFingerprintRef.current = '';
-                // bits-roulette: sin estado en KV es idle normal (config va en la URL).
-                setStale(tool !== 'bits-roulette' && tool !== 'shoutout' && !realtimeLiveRef.current);
+                // bits / follow / sub / raid: sin estado en KV es idle normal (config va en la URL).
+                setStale(
+                    tool !== 'bits-roulette' &&
+                        tool !== 'follow-alert' &&
+                        tool !== 'subscribe-alert' &&
+                        tool !== 'raid-alert' &&
+                        tool !== 'shoutout' &&
+                        !realtimeLiveRef.current
+                );
                 syncPollInterval(null);
                 return;
             }

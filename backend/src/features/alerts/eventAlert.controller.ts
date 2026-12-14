@@ -9,9 +9,15 @@ import {
 } from '../../core/utils/validationHelpers';
 import { EVENT_ALERT_KINDS } from './eventAlert.types';
 import {
+    announceFollowMessage,
+    announceRaidMessage,
+    announceSubscribeMessage,
     disableEventAlert,
     enableEventAlert,
     getEventAlertSubscription,
+    publishTestFollow,
+    publishTestRaid,
+    publishTestSubscribe,
     saveEventAlertConfig
 } from './eventAlert.service';
 
@@ -106,5 +112,187 @@ export const putEventAlertHandler = async (req: AuthenticatedRequest, res: Respo
             return jsonError(res, 503, 'Almacenamiento temporalmente no disponible.');
         }
         return jsonError(res, 500, 'No se pudo actualizar la alerta.');
+    }
+};
+
+export const followAlertAnnounceSchema = z.object({
+    body: z.object({
+        followId: z.string().trim().min(1).max(128),
+        message: z.string().trim().min(1).max(500)
+    })
+});
+
+export const followAlertTestSchema = z.object({
+    body: z
+        .object({
+            userName: z.string().trim().min(1).max(25).optional()
+        })
+        .optional()
+});
+
+export const announceFollowAlertHandler = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.userId;
+    if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
+    const body = req.body as { followId: string; message: string };
+    try {
+        const result = await announceFollowMessage({
+            userId,
+            followId: body.followId,
+            message: body.message
+        });
+        if (result === 'stale') {
+            return jsonError(res, 409, 'El follow ya no está disponible para anunciar.');
+        }
+        if (result === 'rejected') {
+            return jsonError(res, 403, 'Mensaje de anuncio no permitido.', {
+                code: 'FOLLOW_ANNOUNCE_REJECTED'
+            });
+        }
+        return res.json({ ok: true, result });
+    } catch (err) {
+        const msg = err instanceof Error ? err.message : 'ANNOUNCE_ERROR';
+        if (msg === 'KV_UNAVAILABLE') {
+            return jsonError(res, 503, 'Almacenamiento temporalmente no disponible.');
+        }
+        return jsonError(res, 500, 'No se pudo anunciar el follow en el chat.');
+    }
+};
+
+export const testFollowAlertHandler = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.userId;
+    if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
+    const userName =
+        (req.body as { userName?: string } | undefined)?.userName?.trim() || 'test';
+    try {
+        const subscription = await getEventAlertSubscription(userId, 'follow');
+        if (!subscription.enabled) {
+            return jsonError(res, 409, 'Activa la alerta de follows antes de probar.');
+        }
+        await publishTestFollow(userId, userName);
+        return res.json({ ok: true });
+    } catch {
+        return jsonError(res, 500, 'No se pudo enviar la prueba de follow.');
+    }
+};
+
+export const subscribeAlertAnnounceSchema = z.object({
+    body: z.object({
+        subscribeId: z.string().trim().min(1).max(128),
+        message: z.string().trim().min(1).max(500)
+    })
+});
+
+export const subscribeAlertTestSchema = z.object({
+    body: z
+        .object({
+            userName: z.string().trim().min(1).max(25).optional(),
+            subKind: z.enum(['new', 'resub', 'gift']).optional()
+        })
+        .optional()
+});
+
+export const announceSubscribeAlertHandler = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.userId;
+    if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
+    const body = req.body as { subscribeId: string; message: string };
+    try {
+        const result = await announceSubscribeMessage({
+            userId,
+            subscribeId: body.subscribeId,
+            message: body.message
+        });
+        if (result === 'stale') {
+            return jsonError(res, 409, 'La suscripción ya no está disponible para anunciar.');
+        }
+        if (result === 'rejected') {
+            return jsonError(res, 403, 'Mensaje de anuncio no permitido.', {
+                code: 'SUBSCRIBE_ANNOUNCE_REJECTED'
+            });
+        }
+        return res.json({ ok: true, result });
+    } catch (err) {
+        const msg = err instanceof Error ? err.message : 'ANNOUNCE_ERROR';
+        if (msg === 'KV_UNAVAILABLE') {
+            return jsonError(res, 503, 'Almacenamiento temporalmente no disponible.');
+        }
+        return jsonError(res, 500, 'No se pudo anunciar la suscripción en el chat.');
+    }
+};
+
+export const testSubscribeAlertHandler = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.userId;
+    if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
+    const body = (req.body || {}) as { userName?: string; subKind?: 'new' | 'resub' | 'gift' };
+    const userName = body.userName?.trim() || 'test';
+    const subKind = body.subKind || 'new';
+    try {
+        const subscription = await getEventAlertSubscription(userId, 'subscribe');
+        if (!subscription.enabled) {
+            return jsonError(res, 409, 'Activa la alerta de suscripciones antes de probar.');
+        }
+        await publishTestSubscribe(userId, userName, subKind);
+        return res.json({ ok: true });
+    } catch {
+        return jsonError(res, 500, 'No se pudo enviar la prueba de suscripción.');
+    }
+};
+
+export const raidAlertAnnounceSchema = z.object({
+    body: z.object({
+        raidId: z.string().trim().min(1).max(128),
+        message: z.string().trim().min(1).max(500)
+    })
+});
+
+export const raidAlertTestSchema = z.object({
+    body: z
+        .object({
+            userName: z.string().trim().min(1).max(25).optional()
+        })
+        .optional()
+});
+
+export const announceRaidAlertHandler = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.userId;
+    if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
+    const body = req.body as { raidId: string; message: string };
+    try {
+        const result = await announceRaidMessage({
+            userId,
+            raidId: body.raidId,
+            message: body.message
+        });
+        if (result === 'stale') {
+            return jsonError(res, 409, 'El raid ya no está disponible para anunciar.');
+        }
+        if (result === 'rejected') {
+            return jsonError(res, 403, 'Mensaje de anuncio no permitido.', {
+                code: 'RAID_ANNOUNCE_REJECTED'
+            });
+        }
+        return res.json({ ok: true, result });
+    } catch (err) {
+        const msg = err instanceof Error ? err.message : 'ANNOUNCE_ERROR';
+        if (msg === 'KV_UNAVAILABLE') {
+            return jsonError(res, 503, 'Almacenamiento temporalmente no disponible.');
+        }
+        return jsonError(res, 500, 'No se pudo anunciar el raid en el chat.');
+    }
+};
+
+export const testRaidAlertHandler = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.userId;
+    if (!userId) return jsonError(res, 401, MESSAGES.SYSTEM.USER_NOT_FOUND);
+    const userName =
+        (req.body as { userName?: string } | undefined)?.userName?.trim() || 'test';
+    try {
+        const subscription = await getEventAlertSubscription(userId, 'raid');
+        if (!subscription.enabled) {
+            return jsonError(res, 409, 'Activa la alerta de raids antes de probar.');
+        }
+        await publishTestRaid(userId, userName);
+        return res.json({ ok: true });
+    } catch {
+        return jsonError(res, 500, 'No se pudo enviar la prueba de raid.');
     }
 };

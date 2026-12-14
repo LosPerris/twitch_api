@@ -3,7 +3,17 @@
  * no dependan de `features/dashboard`.
  */
 
-export const OVERLAY_TOOLS = ['roulette', 'trends', 'questions', 'bits-roulette', 'shoutout'] as const;
+export const OVERLAY_TOOLS = [
+    'roulette',
+    'trends',
+    'questions',
+    'bits-roulette',
+    'shoutout',
+    'follow-alert',
+    'subscribe-alert',
+    'raid-alert',
+    'timers'
+] as const;
 export type OverlayToolName = (typeof OVERLAY_TOOLS)[number];
 
 export const overlayStateKey = (userId: string, tool: string): string =>

@@ -105,7 +105,7 @@ export function LoginDisclaimerModal({ open, onClose }: LoginDisclaimerModalProp
                         onClick={(e) => e.stopPropagation()}
                     >
                         {mT.privacyLink}
-                    </a>
+                    </a>{' '}
                     {mT.acceptPoliciesAnd}{' '}
                     <a
                         href={legalPath('terminos')}

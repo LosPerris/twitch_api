@@ -8,8 +8,7 @@ import {
     Plus,
     Play,
     Clock,
-    RotateCw,
-    Settings2
+    RotateCw
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRequiredSession } from '@/core/session/useSession';
@@ -17,7 +16,7 @@ import { useTrendsController } from '@/features/tools/trends/hooks/useTrendsCont
 import { TrendsLeaderboardDisplay } from '@/features/tools/trends/TrendsLeaderboardDisplay';
 import { formatTrendsTime } from '@/features/tools/trends/TrackerRow';
 import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayConnectionBadge';
-import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
+import { OverlayHeaderActions } from '@/features/overlay/components/OverlayHeaderActions';
 import { useOverlayPublish } from '@/features/overlay/hooks/useOverlayPublish';
 import {
     fadeIn,
@@ -123,17 +122,12 @@ export function TrendsView({ active = true }: { active?: boolean }) {
                     <>
                         <OverlayConnectionBadge tool="trends" active={active} compact />
                         <span className={toolHeaderDivider} aria-hidden />
-                        <OverlayUrlButton tool="trends" compact />
-                        <button
-                            type="button"
-                            onClick={() => setConfigOpen(true)}
-                            title={cT.openConfig}
-                            aria-label={cT.openConfig}
-                            className={toolHeaderIconBtn}
-                        >
-                            <Settings2 className="size-4" />
-                        </button>
-                        <InfoTooltip text={trends.tooltip} placement="bottom" />
+                        <OverlayHeaderActions
+                            tool="trends"
+                            configLabel={cT.openConfig}
+                            onOpenConfig={() => setConfigOpen(true)}
+                            trailing={<InfoTooltip text={trends.tooltip} placement="bottom" />}
+                        />
                     </>
                 }
                 config={

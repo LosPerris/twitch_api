@@ -60,6 +60,9 @@ export function useOverlayPanelStatus(
             setLastSyncAt(now);
             setStale(
                 tool !== 'bits-roulette' &&
+                    tool !== 'follow-alert' &&
+                    tool !== 'subscribe-alert' &&
+                    tool !== 'raid-alert' &&
                     tool !== 'shoutout' &&
                     !hasState &&
                     !realtimeLiveRef.current

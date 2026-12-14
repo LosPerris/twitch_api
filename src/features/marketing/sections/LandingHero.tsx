@@ -203,9 +203,9 @@ export function LandingHero({ legacyReloginNotice, onLoginClick }: LandingHeroPr
                                 {activePill ? (
                                     <span
                                         aria-hidden
-                                        className={`pointer-events-none absolute z-0 rounded-full bg-primary/15 motion-reduce:transition-none ${
+                                        className={`pointer-events-none absolute z-0 rounded-lg border border-border-subtle bg-bg-secondary motion-reduce:transition-none ${
                                             smoothPill
-                                                ? 'transition-[top,left,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                                                ? 'transition-[top,left,width,height] duration-300 ease-out'
                                                 : ''
                                         }`}
                                         style={{
@@ -229,7 +229,7 @@ export function LandingHero({ legacyReloginNotice, onLoginClick }: LandingHeroPr
                                                 tabBtnRefs.current[i] = el;
                                             }}
                                             onClick={() => setIndex(i)}
-                                            className={`relative z-[1] rounded-full px-3.5 py-2 text-[0.8125rem] font-medium transition-colors sm:px-4 sm:text-sm ${
+                                            className={`relative z-[1] rounded-lg px-3.5 py-2 text-[0.8125rem] font-medium transition-colors sm:px-4 sm:text-sm ${
                                                 active
                                                     ? 'text-text-main'
                                                     : 'text-text-muted hover:text-text-main'

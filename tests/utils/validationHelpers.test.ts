@@ -1,4 +1,9 @@
-import { safeString, sanitizeHtml } from '../../backend/src/core/utils/validationHelpers';
+import {
+    isTwitchCdnAvatarUrl,
+    normalizeTwitchCdnAvatarUrl,
+    safeString,
+    sanitizeHtml
+} from '../../backend/src/core/utils/validationHelpers';
 
 describe('validationHelpers', () => {
     describe('safeString', () => {
@@ -58,6 +63,22 @@ describe('validationHelpers', () => {
             expect(sanitizeHtml('<div class="a" data-x=\'b\'>&</div>')).toBe(
                 '&lt;div class=&quot;a&quot; data-x=&#x27;b&#x27;&gt;&amp;&lt;/div&gt;'
             );
+        });
+    });
+
+    describe('Twitch CDN avatar', () => {
+        it('acepta static-cdn / *.jtvnw.net por https', () => {
+            expect(
+                isTwitchCdnAvatarUrl('https://static-cdn.jtvnw.net/jtv_user_pictures/x.png')
+            ).toBe(true);
+            expect(isTwitchCdnAvatarUrl('https://foo.jtvnw.net/bar.png')).toBe(true);
+        });
+
+        it('rechaza lookalikes y http', () => {
+            expect(isTwitchCdnAvatarUrl('https://eviltwitch.tv/x.png')).toBe(false);
+            expect(isTwitchCdnAvatarUrl('https://evilttvnw.net/x.png')).toBe(false);
+            expect(isTwitchCdnAvatarUrl('http://static-cdn.jtvnw.net/x.png')).toBe(false);
+            expect(normalizeTwitchCdnAvatarUrl('https://eviltwitch.tv/x.png')).toBe('');
         });
     });
 });

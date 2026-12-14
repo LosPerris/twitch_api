@@ -69,7 +69,7 @@ export function updateOverlayPollAnchors(
         return;
     }
 
-    if (tool === 'questions') return;
+    if (tool === 'questions' || tool === 'timers') return;
 
     const trends = state as TrendsOverlayState;
     if (trends.tracking) {
@@ -100,7 +100,16 @@ export function resolveOverlayPollIntervalMs(
     now: number,
     anchors: OverlayPollAnchors
 ): number {
-    if (tool === 'bits-roulette') return OVERLAY_POLL_BITS_MS;
+    // Config en URL + evento en KV: poll corto siempre (como Bits).
+    if (
+        tool === 'bits-roulette' ||
+        tool === 'follow-alert' ||
+        tool === 'subscribe-alert' ||
+        tool === 'raid-alert' ||
+        tool === 'timers'
+    ) {
+        return OVERLAY_POLL_BITS_MS;
+    }
 
     if (!state) return OVERLAY_POLL_IDLE_MS;
 

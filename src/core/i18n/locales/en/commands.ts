@@ -134,7 +134,7 @@ commands: {
                 overlay: {
                     title: 'Clip overlay',
                     homeDesc: 'Configure how shoutouts look in OBS when !so runs.',
-                    openConfig: 'Configure overlay',
+                    openConfig: 'Appearance',
                     configTitle: 'Overlay settings',
                     configDesc: 'Clip, style, animation, and OBS test.',
                     back: 'Back',

@@ -134,7 +134,7 @@ commands: {
                 overlay: {
                     title: 'Overlay de clip',
                     homeDesc: 'Configura cómo se ve el shoutout en OBS al usar !so.',
-                    openConfig: 'Configurar overlay',
+                    openConfig: 'Apariencia',
                     configTitle: 'Configuración del overlay',
                     configDesc: 'Clip, estilo, animación y prueba en OBS.',
                     back: 'Volver',

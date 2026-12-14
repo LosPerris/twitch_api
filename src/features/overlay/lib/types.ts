@@ -1,6 +1,15 @@
 import type { RouletteUser } from '@/core/types/twitch';
 
-export type OverlayTool = 'roulette' | 'trends' | 'questions' | 'bits-roulette' | 'shoutout';
+export type OverlayTool =
+    | 'roulette'
+    | 'trends'
+    | 'questions'
+    | 'bits-roulette'
+    | 'shoutout'
+    | 'follow-alert'
+    | 'subscribe-alert'
+    | 'raid-alert'
+    | 'timers';
 
 export type ShoutoutClipMode = 'most_viewed' | 'latest' | 'random';
 
@@ -9,7 +18,11 @@ export const OVERLAY_PAGE_PATHS: Record<OverlayTool, string> = {
     trends: '/overlay/trends/',
     questions: '/overlay/questions/',
     'bits-roulette': '/overlay/bits-roulette/',
-    shoutout: '/overlay/shoutout/'
+    shoutout: '/overlay/shoutout/',
+    'follow-alert': '/overlay/follow-alert/',
+    'subscribe-alert': '/overlay/subscribe-alert/',
+    'raid-alert': '/overlay/raid-alert/',
+    timers: '/overlay/timers/'
 };
 
 export function isRouletteLikeOverlay(tool: OverlayTool): boolean {
@@ -42,6 +55,65 @@ export interface BitsRouletteOverlayState extends RouletteOverlayState {
     reactionMessageTemplate?: string | null;
 }
 
+export interface FollowAlertOverlayState {
+    lastFollow?: {
+        id: string;
+        userName?: string;
+        userLogin?: string;
+        userId?: string;
+        avatarUrl?: string;
+        followerCount?: number;
+        at: number;
+    } | null;
+    reactionImageUrl?: string | null;
+    reactionMessageTemplate?: string | null;
+    spinSeq?: number;
+    updatedAt: number;
+}
+
+export type SubscribeOverlaySubKind = 'new' | 'resub' | 'gift';
+
+export interface SubscribeAlertOverlayState {
+    lastSubscribe?: {
+        id: string;
+        subKind?: SubscribeOverlaySubKind;
+        userName?: string;
+        userLogin?: string;
+        userId?: string;
+        avatarUrl?: string;
+        tier?: string;
+        isGift?: boolean;
+        months?: number;
+        streak?: number;
+        duration?: number;
+        message?: string;
+        gifts?: number;
+        cumulativeGifts?: number;
+        isAnonymous?: boolean;
+        at: number;
+    } | null;
+    reactionImageUrl?: string | null;
+    reactionMessageTemplate?: string | null;
+    spinSeq?: number;
+    updatedAt: number;
+}
+
+export interface RaidAlertOverlayState {
+    lastRaid?: {
+        id: string;
+        userName?: string;
+        userLogin?: string;
+        userId?: string;
+        avatarUrl?: string;
+        viewers?: number;
+        at: number;
+    } | null;
+    reactionImageUrl?: string | null;
+    reactionMessageTemplate?: string | null;
+    spinSeq?: number;
+    updatedAt: number;
+}
+
 export interface TrendsOverlayState {
     tracking: boolean;
     remaining: number;
@@ -52,6 +124,23 @@ export interface TrendsOverlayState {
     sessionActive: boolean;
     /** Timestamp absoluto de fin — el overlay calcula la cuenta atrás sin polling. */
     timerEndsAt?: number;
+    updatedAt: number;
+}
+
+export interface TimersOverlayState {
+    running: boolean;
+    endsAt: number | null;
+    remainingMs: number;
+    timerEnded: boolean;
+    sessionActive: boolean;
+    lastExtension?: {
+        id: string;
+        source: string;
+        userName?: string;
+        secondsAdded: number;
+        at: number;
+        meta?: string;
+    } | null;
     updatedAt: number;
 }
 
@@ -162,6 +251,10 @@ export type OverlayStateMap = {
     questions: QuestionsOverlayState;
     'bits-roulette': BitsRouletteOverlayState;
     shoutout: ShoutoutOverlayState;
+    'follow-alert': FollowAlertOverlayState;
+    'subscribe-alert': SubscribeAlertOverlayState;
+    'raid-alert': RaidAlertOverlayState;
+    timers: TimersOverlayState;
 };
 
 export type OverlayStateForTool<T extends OverlayTool> = OverlayStateMap[T];
@@ -190,6 +283,36 @@ export function emptyBitsRouletteOverlayState(): BitsRouletteOverlayState {
     };
 }
 
+export function emptyFollowAlertOverlayState(): FollowAlertOverlayState {
+    return {
+        lastFollow: null,
+        reactionImageUrl: null,
+        reactionMessageTemplate: null,
+        spinSeq: 0,
+        updatedAt: Date.now()
+    };
+}
+
+export function emptySubscribeAlertOverlayState(): SubscribeAlertOverlayState {
+    return {
+        lastSubscribe: null,
+        reactionImageUrl: null,
+        reactionMessageTemplate: null,
+        spinSeq: 0,
+        updatedAt: Date.now()
+    };
+}
+
+export function emptyRaidAlertOverlayState(): RaidAlertOverlayState {
+    return {
+        lastRaid: null,
+        reactionImageUrl: null,
+        reactionMessageTemplate: null,
+        spinSeq: 0,
+        updatedAt: Date.now()
+    };
+}
+
 export function emptyTrendsOverlayState(displayName = 'Channel'): TrendsOverlayState {
     return {
         tracking: false,
@@ -199,6 +322,18 @@ export function emptyTrendsOverlayState(displayName = 'Channel'): TrendsOverlayS
         minutes: 5,
         displayName,
         sessionActive: false,
+        updatedAt: Date.now()
+    };
+}
+
+export function emptyTimersOverlayState(): TimersOverlayState {
+    return {
+        running: false,
+        endsAt: null,
+        remainingMs: 0,
+        timerEnded: false,
+        sessionActive: false,
+        lastExtension: null,
         updatedAt: Date.now()
     };
 }
@@ -265,8 +400,12 @@ export function emptyOverlayState(
     displayName = 'Channel'
 ): AnyOverlayState {
     if (tool === 'bits-roulette') return emptyBitsRouletteOverlayState();
+    if (tool === 'follow-alert') return emptyFollowAlertOverlayState();
+    if (tool === 'subscribe-alert') return emptySubscribeAlertOverlayState();
+    if (tool === 'raid-alert') return emptyRaidAlertOverlayState();
     if (tool === 'roulette') return emptyRouletteOverlayState();
     if (tool === 'questions') return emptyQuestionsOverlayState();
     if (tool === 'shoutout') return emptyShoutoutOverlayState();
+    if (tool === 'timers') return emptyTimersOverlayState();
     return emptyTrendsOverlayState(displayName);
 }

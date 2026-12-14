@@ -105,7 +105,15 @@ export const putOverlayState = async (req: AuthenticatedRequest, res: Response) 
 export const createOverlayLink = async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.userId;
     const { tool, prizes: rawPrizes } = req.body as {
-        tool: 'roulette' | 'trends' | 'questions' | 'bits-roulette' | 'shoutout';
+        tool:
+            | 'roulette'
+            | 'trends'
+            | 'questions'
+            | 'bits-roulette'
+            | 'shoutout'
+            | 'follow-alert'
+            | 'subscribe-alert'
+            | 'raid-alert';
         prizes?: string[];
     };
 

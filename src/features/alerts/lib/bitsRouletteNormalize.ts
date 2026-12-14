@@ -77,19 +77,21 @@ export function normalizeImagePickMode(raw: unknown): BitsImagePickMode {
 }
 
 export function normalizeImageUrls(raw: unknown, fallbackSingle?: unknown): string[] {
+    // `fallbackSingle` solo si la lista está vacía (legacy `img` sin `imgs`).
     const fromList = Array.isArray(raw) ? raw : [];
-    const merged = [
-        ...fromList,
-        ...(fallbackSingle != null && fallbackSingle !== '' ? [fallbackSingle] : [])
-    ];
     const seen = new Set<string>();
     const out: string[] = [];
-    for (const item of merged) {
+    for (const item of fromList) {
         const url = normalizeImageUrl(item);
         if (!url || seen.has(url)) continue;
         seen.add(url);
         out.push(url);
         if (out.length >= BITS_IMAGE_URLS_MAX) break;
+    }
+    if (out.length > 0) return out;
+    if (fallbackSingle != null && fallbackSingle !== '') {
+        const url = normalizeImageUrl(fallbackSingle);
+        if (url) return [url];
     }
     return out;
 }
@@ -99,13 +101,10 @@ export function resolveBitsImageUrls(config: Pick<BitsRouletteUrlConfig, 'imageU
 }
 
 export function normalizeMessageTemplates(raw: unknown, fallbackSingle?: unknown): string[] {
+    // `fallbackSingle` solo si la lista está vacía (legacy `msg` sin `msgs`).
     const fromList = Array.isArray(raw) ? raw : [];
-    const merged = [
-        ...fromList,
-        ...(fallbackSingle != null && fallbackSingle !== '' ? [fallbackSingle] : [])
-    ];
     const out: string[] = [];
-    for (const item of merged) {
+    for (const item of fromList) {
         const text = String(item ?? '')
             .replace(/\s+/g, ' ')
             .trim()
@@ -114,7 +113,15 @@ export function normalizeMessageTemplates(raw: unknown, fallbackSingle?: unknown
         out.push(text);
         if (out.length >= BITS_MESSAGE_TEMPLATES_MAX) break;
     }
-    return out.length > 0 ? out : [DEFAULT_BITS_MESSAGE_TEMPLATE];
+    if (out.length > 0) return out;
+    if (fallbackSingle != null && fallbackSingle !== '') {
+        const text = String(fallbackSingle)
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, BITS_MESSAGE_TEMPLATE_MAX);
+        if (text) return [text];
+    }
+    return [DEFAULT_BITS_MESSAGE_TEMPLATE];
 }
 
 export function resolveBitsMessageTemplates(

@@ -1,6 +1,6 @@
-import { Gift, MessageSquare, Settings2 } from 'lucide-react';
+import { Gift, MessageSquare } from 'lucide-react';
 import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayConnectionBadge';
-import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
+import { OverlayHeaderActions } from '@/features/overlay/components/OverlayHeaderActions';
 import { ToolPanelHeader } from '@/features/tools/components/ToolPanelHeader';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import {
@@ -59,17 +59,12 @@ export function BitsRouletteHeader({
                 <>
                     <OverlayConnectionBadge tool="bits-roulette" active={active} compact />
                     <span className={toolHeaderDivider} aria-hidden />
-                    <OverlayUrlButton tool="bits-roulette" compact />
-                    <button
-                        type="button"
-                        onClick={onOpenConfig}
-                        title={aT.openConfig}
-                        aria-label={aT.openConfig}
-                        className={toolHeaderIconBtn}
-                    >
-                        <Settings2 className="size-4" />
-                    </button>
-                    <InfoTooltip text={aT.triggerHint} />
+                    <OverlayHeaderActions
+                        tool="bits-roulette"
+                        configLabel={aT.openConfig}
+                        onOpenConfig={onOpenConfig}
+                        trailing={<InfoTooltip text={aT.triggerHint} />}
+                    />
                 </>
             }
             config={

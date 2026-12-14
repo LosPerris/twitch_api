@@ -1,0 +1,8 @@
+---
+import OverlayLayout from '../../layouts/OverlayLayout.astro';
+import { OverlayFollowAlertRoot } from '@/features/overlay/apps/OverlayFollowAlertApp';
+---
+
+<OverlayLayout title="Alerta de follows">
+    <OverlayFollowAlertRoot client:only="react" />
+</OverlayLayout>

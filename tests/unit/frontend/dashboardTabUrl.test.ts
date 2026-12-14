@@ -39,17 +39,27 @@ describe('dashboardTabUrl', () => {
         expect(parseTabFromPathname(`${BASE}/bits/roulette`)).toBeNull();
         expect(parseTabFromPathname(`${BASE}/bitsRoulette`)).toBe('bitsRoulette');
         expect(parseTabFromPathname(`${BASE}/bits/unknown`)).toBeNull();
+        expect(parseTabFromPathname(`${BASE}/follows`)).toBe('alertFollow');
+        expect(parseTabFromPathname(`${BASE}/subs`)).toBe('alertSub');
+        expect(parseTabFromPathname(`${BASE}/raids`)).toBe('alertRaid');
+        expect(parseTabFromPathname(`${BASE}/follows/extra`)).toBeNull();
+        expect(parseTabFromPathname(`${BASE}/extendable`)).toBe('timers');
+        expect(parseTabFromPathname(`${BASE}/extendable/`)).toBe('timers');
+        expect(parseTabFromPathname(`${BASE}/extendable/extra`)).toBeNull();
+        expect(parseTabFromPathname(`${BASE}/timers`)).toBeNull();
+        // Legacy nested alerts paths still resolve
         expect(parseTabFromPathname(`${BASE}/alerts/follow`)).toBe('alertFollow');
         expect(parseTabFromPathname(`${BASE}/alerts/subscribe`)).toBe('alertSub');
         expect(parseTabFromPathname(`${BASE}/alerts/raid`)).toBe('alertRaid');
         expect(parseTabFromPathname(`${BASE}/unknown`)).toBeNull();
     });
 
-    it('publica bits en /dashboard/bits', () => {
+    it('publica bits/follows/subs/raids/extendable en paths limpios', () => {
         expect(dashboardTabPath('bitsRoulette')).toBe(`${BASE}/bits`);
-        expect(dashboardTabPath('alertFollow')).toBe(`${BASE}/alerts/follow`);
-        expect(dashboardTabPath('alertSub')).toBe(`${BASE}/alerts/subscribe`);
-        expect(dashboardTabPath('alertRaid')).toBe(`${BASE}/alerts/raid`);
+        expect(dashboardTabPath('alertFollow')).toBe(`${BASE}/follows`);
+        expect(dashboardTabPath('alertSub')).toBe(`${BASE}/subs`);
+        expect(dashboardTabPath('alertRaid')).toBe(`${BASE}/raids`);
+        expect(dashboardTabPath('timers')).toBe(`${BASE}/extendable`);
         expect(dashboardTabPath('home')).toBe(BASE);
         expect(dashboardTabPath('clips')).toBe(`${BASE}/clips`);
     });

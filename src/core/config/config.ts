@@ -41,6 +41,20 @@ export const API_ENDPOINTS = {
     ALERTS_BITS_ROULETTE_TEST: `${API_BASE}/alerts/bits-roulette/test-spin/`,
     ALERTS_BITS_ROULETTE_ANNOUNCE: `${API_BASE}/alerts/bits-roulette/announce/`,
     eventAlert: (kind: 'follow' | 'subscribe' | 'raid') => `${API_BASE}/alerts/event/${kind}/`,
+    ALERTS_FOLLOW_TEST: `${API_BASE}/alerts/event/follow/test/`,
+    ALERTS_FOLLOW_ANNOUNCE: `${API_BASE}/alerts/event/follow/announce/`,
+    ALERTS_SUBSCRIBE_TEST: `${API_BASE}/alerts/event/subscribe/test/`,
+    ALERTS_SUBSCRIBE_ANNOUNCE: `${API_BASE}/alerts/event/subscribe/announce/`,
+    ALERTS_RAID_TEST: `${API_BASE}/alerts/event/raid/test/`,
+    ALERTS_RAID_ANNOUNCE: `${API_BASE}/alerts/event/raid/announce/`,
+    TIMERS: `${API_BASE}/timers/`,
+    TIMERS_EMOTES: `${API_BASE}/timers/emotes/`,
+    TIMERS_ENABLED: `${API_BASE}/timers/enabled/`,
+    TIMERS_CONFIG: `${API_BASE}/timers/config/`,
+    TIMERS_START: `${API_BASE}/timers/start/`,
+    TIMERS_PAUSE: `${API_BASE}/timers/pause/`,
+    TIMERS_RESET: `${API_BASE}/timers/reset/`,
+    TIMERS_ADD_TIME: `${API_BASE}/timers/add-time/`,
     EXPORT_CHECK: `${API_BASE}/dashboard/export-check/`,
     EXPORT_COMPLETE: `${API_BASE}/dashboard/export-complete/`,
     REVEAL_API_KEY: `${API_BASE}/dashboard/reveal-api-key/`,
@@ -102,6 +116,7 @@ export type DashboardTab =
     | 'alertFollow'
     | 'alertSub'
     | 'alertRaid'
+    | 'timers'
     | 'settings';
 
 export interface Session {

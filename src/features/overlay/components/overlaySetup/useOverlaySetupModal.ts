@@ -16,6 +16,14 @@ import {
 } from '@/features/overlay/lib/overlayAppearance';
 import { appendBitsRouletteParams } from '@/features/alerts/lib/bitsRouletteUrl';
 import { readBitsRoulettePrefs } from '@/features/alerts/lib/bitsRoulettePrefs';
+import { appendFollowAlertParams } from '@/features/alerts/lib/followAlertUrl';
+import { readFollowAlertPrefs } from '@/features/alerts/lib/followAlertPrefs';
+import { appendSubscribeAlertParams } from '@/features/alerts/lib/subscribeAlertUrl';
+import { readSubscribeAlertPrefs } from '@/features/alerts/lib/subscribeAlertPrefs';
+import { appendRaidAlertParams } from '@/features/alerts/lib/raidAlertUrl';
+import { readRaidAlertPrefs } from '@/features/alerts/lib/raidAlertPrefs';
+import { appendTimersOverlayParams } from '@/features/tools/timers/lib/timersOverlayUrl';
+import { readTimersOverlayPrefs } from '@/features/tools/timers/lib/timersOverlayPrefs';
 import { copyText } from '@/core/utils/clipboard';
 import {
     overlayColorPrefKey,
@@ -46,10 +54,19 @@ export function useOverlaySetupModal(open: boolean, tool: OverlayTool) {
         readObsScale(tool, session.userId)
     );
     const [bitsMode, setBitsMode] = useState(() => readBitsRoulettePrefs(session.userId).reactionMode);
+    const [followMode, setFollowMode] = useState(() => {
+        if (tool === 'subscribe-alert') {
+            return readSubscribeAlertPrefs(session.userId).reactionMode;
+        }
+        if (tool === 'raid-alert') {
+            return readRaidAlertPrefs(session.userId).reactionMode;
+        }
+        return readFollowAlertPrefs(session.userId).reactionMode;
+    });
 
     const guide = useMemo(
-        () => getOverlayPlatformGuide(tool, platform, gT, obsScale, bitsMode),
-        [tool, platform, gT, obsScale, bitsMode]
+        () => getOverlayPlatformGuide(tool, platform, gT, obsScale, bitsMode, followMode),
+        [tool, platform, gT, obsScale, bitsMode, followMode]
     );
     const toolLabel = gT.tools[tool] ?? tool;
 
@@ -60,6 +77,18 @@ export function useOverlaySetupModal(open: boolean, tool: OverlayTool) {
             let url = appendOverlayAppearanceParams(base, { color, scale });
             if (tool === 'bits-roulette') {
                 url = appendBitsRouletteParams(url, readBitsRoulettePrefs(session.userId));
+            }
+            if (tool === 'follow-alert') {
+                url = appendFollowAlertParams(url, readFollowAlertPrefs(session.userId));
+            }
+            if (tool === 'subscribe-alert') {
+                url = appendSubscribeAlertParams(url, readSubscribeAlertPrefs(session.userId));
+            }
+            if (tool === 'raid-alert') {
+                url = appendRaidAlertParams(url, readRaidAlertPrefs(session.userId));
+            }
+            if (tool === 'timers') {
+                url = appendTimersOverlayParams(url, readTimersOverlayPrefs(session.userId));
             }
             return url;
         },
@@ -102,6 +131,13 @@ export function useOverlaySetupModal(open: boolean, tool: OverlayTool) {
         setCopied(false);
         setObsScale(readObsScale(tool, session.userId));
         setBitsMode(readBitsRoulettePrefs(session.userId).reactionMode);
+        setFollowMode(
+            tool === 'subscribe-alert'
+                ? readSubscribeAlertPrefs(session.userId).reactionMode
+                : tool === 'raid-alert'
+                  ? readRaidAlertPrefs(session.userId).reactionMode
+                  : readFollowAlertPrefs(session.userId).reactionMode
+        );
         void loadUrl();
         // Solo al abrir el modal.
         // eslint-disable-next-line react-hooks/exhaustive-deps -- open/tool gate

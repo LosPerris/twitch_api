@@ -3,7 +3,7 @@ export const overlay = {
 overlay: {
         button: {
             title: 'Abrir guia do overlay',
-            aria: 'Configurar overlay',
+            aria: 'Abrir guia do overlay',
             label: 'Overlay'
         },
         badge: {
@@ -13,57 +13,59 @@ overlay: {
             unauthorized: 'Link inválido'
         },
         setupModal: {
-            titlePrefix: 'Overlay —',
-            description:
-                'Copie a URL da fonte e siga o guia do OBS ou Streamlabs. Cor e tamanho são definidos no painel da ferramenta.',
+            titlePrefix: 'Overlay ·',
+            description: 'Cole esta URL como Browser Source no OBS ou Streamlabs.',
+            sizeCaption: 'Medidas',
             warning: 'A URL contém seu token secreto.',
-            warningBold: 'Não a compartilhe publicamente.',
+            warningBold: 'Não a compartilhe.',
             generating: 'Gerando link…',
             copying: 'Copiando…',
-            copied: 'Copiado para a Área de Transferência!',
-            copySrc: 'Copiar URL da Fonte',
+            copied: 'Copiado!',
+            copySrc: 'Copiar URL',
             generateError: 'Não foi possível gerar a URL do overlay',
             copySuccess: 'URL do overlay copiada',
             copyError: 'Não foi possível copiar a URL'
         },
         guide: {
-            obsTitle: 'Configuração no OBS',
+            obsTitle: 'Passos no OBS',
             obsSteps: {
                 sourceTitle: 'Nova fonte',
                 sourceDetail: 'Fontes → Fonte de Navegador.',
                 urlTitle: 'Colar URL',
-                urlDetail:
-                    'Copie a URL do botão abaixo e cole no OBS (inclui cor e tamanho do painel).',
+                urlDetail: 'Copie com o botão abaixo e cole na fonte.',
                 sizeTitle: 'Largura e altura',
                 sizeDetail: (size: string): string =>
-                    `Defina exatamente ${size}, fundo transparente. Se mudar o tamanho no painel, use estas medidas.`,
+                    `Exatamente ${size}, fundo transparente.`,
                 refreshTitle: 'Ao ativar cena',
                 refreshDetail:
-                    'Marque "Atualizar navegador quando a cena ficar ativa". Se ficar em branco ao voltar, tente "Desligar fonte quando não estiver visível".'
+                    'Marque “Atualizar navegador quando a cena ficar ativa”.'
             },
             obsNote:
-                'Cor e tamanho se escolhem em Configurar overlay no painel. O overlay só exibe; para iniciar, girar ou resetar, use o painel.',
-            slTitle: 'Configuração no Streamlabs',
+                'Cor e tamanho se escolhem em Aparência no painel. O overlay só exibe; controle pelo painel.',
+            slTitle: 'Passos no Streamlabs',
             slSteps: {
                 sourceTitle: 'Nova fonte',
                 sourceDetail: 'Fontes → Widget Personalizado ou Fonte de Navegador.',
                 urlTitle: 'Colar URL',
-                urlDetail:
-                    'Copie a URL do botão abaixo e cole no Streamlabs (inclui cor e tamanho do painel).',
+                urlDetail: 'Copie com o botão abaixo e cole na fonte.',
                 sizeTitle: 'Largura e altura',
                 sizeDetail: (size: string): string =>
-                    `Defina exatamente ${size}, sem cor de fundo. Se mudar o tamanho no painel, use estas medidas.`,
+                    `Exatamente ${size}, sem cor de fundo.`,
                 refreshTitle: 'Ao mostrar cena',
                 refreshDetail: 'Ative a atualização automática se seu plano permitir.'
             },
             slNote:
-                'Cor e tamanho se escolhem em Configurar overlay no painel. Se a fonte ficar preta, verifique medidas, fundo transparente e atualização ao mostrar cena.',
+                'Cor e tamanho se escolhem em Aparência no painel. Se ficar preto, confira medidas e fundo transparente.',
             tools: {
                 trends: 'Tendências',
                 roulette: 'Roleta',
                 questions: 'Perguntas',
                 'bits-roulette': 'Bits',
-                shoutout: 'Shoutout'
+                shoutout: 'Shoutout',
+                'follow-alert': 'Follows',
+                'subscribe-alert': 'Subs',
+                'raid-alert': 'Raids',
+                timers: 'Extensível'
             },
             sizes: {
                 trends: (w: number, h: number): string =>
@@ -72,7 +74,11 @@ overlay: {
                 questions: (w: number, h: number): string =>
                     `${w} × ${h} px (pergunta atual; largura total se preferir)`,
                 'bits-roulette': (w: number, h: number): string => `${w} × ${h} px`,
-                shoutout: (w: number, h: number): string => `${w} × ${h} px`
+                shoutout: (w: number, h: number): string => `${w} × ${h} px`,
+                'follow-alert': (w: number, h: number): string => `${w} × ${h} px`,
+                'subscribe-alert': (w: number, h: number): string => `${w} × ${h} px`,
+                'raid-alert': (w: number, h: number): string => `${w} × ${h} px`,
+                timers: (w: number, h: number): string => `${w} × ${h} px`
             }
         },
         appearance: {
@@ -112,7 +118,11 @@ overlay: {
             bitsRouletteErrorTitle: 'Overlay de Roleta por bits',
             trendsErrorTitle: 'Overlay de Tendências',
             questionsErrorTitle: 'Overlay de Perguntas',
-            shoutoutErrorTitle: 'Overlay de Shoutout'
+            shoutoutErrorTitle: 'Overlay de Shoutout',
+            subscribeAlertErrorTitle: 'Overlay de assinaturas',
+            raidAlertErrorTitle: 'Overlay de raids',
+            followAlertErrorTitle: 'Overlay de Follows',
+            timersErrorTitle: 'Overlay de Extensível'
         }
     }
 };

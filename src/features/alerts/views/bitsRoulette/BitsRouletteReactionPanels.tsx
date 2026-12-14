@@ -11,6 +11,8 @@ import {
     isValidBitsImageUrl
 } from '@/features/alerts/lib/bitsRouletteUrl';
 import { toolConfigInput } from '@/core/utils/tw';
+import { ChatEmoteInsertButton } from '@/features/alerts/components/ChatEmotePicker';
+import { TemplateVarPicker } from '@/features/alerts/components/TemplateVarPicker';
 import type { useBitsRouletteView } from '@/features/alerts/views/bitsRoulette/useBitsRouletteView';
 
 type BitsRouletteViewState = ReturnType<typeof useBitsRouletteView>;
@@ -160,19 +162,11 @@ function MessagePanel({
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-1">
-                <span className="text-[0.65rem] text-text-muted">{aT.messageTemplateVars}</span>
-                {(['{name}', '{bits}'] as const).map((token) => (
-                    <button
-                        key={token}
-                        type="button"
-                        onClick={() => insertMessageVar(token)}
-                        title={aT.messageTemplateInsertVar.replace('{var}', token)}
-                        aria-label={aT.messageTemplateInsertVar.replace('{var}', token)}
-                        className="rounded border border-primary/30 bg-primary/15 px-1.5 py-0.5 font-mono text-[0.7rem] font-medium text-brand-text transition-colors hover:border-primary/50 hover:bg-primary/25"
-                    >
-                        {token}
-                    </button>
-                ))}
+                <TemplateVarPicker
+                    tokens={['{name}', '{user}', '{bits}']}
+                    onInsert={insertMessageVar}
+                />
+                <ChatEmoteInsertButton onInsert={(emote) => insertMessageVar(emote.name)} />
             </div>
 
             <ul className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-lg border border-border-subtle bg-bg-secondary p-1 [scrollbar-width:thin]">
@@ -262,6 +256,7 @@ function ImagePanel({
     imageUrlError
 }: ImagePanelProps) {
     const filled = imageUrls.filter((u) => u.trim()).length;
+    const [focusedImage, setFocusedImage] = useState(0);
 
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-1.5">
@@ -284,6 +279,12 @@ function ImagePanel({
                     <Plus className="size-3.5" aria-hidden />
                     {aT.addImageUrl}
                 </button>
+                <ChatEmoteInsertButton
+                    onInsert={(emote) => {
+                        const index = Math.min(focusedImage, Math.max(0, imageUrls.length - 1));
+                        onImageUrlChange(index, emote.url);
+                    }}
+                />
             </div>
 
             <ul className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-lg border border-border-subtle bg-bg-secondary p-1 [scrollbar-width:thin]">
@@ -300,6 +301,7 @@ function ImagePanel({
                             type="url"
                             value={url}
                             maxLength={BITS_IMAGE_URL_MAX}
+                            onFocus={() => setFocusedImage(index)}
                             onChange={(e) => onImageUrlChange(index, e.target.value)}
                             placeholder={aT.imageUrlPlaceholder}
                             aria-label={`${aT.imageUrlsTitle} ${index + 1}`}

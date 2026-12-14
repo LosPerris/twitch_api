@@ -14,6 +14,7 @@ import {
 import { safeOverlayUrlColor } from '@/features/overlay/lib/overlayAppearance';
 import { resolveWheelPalette } from '@/features/tools/roulette/lib/wheelUtils';
 import type { BitsRoundPhase } from '@/features/overlay/apps/bitsRoulette/bitsRouletteOverlayHelpers';
+import { alertFrameBoxStyle, alertTextChromeStyle } from '@/features/alerts/lib/alertChrome';
 import { OverlayAppearanceRoot } from '@/features/overlay/components/OverlayAppearanceRoot';
 import { OverlayConnectionBanners } from '@/features/overlay/components/OverlayConnectionBanners';
 
@@ -56,7 +57,8 @@ export function BitsRouletteReactionView({
     const fontFamily = normalizeBitsFontFamily(urlConfig.fontFamily);
     const textStyle = {
         ...bitsFontFamilyStyle(fontFamily),
-        ...bitsFontSizeStyle(fontSize)
+        ...bitsFontSizeStyle(fontSize),
+        ...alertTextChromeStyle(urlConfig)
     };
 
     return (
@@ -84,21 +86,15 @@ export function BitsRouletteReactionView({
                 >
                     {urlConfig.reactionMode === 'message' ? (
                         <div
-                            className="w-[min(100vw-2rem,32rem)] rounded-xl border px-5 py-4 text-center"
+                            className="w-[min(100vw-2rem,32rem)] text-center"
                             role="status"
-                            style={{
-                                borderColor: bannerPalette.borderRgba,
-                                backgroundColor:
-                                    urlConfig.cardStyle === 'solid'
-                                        ? `color-mix(in srgb, ${bannerPalette.primaryHex} 38%, #0a0a0f 62%)`
-                                        : bannerPalette.glowRgba
-                                              .replace('0.45', '0.14')
-                                              .replace('0.4', '0.14'),
-                                boxShadow:
-                                    urlConfig.cardStyle === 'solid'
-                                        ? `0 8px 24px color-mix(in srgb, ${bannerPalette.primaryHex} 26%, transparent)`
-                                        : undefined
-                            }}
+                            style={alertFrameBoxStyle(
+                                urlConfig,
+                                bannerPalette.borderRgba,
+                                urlConfig.cardStyle === 'solid'
+                                    ? `color-mix(in srgb, ${bannerPalette.primaryHex} 38%, #0a0a0f 62%)`
+                                    : bannerPalette.glowRgba.replace('0.45', '0.14').replace('0.4', '0.14')
+                            )}
                         >
                             <p className="leading-snug text-white" style={textStyle}>
                                 {messageParts.map((part, i) =>

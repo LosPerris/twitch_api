@@ -93,6 +93,33 @@ describe('overlayScopeGuard', () => {
         expect(jsonError).not.toHaveBeenCalled();
     });
 
+    it('allows overlay POST to announce a follow', () => {
+        const req = mockReq('POST', '/api/alerts/event/follow/announce');
+        const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'follow-alert' });
+        const next = jest.fn() as NextFunction;
+
+        overlayScopeGuard(req, res, next);
+
+        expect(next).toHaveBeenCalled();
+        expect(jsonError).not.toHaveBeenCalled();
+    });
+
+    it('blocks follow announce when overlay tool is not follow-alert', () => {
+        const req = mockReq('POST', '/api/alerts/event/follow/announce');
+        const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'bits-roulette' });
+        const next = jest.fn() as NextFunction;
+
+        overlayScopeGuard(req, res, next);
+
+        expect(next).not.toHaveBeenCalled();
+        expect(jsonError).toHaveBeenCalledWith(
+            res,
+            403,
+            expect.stringContaining('overlay'),
+            expect.objectContaining({ code: 'OVERLAY_READ_ONLY' })
+        );
+    });
+
     it('blocks announce when overlay tool is not bits-roulette', () => {
         const req = mockReq('POST', '/api/alerts/bits-roulette/announce');
         const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'roulette' });
@@ -112,6 +139,76 @@ describe('overlayScopeGuard', () => {
     it('blocks overlay POST to other alert routes', () => {
         const req = mockReq('POST', '/api/alerts/bits-roulette/test-spin');
         const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'bits-roulette' });
+        const next = jest.fn() as NextFunction;
+
+        overlayScopeGuard(req, res, next);
+
+        expect(next).not.toHaveBeenCalled();
+        expect(jsonError).toHaveBeenCalledWith(
+            res,
+            403,
+            expect.stringContaining('overlay'),
+            expect.objectContaining({ code: 'OVERLAY_READ_ONLY' })
+        );
+    });
+
+    it('blocks overlay POST to follow test endpoint', () => {
+        const req = mockReq('POST', '/api/alerts/event/follow/test');
+        const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'follow-alert' });
+        const next = jest.fn() as NextFunction;
+
+        overlayScopeGuard(req, res, next);
+
+        expect(next).not.toHaveBeenCalled();
+        expect(jsonError).toHaveBeenCalledWith(
+            res,
+            403,
+            expect.stringContaining('overlay'),
+            expect.objectContaining({ code: 'OVERLAY_READ_ONLY' })
+        );
+    });
+
+    it('allows overlay POST to announce a subscribe', () => {
+        const req = mockReq('POST', '/api/alerts/event/subscribe/announce');
+        const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'subscribe-alert' });
+        const next = jest.fn() as NextFunction;
+
+        overlayScopeGuard(req, res, next);
+
+        expect(next).toHaveBeenCalled();
+        expect(jsonError).not.toHaveBeenCalled();
+    });
+
+    it('allows overlay POST to announce a raid', () => {
+        const req = mockReq('POST', '/api/alerts/event/raid/announce');
+        const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'raid-alert' });
+        const next = jest.fn() as NextFunction;
+
+        overlayScopeGuard(req, res, next);
+
+        expect(next).toHaveBeenCalled();
+        expect(jsonError).not.toHaveBeenCalled();
+    });
+
+    it('blocks subscribe announce when overlay tool mismatches', () => {
+        const req = mockReq('POST', '/api/alerts/event/subscribe/announce');
+        const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'raid-alert' });
+        const next = jest.fn() as NextFunction;
+
+        overlayScopeGuard(req, res, next);
+
+        expect(next).not.toHaveBeenCalled();
+        expect(jsonError).toHaveBeenCalledWith(
+            res,
+            403,
+            expect.stringContaining('overlay'),
+            expect.objectContaining({ code: 'OVERLAY_READ_ONLY' })
+        );
+    });
+
+    it('blocks overlay POST to subscribe test endpoint', () => {
+        const req = mockReq('POST', '/api/alerts/event/subscribe/test');
+        const res = mockRes({ isOverlayReadRequest: true, overlayTool: 'subscribe-alert' });
         const next = jest.fn() as NextFunction;
 
         overlayScopeGuard(req, res, next);

@@ -97,6 +97,10 @@ const DASHBOARD_TAB_SLUGS = new Set([
     'questions',
     'reports',
     'bitsRoulette',
+    'bits',
+    'follows',
+    'subs',
+    'raids',
     'alertFollow',
     'alertSub',
     'alertRaid',
@@ -195,7 +199,7 @@ export default defineConfig({
     integrations: [
         starlight({
             title: 'LosPerris API',
-            tagline: 'Documentación de la API para streamers de Twitch',
+            description: 'Documentación de la API para streamers de Twitch',
             favicon: '/img/logo.svg',
             disable404Route: true,
             defaultLocale: 'root',

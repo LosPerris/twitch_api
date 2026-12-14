@@ -11,9 +11,16 @@ import { eventsubTypeToKind } from './eventAlert.logic';
 import {
     handleFollowNotification,
     handleRaidNotification,
+    handleResubscribeNotification,
+    handleSubscribeGiftNotification,
     handleSubscribeNotification
 } from './eventAlert.service';
 import { revokeEventAlertSubscription } from './eventAlert.store';
+import {
+    applyTimerFromCheer,
+    applyTimerFromGift,
+    applyTimerFromSub
+} from '../timers/timers.service';
 
 type TwitchHeaders = {
     id?: string;
@@ -198,6 +205,11 @@ export async function twitchEventSubWebhook(req: Request, res: Response) {
                     bits,
                     userName: event.user_name || event.user_login
                 });
+                await applyTimerFromCheer({
+                    broadcasterUserId,
+                    bits,
+                    userName: event.user_name || event.user_login
+                });
             } catch (err) {
                 logger.error('channel.cheer handler', err);
                 await cacheDel(dedupKey(headers.id));
@@ -210,16 +222,24 @@ export async function twitchEventSubWebhook(req: Request, res: Response) {
     if (subType === 'channel.follow') {
         const event = (body.event || {}) as {
             broadcaster_user_id?: string;
+            user_id?: string;
             user_name?: string;
             user_login?: string;
+            followed_at?: string;
         };
         const broadcasterUserId = String(event.broadcaster_user_id || '');
         if (broadcasterUserId) {
             try {
+                const followedAtMs = event.followed_at
+                    ? Date.parse(event.followed_at)
+                    : NaN;
                 await handleFollowNotification({
                     messageId: headers.id,
                     broadcasterUserId,
-                    userName: event.user_name || event.user_login
+                    userId: event.user_id,
+                    userName: event.user_name || event.user_login,
+                    userLogin: event.user_login || event.user_name,
+                    at: Number.isFinite(followedAtMs) ? followedAtMs : Date.now()
                 });
             } catch (err) {
                 logger.error('channel.follow handler', err);
@@ -233,9 +253,11 @@ export async function twitchEventSubWebhook(req: Request, res: Response) {
     if (subType === 'channel.subscribe') {
         const event = (body.event || {}) as {
             broadcaster_user_id?: string;
+            user_id?: string;
             user_name?: string;
             user_login?: string;
             tier?: string;
+            is_gift?: boolean;
         };
         const broadcasterUserId = String(event.broadcaster_user_id || '');
         if (broadcasterUserId) {
@@ -244,10 +266,108 @@ export async function twitchEventSubWebhook(req: Request, res: Response) {
                     messageId: headers.id,
                     broadcasterUserId,
                     userName: event.user_name || event.user_login,
-                    tier: event.tier
+                    userLogin: event.user_login || event.user_name,
+                    userId: event.user_id,
+                    tier: event.tier,
+                    isGift: Boolean(event.is_gift)
                 });
+                if (!event.is_gift) {
+                    await applyTimerFromSub({
+                        broadcasterUserId,
+                        tier: event.tier,
+                        userName: event.user_name || event.user_login,
+                        kind: 'sub'
+                    });
+                }
             } catch (err) {
                 logger.error('channel.subscribe handler', err);
+                await cacheDel(dedupKey(headers.id));
+                devSeen.delete(headers.id);
+                return res.status(500).end();
+            }
+        }
+    }
+
+    if (subType === 'channel.subscription.message') {
+        const event = (body.event || {}) as {
+            broadcaster_user_id?: string;
+            user_id?: string;
+            user_name?: string;
+            user_login?: string;
+            tier?: string;
+            cumulative_months?: number;
+            streak_months?: number | null;
+            duration_months?: number;
+            message?: { text?: string };
+        };
+        const broadcasterUserId = String(event.broadcaster_user_id || '');
+        if (broadcasterUserId) {
+            try {
+                await handleResubscribeNotification({
+                    messageId: headers.id,
+                    broadcasterUserId,
+                    userName: event.user_name || event.user_login,
+                    userLogin: event.user_login || event.user_name,
+                    userId: event.user_id,
+                    tier: event.tier,
+                    months: Number(event.cumulative_months) || undefined,
+                    streak:
+                        event.streak_months == null ? null : Number(event.streak_months) || null,
+                    duration: Number(event.duration_months) || undefined,
+                    message: event.message?.text
+                });
+                await applyTimerFromSub({
+                    broadcasterUserId,
+                    tier: event.tier,
+                    userName: event.user_name || event.user_login,
+                    kind: 'resub'
+                });
+            } catch (err) {
+                logger.error('channel.subscription.message handler', err);
+                await cacheDel(dedupKey(headers.id));
+                devSeen.delete(headers.id);
+                return res.status(500).end();
+            }
+        }
+    }
+
+    if (subType === 'channel.subscription.gift') {
+        const event = (body.event || {}) as {
+            broadcaster_user_id?: string;
+            user_id?: string;
+            user_name?: string;
+            user_login?: string;
+            tier?: string;
+            total?: number;
+            cumulative_total?: number | null;
+            is_anonymous?: boolean;
+        };
+        const broadcasterUserId = String(event.broadcaster_user_id || '');
+        if (broadcasterUserId) {
+            try {
+                await handleSubscribeGiftNotification({
+                    messageId: headers.id,
+                    broadcasterUserId,
+                    userName: event.user_name || event.user_login,
+                    userLogin: event.user_login || event.user_name,
+                    userId: event.user_id,
+                    tier: event.tier,
+                    gifts: Number(event.total) || undefined,
+                    cumulativeGifts:
+                        event.cumulative_total == null
+                            ? null
+                            : Number(event.cumulative_total) || null,
+                    isAnonymous: Boolean(event.is_anonymous)
+                });
+                await applyTimerFromGift({
+                    broadcasterUserId,
+                    gifts: Number(event.total) || 0,
+                    userName: event.is_anonymous
+                        ? undefined
+                        : event.user_name || event.user_login
+                });
+            } catch (err) {
+                logger.error('channel.subscription.gift handler', err);
                 await cacheDel(dedupKey(headers.id));
                 devSeen.delete(headers.id);
                 return res.status(500).end();
@@ -258,6 +378,7 @@ export async function twitchEventSubWebhook(req: Request, res: Response) {
     if (subType === 'channel.raid') {
         const event = (body.event || {}) as {
             to_broadcaster_user_id?: string;
+            from_broadcaster_user_id?: string;
             from_broadcaster_user_name?: string;
             from_broadcaster_user_login?: string;
             viewers?: number;
@@ -270,6 +391,8 @@ export async function twitchEventSubWebhook(req: Request, res: Response) {
                     messageId: headers.id,
                     broadcasterUserId,
                     userName: event.from_broadcaster_user_name || event.from_broadcaster_user_login,
+                    userLogin: event.from_broadcaster_user_login || event.from_broadcaster_user_name,
+                    userId: event.from_broadcaster_user_id,
                     viewers
                 });
             } catch (err) {

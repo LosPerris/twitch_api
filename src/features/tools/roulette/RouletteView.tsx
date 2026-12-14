@@ -1,10 +1,10 @@
-import { Dices, History, Loader2, MessageSquare, Pause, Play, RotateCcw, RotateCw, Settings2, Trash2, Users } from 'lucide-react';
+import { Dices, History, Loader2, MessageSquare, Pause, Play, RotateCcw, RotateCw, Trash2, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useRouletteController } from '@/features/tools/roulette/hooks/useRouletteController';
 import { RouletteWheelDisplay } from '@/features/tools/roulette/RouletteWheelDisplay';
 import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayConnectionBadge';
-import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
+import { OverlayHeaderActions } from '@/features/overlay/components/OverlayHeaderActions';
 import { UpdateTwitchPermissionsCallout } from '@/features/dashboard/components/UpdateTwitchPermissions';
 import { useOverlayPublish } from '@/features/overlay/hooks/useOverlayPublish';
 import {
@@ -112,17 +112,12 @@ export function RouletteView({ active = true }: { active?: boolean }) {
                     <>
                         <OverlayConnectionBadge tool="roulette" active={active} compact />
                         <span className={toolHeaderDivider} aria-hidden />
-                        <OverlayUrlButton tool="roulette" compact />
-                        <button
-                            type="button"
-                            onClick={() => setConfigOpen(true)}
-                            title={cT.openConfig}
-                            aria-label={cT.openConfig}
-                            className={toolHeaderIconBtn}
-                        >
-                            <Settings2 className="size-4" />
-                        </button>
-                        <InfoTooltip text={rlT.infoTooltip} />
+                        <OverlayHeaderActions
+                            tool="roulette"
+                            configLabel={cT.openConfig}
+                            onOpenConfig={() => setConfigOpen(true)}
+                            trailing={<InfoTooltip text={rlT.infoTooltip} />}
+                        />
                     </>
                 }
                 config={

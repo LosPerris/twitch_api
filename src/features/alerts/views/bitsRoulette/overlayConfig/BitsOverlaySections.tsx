@@ -18,15 +18,16 @@ import {
     type BitsFontSize,
     type BitsImagePickMode,
     type BitsLayoutAlign,
-    type BitsRouletteUrlConfig,
-    type BitsWinnerCardStyle
+    type BitsRouletteUrlConfig
 } from '@/features/alerts/lib/bitsRouletteUrl';
 import {
     BITS_CONFETTI_SOUND_IDS,
     normalizeConfettiSound,
     playBitsConfettiSound
 } from '@/features/alerts/lib/bitsConfettiSound';
+import { AlertFrameFields, AlertTextChromeFields } from '@/features/alerts/components/AlertFrameFields';
 import { toolConfigInput } from '@/core/utils/tw';
+import { TemplateVarPicker } from '@/features/alerts/components/TemplateVarPicker';
 import { SelectField } from '@/shared/ui/SelectField';
 import { SegmentToggle } from '@/shared/ui/SegmentToggle';
 import { FlagToggle } from '@/shared/ui/FlagToggle';
@@ -86,21 +87,12 @@ export function BitsOverlayBannerSection({
                             className={`${toolConfigInput} mt-1`}
                         />
                     </label>
-                    <small className="flex flex-wrap items-center gap-x-1 gap-y-1 text-[0.6875rem] leading-snug text-text-muted">
-                        <strong className="text-text-main">{bitsT.spinBannerVars}</strong>
-                        {(['{name}', '{bits}'] as const).map((token) => (
-                            <button
-                                key={token}
-                                type="button"
-                                onClick={() => onInsertSpinBannerVar(token)}
-                                title={bitsT.spinBannerInsertVar.replace('{var}', token)}
-                                aria-label={bitsT.spinBannerInsertVar.replace('{var}', token)}
-                                className="rounded border border-primary/30 bg-primary/15 px-1.5 py-0.5 font-mono text-[0.75rem] font-medium text-brand-text transition-colors hover:border-primary/50 hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
-                            >
-                                {token}
-                            </button>
-                        ))}
-                    </small>
+                    <div className="flex flex-wrap items-center gap-1">
+                        <TemplateVarPicker
+                            tokens={['{name}', '{user}', '{bits}']}
+                            onInsert={onInsertSpinBannerVar}
+                        />
+                    </div>
                 </div>
             ) : null}
         </div>
@@ -208,6 +200,7 @@ export function BitsOverlayTextSection({
                     {bitsT.fontFamilyHint}
                 </span>
             </label>
+            <AlertTextChromeFields chrome={bitsConfig} labels={bitsT} onChange={onBitsUpdate} />
         </div>
     );
 }
@@ -254,25 +247,7 @@ export function BitsOverlayCardSection({
     return (
         <div className="space-y-3">
             {showCardStyle ? (
-                <label className="block text-[0.7rem] text-text-muted">
-                    {bitsT.cardStyle}
-                    <div className="mt-1">
-                        <SelectField
-                            value={bitsConfig.cardStyle}
-                            onChange={(e) =>
-                                onBitsUpdate({
-                                    cardStyle: e.target.value as BitsWinnerCardStyle
-                                })
-                            }
-                            aria-label={bitsT.cardStyle}
-                            className="!w-full !max-w-none min-w-0"
-                            options={[
-                                { value: 'glass', label: bitsT.cardGlass },
-                                { value: 'solid', label: bitsT.cardSolid }
-                            ]}
-                        />
-                    </div>
-                </label>
+                <AlertFrameFields chrome={bitsConfig} labels={bitsT} onChange={onBitsUpdate} />
             ) : null}
             <FlagToggle
                 label={bitsT.showDonor}

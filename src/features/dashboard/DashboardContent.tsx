@@ -68,6 +68,9 @@ const BitsRouletteView = lazy(() =>
 const EventAlertView = lazy(() =>
     import('@/features/alerts/views/EventAlertView').then((m) => ({ default: m.EventAlertView }))
 );
+const TimersView = lazy(() =>
+    import('@/features/tools/timers/TimersView').then((m) => ({ default: m.TimersView }))
+);
 
 interface DashboardContentProps {
     tab: DashboardTab;
@@ -88,6 +91,7 @@ function TabFallback({ tab }: { tab: DashboardTab }) {
     if (tab === 'clips') return <ClipsViewSkeleton />;
     if (tab === 'home') return <HomeViewSkeleton />;
     if (tab === 'bitsRoulette') return <BitsRouletteSkeleton />;
+    if (tab === 'timers') return <BitsRouletteSkeleton />;
     if (tab === 'alertFollow' || tab === 'alertSub' || tab === 'alertRaid') {
         return <BitsRouletteSkeleton />;
     }
@@ -138,6 +142,8 @@ function renderTabPanel(tab: DashboardTab, { active, onNavigate }: TabPanelProps
             return <EventAlertView kind="subscribe" active={active} />;
         case 'alertRaid':
             return <EventAlertView kind="raid" active={active} />;
+        case 'timers':
+            return <TimersView active={active} />;
         default:
             return null;
     }
@@ -152,7 +158,9 @@ export function DashboardContent({ tab, onNavigate }: DashboardContentProps) {
         <>
             {Array.from(mountedTabs).map((panelTab) => {
                 const isActive = panelTab === tab;
-                const errorTitle = `${t.common.tabError} «${panelTab}»`;
+                const tabLabel =
+                    t.sidebar.items[panelTab as keyof typeof t.sidebar.items] || panelTab;
+                const errorTitle = `${t.common.tabError} «${tabLabel}»`;
                 return (
                     <div
                         key={panelTab}

@@ -8,31 +8,42 @@ export function normalizeSpinBanner(raw: unknown): string {
     return text;
 }
 
+export type SpinBannerVarKey = 'name' | 'user' | 'bits';
+
 export type SpinBannerPart =
     | { type: 'text'; value: string }
-    | { type: 'var'; key: 'name' | 'bits'; value: string };
+    | { type: 'var'; key: SpinBannerVarKey; value: string };
 
 export function parseSpinBannerParts(
     template: string,
     name: string,
-    bits: number
+    bits: number,
+    user?: string
 ): SpinBannerPart[] {
     const safeName = (name || '').trim().slice(0, 25) || '???';
+    const safeUser =
+        (user || name || '').trim().toLowerCase().slice(0, 25) || '???';
     const safeBits = Number.isFinite(bits) && bits > 0 ? String(Math.floor(bits)) : '?';
+    const values: Record<SpinBannerVarKey, string> = {
+        name: safeName,
+        user: safeUser,
+        bits: safeBits
+    };
     const tpl = normalizeSpinBanner(template);
     const parts: SpinBannerPart[] = [];
-    const re = /\{(name|bits)\}/gi;
+    const re = /\{(name|user|login|bits)\}/gi;
     let last = 0;
     let match: RegExpExecArray | null;
     while ((match = re.exec(tpl)) !== null) {
         if (match.index > last) {
             parts.push({ type: 'text', value: tpl.slice(last, match.index) });
         }
-        const key = match[1].toLowerCase() as 'name' | 'bits';
+        const rawKey = match[1]!.toLowerCase();
+        const key: SpinBannerVarKey = rawKey === 'login' ? 'user' : (rawKey as SpinBannerVarKey);
         parts.push({
             type: 'var',
             key,
-            value: key === 'name' ? safeName : safeBits,
+            value: values[key]
         });
         last = match.index + match[0].length;
     }
@@ -48,9 +59,10 @@ export function parseSpinBannerParts(
 export function formatSpinBanner(
     template: string,
     name: string,
-    bits: number
+    bits: number,
+    user?: string
 ): string {
-    return parseSpinBannerParts(template, name, bits)
+    return parseSpinBannerParts(template, name, bits, user)
         .map((part) => part.value)
         .join('');
 }

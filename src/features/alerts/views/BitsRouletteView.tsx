@@ -15,8 +15,8 @@ function scrollDashboardTop() {
 }
 
 export function BitsRouletteView({ active = true }: { active?: boolean }) {
-    const vm = useBitsRouletteView(active);
     const [configOpen, setConfigOpen] = useState(false);
+    const vm = useBitsRouletteView(active, !configOpen);
     const openTimerRef = useRef<number | null>(null);
 
     useEffect(() => {

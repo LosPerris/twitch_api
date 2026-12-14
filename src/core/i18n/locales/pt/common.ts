@@ -19,9 +19,10 @@ header: {
             slots: 'Caça-níqueis simples para o chat',
             questions: 'Colete e gerencie perguntas do chat',
             bitsRoulette: 'Reações quando você recebe bits',
-            alertFollow: 'Em construção — alertas de follows',
+            alertFollow: 'Mensagem ou imagem quando alguém te seguir',
             alertSub: 'Em construção — alertas de assinaturas',
             alertRaid: 'Em construção — alertas de raids',
+            timers: 'Contador extensível para subathons',
             feedback: 'Envie sugestões ou reporte bugs',
             default: 'Painel'
         },
@@ -43,6 +44,7 @@ sidebar: {
             commands: 'Comandos',
             tools: 'Ferramentas',
             alerts: 'Alertas',
+            timers: 'Timers',
             minigames: 'Minijogos',
             support: 'Suporte'
         },
@@ -61,6 +63,7 @@ sidebar: {
             alertFollow: 'Follows',
             alertSub: 'Subs',
             alertRaid: 'Raids',
+            timers: 'Extensível',
             magic8: 'Bola 8 Mágica',
             russian: 'Roleta Russa',
             duel: 'Duelo',

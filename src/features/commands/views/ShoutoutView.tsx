@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Settings2 } from 'lucide-react';
 import { API_ENDPOINTS } from '@/core/config/config';
 import { COMMAND_CONFIG } from '@/features/commands/lib/config';
 import { useCommandTestField, useCommandTestResult } from '@/features/commands/hooks/useCommandStore';
@@ -7,11 +6,11 @@ import { buildCommandTestUrl, useCommandApiTest } from '@/features/commands/hook
 import { useRequiredSession } from '@/core/session/useSession';
 import { ApiTestCard, CommandGeneratorCard, FormField } from '../components/CommandGeneratorCard';
 import { ShoutoutOverlayConfigPanel } from '../components/ShoutoutOverlayConfigPanel';
-import { fadeIn, toolHeaderDivider, toolHeaderIconBtn } from '@/core/utils/tw';
+import { fadeIn, toolHeaderDivider } from '@/core/utils/tw';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { toApiTestResult } from '../lib/viewUtils';
 import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayConnectionBadge';
-import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
+import { OverlayHeaderActions } from '@/features/overlay/components/OverlayHeaderActions';
 
 function scrollDashboardTop() {
     const el = document.querySelector<HTMLElement>('[data-dashboard-scroll]');
@@ -86,20 +85,11 @@ export function ShoutoutView() {
                         <div className="flex h-8 items-center gap-1.5">
                             <OverlayConnectionBadge tool="shoutout" active={!configOpen} compact />
                             <span className={toolHeaderDivider} aria-hidden />
-                            <OverlayUrlButton tool="shoutout" compact />
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    openConfig();
-                                }}
-                                title={overlayT.openConfig}
-                                aria-label={overlayT.openConfig}
-                                className={toolHeaderIconBtn}
-                            >
-                                <Settings2 className="size-4" />
-                            </button>
+                            <OverlayHeaderActions
+                                tool="shoutout"
+                                configLabel={overlayT.openConfig}
+                                onOpenConfig={openConfig}
+                            />
                         </div>
                     }
                 />

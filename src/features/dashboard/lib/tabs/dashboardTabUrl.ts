@@ -29,20 +29,28 @@ const VALID_TABS: ReadonlySet<DashboardTab> = new Set([
     'alertFollow',
     'alertSub',
     'alertRaid',
+    'timers',
     'settings'
 ]);
 
-/** Alertas de eventos: `/dashboard/alerts/{slug}`. */
+/** Alertas: paths limpios como Bits (`/dashboard/follows`). */
+const ALERTS_TAB_SLUG: Partial<Record<DashboardTab, string>> = {
+    alertFollow: 'follows',
+    alertSub: 'subs',
+    alertRaid: 'raids'
+};
+
 const ALERTS_TOOL_SLUGS: Record<string, DashboardTab> = {
+    follows: 'alertFollow',
+    subs: 'alertSub',
+    raids: 'alertRaid'
+};
+
+/** Rutas viejas `/dashboard/alerts/{slug}` → tab. */
+const LEGACY_ALERTS_NESTED: Record<string, DashboardTab> = {
     follow: 'alertFollow',
     subscribe: 'alertSub',
     raid: 'alertRaid'
-};
-
-const ALERTS_TAB_SLUG: Partial<Record<DashboardTab, string>> = {
-    alertFollow: 'follow',
-    alertSub: 'subscribe',
-    alertRaid: 'raid'
 };
 
 /** Pestañas antiguas → id actual. */
@@ -75,13 +83,14 @@ function isBareDashboardPath(pathname: string): boolean {
     return pathname === base || pathname === `${base}/`;
 }
 
-/** Path canónico de una pestaña. Bits vive en `/dashboard/bits`. */
+/** Path canónico de una pestaña. Bits → `/bits`; Extensible → `/extendable`. */
 export function dashboardTabPath(tab: DashboardTab): string {
     const base = getDashboardBasePath();
     if (tab === 'home') return base;
     if (tab === 'bitsRoulette') return `${base}/bits`;
+    if (tab === 'timers') return `${base}/extendable`;
     const alertsSlug = ALERTS_TAB_SLUG[tab];
-    if (alertsSlug) return `${base}/alerts/${alertsSlug}`;
+    if (alertsSlug) return `${base}/${alertsSlug}`;
     return `${base}/${tab}`;
 }
 
@@ -102,8 +111,20 @@ export function parseTabFromPathname(pathname: string): DashboardTab | null {
         return segments.length === 1 ? 'bitsRoulette' : null;
     }
 
+    if (segment === 'extendable') {
+        return segments.length === 1 ? 'timers' : null;
+    }
+
+    if (segment === 'timers') return null;
+
     if (segment === 'alerts') {
-        return ALERTS_TOOL_SLUGS[segments[1] ?? ''] ?? null;
+        // Legacy: `/dashboard/alerts/follow|subscribe|raid`
+        return LEGACY_ALERTS_NESTED[segments[1] ?? ''] ?? null;
+    }
+
+    const alertTab = ALERTS_TOOL_SLUGS[segment];
+    if (alertTab) {
+        return segments.length === 1 ? alertTab : null;
     }
 
     return resolveLegacyTab(segment);
@@ -180,7 +201,7 @@ export function setTabInUrl(
 
     if (tab === 'home') {
         url.pathname = base;
-    } else if (tab === 'bitsRoulette' || ALERTS_TAB_SLUG[tab]) {
+    } else if (tab === 'bitsRoulette' || tab === 'timers' || ALERTS_TAB_SLUG[tab]) {
         url.pathname = dashboardTabPath(tab);
     } else if (tab === 'settings') {
         const fromPath = parseSettingsTabFromLocation(url.pathname, url.search);

@@ -1,0 +1,8 @@
+---
+import OverlayLayout from '../../layouts/OverlayLayout.astro';
+import { OverlayRaidAlertRoot } from '@/features/overlay/apps/OverlayRaidAlertApp';
+---
+
+<OverlayLayout title="Alerta de raids">
+    <OverlayRaidAlertRoot client:only="react" />
+</OverlayLayout>

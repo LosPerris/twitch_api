@@ -13,12 +13,26 @@ const DEFAULT_MESSAGE: Record<EventAlertKind, string> = {
     raid: '¡Raid de {name} con {viewers} viewers!'
 };
 
+function normalizeEventsubIds(
+    row: Partial<EventAlertSubscription> & { eventsubId?: string | null }
+): string[] {
+    const fromArray = Array.isArray(row.eventsubIds)
+        ? row.eventsubIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+        : [];
+    if (fromArray.length > 0) return [...new Set(fromArray)];
+    if (typeof row.eventsubId === 'string' && row.eventsubId.trim()) {
+        return [row.eventsubId.trim()];
+    }
+    return [];
+}
+
 export function defaultEventSubscription(userId: string, kind: EventAlertKind): EventAlertSubscription {
     return {
         userId,
         kind,
         enabled: false,
         eventsubId: null,
+        eventsubIds: [],
         reactionMode: 'message',
         messageTemplate: DEFAULT_MESSAGE[kind],
         imageUrl: ''
@@ -33,11 +47,13 @@ export async function getEventAlertSubscription(
         const raw = await cacheGet(eventAlertSubKey(userId, kind));
         if (!raw || typeof raw !== 'object') return defaultEventSubscription(userId, kind);
         const row = raw as Partial<EventAlertSubscription>;
+        const eventsubIds = normalizeEventsubIds(row);
         return {
             userId,
             kind,
             enabled: Boolean(row.enabled),
-            eventsubId: typeof row.eventsubId === 'string' ? row.eventsubId : null,
+            eventsubId: eventsubIds[0] ?? null,
+            eventsubIds,
             reactionMode: row.reactionMode === 'image' ? 'image' : 'message',
             messageTemplate:
                 typeof row.messageTemplate === 'string' && row.messageTemplate.trim()
@@ -58,16 +74,27 @@ export async function saveEventAlertSubscription(
     patch: {
         enabled?: boolean;
         eventsubId?: string | null;
+        eventsubIds?: string[] | null;
         reactionMode?: EventReactionMode;
         messageTemplate?: string;
         imageUrl?: string;
     }
 ): Promise<EventAlertSubscription> {
     const current = await getEventAlertSubscription(userId, kind);
+    let eventsubIds = current.eventsubIds;
+    if (patch.eventsubIds !== undefined) {
+        eventsubIds = normalizeEventsubIds({ eventsubIds: patch.eventsubIds ?? [] });
+    } else if (patch.eventsubId !== undefined) {
+        eventsubIds =
+            patch.eventsubId === null || patch.eventsubId === ''
+                ? []
+                : normalizeEventsubIds({ eventsubId: patch.eventsubId });
+    }
     const next: EventAlertSubscription = {
         ...current,
         enabled: patch.enabled ?? current.enabled,
-        eventsubId: patch.eventsubId !== undefined ? patch.eventsubId : current.eventsubId,
+        eventsubIds,
+        eventsubId: eventsubIds[0] ?? null,
         reactionMode: patch.reactionMode ?? current.reactionMode,
         messageTemplate:
             patch.messageTemplate !== undefined
@@ -87,5 +114,9 @@ export async function revokeEventAlertSubscription(
     userId: string,
     kind: EventAlertKind
 ): Promise<void> {
-    await saveEventAlertSubscription(userId, kind, { enabled: false, eventsubId: null });
+    await saveEventAlertSubscription(userId, kind, {
+        enabled: false,
+        eventsubId: null,
+        eventsubIds: []
+    });
 }

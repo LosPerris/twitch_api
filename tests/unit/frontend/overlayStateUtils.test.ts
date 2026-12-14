@@ -13,6 +13,7 @@ import {
     OVERLAY_POLL_ROULETTE_MS,
     OVERLAY_POLL_SPINNING_MS,
     OVERLAY_POLL_SHOUTOUT_MS,
+    OVERLAY_POLL_BITS_MS,
     resolveOverlayPollIntervalMs,
     updateOverlayPollAnchors,
     type OverlayPollAnchors
@@ -437,6 +438,33 @@ describe('overlayStateUtils', () => {
         };
         expect(resolveOverlayPollIntervalMs('shoutout', idle, now, anchors)).toBe(
             OVERLAY_POLL_SHOUTOUT_MS
+        );
+    });
+
+    it('resolveOverlayPollIntervalMs follow-alert siempre poll Bits', () => {
+        const anchors: OverlayPollAnchors = {
+            winnerShownAt: null,
+            trendsEndedAt: null,
+            lastSpinSeq: -1,
+            wasTracking: false
+        };
+        expect(resolveOverlayPollIntervalMs('follow-alert', null, Date.now(), anchors)).toBe(
+            OVERLAY_POLL_BITS_MS
+        );
+    });
+
+    it('resolveOverlayPollIntervalMs subscribe/raid siempre poll Bits', () => {
+        const anchors: OverlayPollAnchors = {
+            winnerShownAt: null,
+            trendsEndedAt: null,
+            lastSpinSeq: -1,
+            wasTracking: false
+        };
+        expect(resolveOverlayPollIntervalMs('subscribe-alert', null, Date.now(), anchors)).toBe(
+            OVERLAY_POLL_BITS_MS
+        );
+        expect(resolveOverlayPollIntervalMs('raid-alert', null, Date.now(), anchors)).toBe(
+            OVERLAY_POLL_BITS_MS
         );
     });
 });

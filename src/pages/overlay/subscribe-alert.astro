@@ -1,0 +1,8 @@
+---
+import OverlayLayout from '../../layouts/OverlayLayout.astro';
+import { OverlaySubscribeAlertRoot } from '@/features/overlay/apps/OverlaySubscribeAlertApp';
+---
+
+<OverlayLayout title="Alerta de suscripciones">
+    <OverlaySubscribeAlertRoot client:only="react" />
+</OverlayLayout>

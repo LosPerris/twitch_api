@@ -4,7 +4,6 @@ import {
     MessageCircleQuestion,
     Play,
     Pause,
-    Settings2,
     Square,
     Trash2
 } from 'lucide-react';
@@ -17,10 +16,9 @@ import { ToolMoreMenu } from '@/features/tools/components/ToolMoreMenu';
 import { ToolOverlayConfigPanel } from '@/features/tools/components/ToolOverlayConfigPanel';
 import { EligibilityDropdown } from '@/features/tools/components/EligibilityDropdown';
 import { OverlayConnectionBadge } from '@/features/overlay/components/OverlayConnectionBadge';
-import { OverlayUrlButton } from '@/features/overlay/components/OverlayUrlButton';
+import { OverlayHeaderActions } from '@/features/overlay/components/OverlayHeaderActions';
 import { useOverlayPublish } from '@/features/overlay/hooks/useOverlayPublish';
 import {
-    btnSecondary,
     toolPanelShell,
     fadeIn,
     toolConfigInput,
@@ -198,15 +196,11 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
                 trailing={
                     <>
                         <OverlayConnectionBadge tool="questions" active={active} compact />
-                        <OverlayUrlButton tool="questions" compact />
-                        <button
-                            type="button"
-                            onClick={() => setConfigOpen(true)}
-                            className={`${btnSecondary} inline-flex h-8 items-center gap-1.5 !px-3 text-[0.75rem]`}
-                        >
-                            <Settings2 className="size-3.5 shrink-0" aria-hidden />
-                            {cT.openConfig}
-                        </button>
+                        <OverlayHeaderActions
+                            tool="questions"
+                            configLabel={cT.openConfig}
+                            onOpenConfig={() => setConfigOpen(true)}
+                        />
                         <ToolMoreMenu items={moreItems} helpText={qT.tooltip} />
                     </>
                 }

@@ -16,7 +16,8 @@ import {
     Gift,
     Heart,
     UserPlus,
-    Users
+    Users,
+    Timer
 } from 'lucide-react';
 import { MAGIC8_ICON, RUSSIAN_ICON, SLOTS_ICON, DUEL_ICON } from '@/features/minigames/lib/icons';
 
@@ -44,6 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
     { id: 'alertFollow', label: 'Follows', icon: UserPlus, category: 'alerts' },
     { id: 'alertSub', label: 'Subs', icon: Heart, category: 'alerts' },
     { id: 'alertRaid', label: 'Raids', icon: Users, category: 'alerts' },
+    { id: 'timers', label: 'Extensible', icon: Timer, category: 'timers' },
     { id: 'magic8', label: 'Bola 8', icon: MAGIC8_ICON, category: 'minigames' },
     { id: 'russian', label: 'Ruleta Rusa', icon: RUSSIAN_ICON, category: 'minigames' },
     { id: 'duel', label: 'Duelo', icon: DUEL_ICON, category: 'minigames' },
@@ -58,9 +60,10 @@ TAB_META.settings = { title: 'Configuración', icon: Settings };
 TAB_META.magic8 = { title: 'Bola 8 Mágica', icon: MAGIC8_ICON };
 
 const TOOL_TAB_IDS = new Set(
-    NAV_ITEMS.filter((item) => item.category === 'tools' || item.category === 'alerts').map(
-        (item) => item.id
-    )
+    NAV_ITEMS.filter(
+        (item) =>
+            item.category === 'tools' || item.category === 'alerts' || item.category === 'timers'
+    ).map((item) => item.id)
 );
 
 export function isToolTab(tab: DashboardTab): boolean {

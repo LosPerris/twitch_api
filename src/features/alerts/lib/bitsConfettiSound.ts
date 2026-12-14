@@ -282,17 +282,25 @@ const TONE_PRESETS: Record<Exclude<BitsConfettiSoundId, 'none' | 'confetti'>, To
     ]
 };
 
-function schedulePlayback(ctx: AudioContext, sound: Exclude<BitsConfettiSoundId, 'none'>): void {
+function schedulePlayback(
+    ctx: AudioContext,
+    sound: Exclude<BitsConfettiSoundId, 'none'>,
+    volume01 = 1
+): void {
+    const gain = Math.min(1, Math.max(0, volume01));
     if (sound === 'confetti') {
         playConfettiBursts(ctx);
         return;
     }
-    playTones(ctx, TONE_PRESETS[sound]);
+    playTones(ctx, TONE_PRESETS[sound], 0.28 * gain);
 }
 
-export function playBitsConfettiSound(id: BitsConfettiSoundId): void {
+/** `volume` 0–100; omitido = 100. */
+export function playBitsConfettiSound(id: BitsConfettiSoundId, volume = 100): void {
     const sound = normalizeConfettiSound(id);
     if (sound === 'none') return;
+    const volume01 = Math.min(100, Math.max(0, Number(volume) || 0)) / 100;
+    if (volume01 <= 0) return;
     try {
         unlockBitsConfettiAudio();
         const ctx = getAudioContext();
@@ -300,7 +308,7 @@ export function playBitsConfettiSound(id: BitsConfettiSoundId): void {
         void ensureRunning(ctx).then((ok) => {
             if (!ok) return;
             try {
-                schedulePlayback(ctx, sound);
+                schedulePlayback(ctx, sound, volume01);
             } catch { /* ignore */ }
         });
     } catch { /* ignore */ }

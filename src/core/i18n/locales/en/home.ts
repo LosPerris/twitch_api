@@ -57,7 +57,7 @@ home: {
             steps: {
                 'sidebar-nav': {
                     title: 'Navigation menu',
-                    body: 'Navigate between all sections: Home, Analytics, Reports, Commands, Tools, and Minigames. On desktop you can collapse it to icon-only mode to save space.'
+                    body: 'Home, Analytics, Commands, Tools, Minigames, and Alerts. Alerts covers Follows, Subs, Raids, Bits, and the counter. On desktop you can collapse the menu to icons.'
                 },
                 'home-hero': {
                     title: 'Channel overview',
@@ -80,8 +80,8 @@ home: {
                     body: 'Copy the ready-to-use URL for Nightbot, StreamElements or any other bot. Choose the format, language and test the response directly from here.'
                 },
                 'overlay-setup': {
-                    title: 'OBS overlay',
-                    body: 'Open Overlay, copy the URL and paste it as a Browser Source in OBS or Streamlabs. The Connected badge confirms the layer responds.'
+                    title: 'Alert in OBS',
+                    body: 'You are on Follows. Copy the URL and paste it as a browser source in OBS or Streamlabs. The same button is on Subs, Raids, Bits, and the counter. Connected means the layer is responding.'
                 }
             }
         },

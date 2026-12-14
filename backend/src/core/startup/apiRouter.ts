@@ -6,6 +6,7 @@ import overlayRoutes from '../../features/overlay/overlay.routes';
 import systemRoutes from '../../features/system/system.routes';
 import commandsRoutes from '../../features/commands/commands.routes';
 import alertsRoutes from '../../features/alerts/alerts.routes';
+import timersRoutes from '../../features/timers/timers.routes';
 import { eventSubIpRateLimiter } from '../middleware/redisRateLimiter';
 import { twitchEventSubWebhook } from '../../features/alerts/eventsub.controller';
 
@@ -33,6 +34,7 @@ router.use('/dashboard', overlayRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/system', systemRoutes);
 router.use('/alerts', alertsRoutes);
+router.use('/timers', timersRoutes);
 /** Rutas concretas — no usar '/' (captura /health y dispara lazy load en Vercel). */
 router.use(commandsRoutes);
 

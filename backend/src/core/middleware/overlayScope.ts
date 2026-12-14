@@ -23,7 +23,7 @@ function normalizePath(req: Request): string {
     return raw.replace(/\/+/g, '/').replace(/\/$/, '') || '/';
 }
 
-/** Overlay autenticado: GET estado OBS, exchange, o anuncio Ruleta Bits (solo tool bits-roulette). */
+/** Overlay autenticado: GET estado OBS, exchange, o anuncios de overlay (bits / follow). */
 function isOverlayAllowedRoute(req: Request, res: Response): boolean {
     const path = normalizePath(req);
     if (
@@ -31,6 +31,25 @@ function isOverlayAllowedRoute(req: Request, res: Response): boolean {
         (path === '/api/alerts/bits-roulette/announce' || path === '/alerts/bits-roulette/announce')
     ) {
         return res.locals.overlayTool === 'bits-roulette';
+    }
+    if (
+        req.method === 'POST' &&
+        (path === '/api/alerts/event/follow/announce' || path === '/alerts/event/follow/announce')
+    ) {
+        return res.locals.overlayTool === 'follow-alert';
+    }
+    if (
+        req.method === 'POST' &&
+        (path === '/api/alerts/event/subscribe/announce' ||
+            path === '/alerts/event/subscribe/announce')
+    ) {
+        return res.locals.overlayTool === 'subscribe-alert';
+    }
+    if (
+        req.method === 'POST' &&
+        (path === '/api/alerts/event/raid/announce' || path === '/alerts/event/raid/announce')
+    ) {
+        return res.locals.overlayTool === 'raid-alert';
     }
     if (req.method !== 'GET') return false;
     if (path === '/api/auth/overlay-exchange' || path === '/auth/overlay-exchange') {

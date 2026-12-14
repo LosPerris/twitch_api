@@ -10,7 +10,10 @@ describe('overlaySetupGuide', () => {
     const gT: any = {
         sizes: {
             trends: (w: number, h: number) => `${w} × ${h}`,
-            'bits-roulette': (w: number, h: number) => `${w} × ${h}`
+            'bits-roulette': (w: number, h: number) => `${w} × ${h}`,
+            'follow-alert': (w: number, h: number) => `${w} × ${h}`,
+            'subscribe-alert': (w: number, h: number) => `${w} × ${h}`,
+            'raid-alert': (w: number, h: number) => `${w} × ${h}`
         },
         obsTitle: 'OBS',
         slTitle: 'Streamlabs',
@@ -40,6 +43,7 @@ describe('overlaySetupGuide', () => {
 
     it('getOverlayPlatformGuide incluye tamaño OBS para tendencias', () => {
         const obs = getOverlayPlatformGuide('trends', 'obs', gT);
+        expect(obs.sizeLabel).toBe('900 × 580');
         expect(obs.steps.some((step) => step.detail.includes('900 × 580'))).toBe(true);
     });
 
@@ -70,7 +74,7 @@ describe('overlaySetupGuide', () => {
     });
 
     it('expone la versión del setup', () => {
-        expect(OVERLAY_SETUP_VERSION).toBe('1.6');
+        expect(OVERLAY_SETUP_VERSION).toBe('1.7');
     });
 
     it('adapta el tamaño OBS de Bits según el modo de reacción', () => {
@@ -83,5 +87,33 @@ describe('overlaySetupGuide', () => {
 
         const guide = getOverlayPlatformGuide('bits-roulette', 'obs', gT, 'md', 'message');
         expect(guide.steps.some((step) => step.detail.includes('920 × 280'))).toBe(true);
+    });
+
+    it('adapta el tamaño OBS de Follow según el modo de reacción', () => {
+        const message = resolveOverlayBrowserSize('follow-alert', 'md', 'roulette', 'message');
+        const image = resolveOverlayBrowserSize('follow-alert', 'md', 'roulette', 'image');
+        expect(message).toEqual({ width: 920, height: 280 });
+        expect(image).toEqual({ width: 900, height: 640 });
+
+        const guide = getOverlayPlatformGuide(
+            'follow-alert',
+            'obs',
+            gT,
+            'md',
+            'roulette',
+            'image'
+        );
+        expect(guide.steps.some((step) => step.detail.includes('900 × 640'))).toBe(true);
+    });
+
+    it('adapta el tamaño OBS de Sub/Raid según el modo de reacción', () => {
+        expect(resolveOverlayBrowserSize('subscribe-alert', 'md', 'roulette', 'message')).toEqual({
+            width: 920,
+            height: 280
+        });
+        expect(resolveOverlayBrowserSize('raid-alert', 'md', 'roulette', 'image')).toEqual({
+            width: 900,
+            height: 640
+        });
     });
 });

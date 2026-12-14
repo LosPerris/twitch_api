@@ -19,9 +19,10 @@ header: {
             slots: 'Simple slot machine for chat',
             questions: 'Collect and manage chat questions',
             bitsRoulette: 'Reactions when you receive bits',
-            alertFollow: 'Under construction — follow alerts',
+            alertFollow: 'Message or image when someone follows you',
             alertSub: 'Under construction — subscription alerts',
             alertRaid: 'Under construction — raid alerts',
+            timers: 'Extensible countdown for subathons',
             feedback: 'Send suggestions or report bugs',
             default: 'Dashboard'
         },
@@ -43,6 +44,7 @@ sidebar: {
             commands: 'Commands',
             tools: 'Tools',
             alerts: 'Alerts',
+            timers: 'Timers',
             minigames: 'Minigames',
             support: 'Support'
         },
@@ -61,6 +63,7 @@ sidebar: {
             alertFollow: 'Follows',
             alertSub: 'Subs',
             alertRaid: 'Raids',
+            timers: 'Extensible',
             magic8: 'Magic 8 Ball',
             russian: 'Russian Roulette',
             duel: 'Duel',

@@ -1,4 +1,5 @@
 import { readScopedPref, writeScopedPref } from '@/core/session/localPrefs';
+import { resolveAlertChrome } from '@/features/alerts/lib/alertChrome';
 import { normalizeConfettiSound } from '@/features/alerts/lib/bitsConfettiSound';
 import {
     BITS_ROULETTE_PREF,
@@ -39,7 +40,7 @@ export function readBitsRoulettePrefs(userId?: string, maxOptions?: number): Bit
             showDonor: parsed.showDonor === true,
             confetti: parsed.confetti === true,
             confettiSound: normalizeConfettiSound(parsed.confettiSound),
-            cardStyle: parsed.cardStyle === 'solid' ? 'solid' : 'glass',
+            ...resolveAlertChrome(parsed),
             winnerHoldSec: normalizeWinnerHoldSec(parsed.winnerHoldSec),
             spinBanner: normalizeSpinBanner(parsed.spinBanner),
             reactionMode,

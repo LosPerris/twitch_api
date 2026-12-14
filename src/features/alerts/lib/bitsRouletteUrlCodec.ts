@@ -1,3 +1,4 @@
+import { readAlertChrome, writeAlertChrome } from '@/features/alerts/lib/alertChrome';
 import { normalizeConfettiSound } from '@/features/alerts/lib/bitsConfettiSound';
 import {
     decodeBannerParam,
@@ -27,7 +28,6 @@ import {
     DEFAULT_BITS_ROULETTE_URL,
     type BitsMatchMode,
     type BitsRouletteUrlConfig,
-    type BitsWinnerCardStyle,
 } from '@/features/alerts/lib/bitsRouletteTypes';
 
 function parseFlag(raw: string | null): boolean {
@@ -83,7 +83,7 @@ export function parseBitsRouletteUrlConfig(
     }
 
     const cardRaw = (params.get('card') || '').toLowerCase();
-    const cardStyle: BitsWinnerCardStyle = cardRaw === 'solid' ? 'solid' : 'glass';
+    const legacyCard = cardRaw === 'solid' ? 'solid' : cardRaw === 'none' ? 'none' : 'glass';
 
     const reactionMode = normalizeReactionMode(params.get('mode'));
     let legacyImageUrl = '';
@@ -157,7 +157,7 @@ export function parseBitsRouletteUrlConfig(
         showDonor: parseFlag(params.get('donor')),
         confetti: parseFlag(params.get('confetti')),
         confettiSound: normalizeConfettiSound(params.get('sound')),
-        cardStyle,
+        ...readAlertChrome(params, legacyCard),
         winnerHoldSec: normalizeWinnerHoldSec(
             params.get('hold') || DEFAULT_BITS_ROULETTE_URL.winnerHoldSec
         ),
@@ -231,8 +231,17 @@ export function appendBitsRouletteParams(
         const sound = normalizeConfettiSound(config.confettiSound);
         if (sound !== 'none') urlObj.searchParams.set('sound', sound);
         else urlObj.searchParams.delete('sound');
-        if (config.cardStyle === 'solid') urlObj.searchParams.set('card', 'solid');
-        else urlObj.searchParams.delete('card');
+        writeAlertChrome(urlObj, {
+            cardStyle: config.cardStyle,
+            frameShape: config.frameShape,
+            borderWidth: config.borderWidth,
+            radiusPx: config.radiusPx,
+            blurPx: config.blurPx,
+            frameOpacity: config.frameOpacity,
+            letterSpacing: config.letterSpacing,
+            textOpacity: config.textOpacity,
+            outlineWidth: config.outlineWidth
+        });
         const hold = normalizeWinnerHoldSec(config.winnerHoldSec);
         if (hold !== DEFAULT_BITS_ROULETTE_URL.winnerHoldSec) {
             urlObj.searchParams.set('hold', String(hold));

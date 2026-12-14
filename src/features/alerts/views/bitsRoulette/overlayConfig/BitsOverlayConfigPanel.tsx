@@ -150,7 +150,7 @@ export function BitsOverlayConfigPanel({ onBack, vm }: BitsOverlayConfigPanelPro
                 prizes={vm.options}
                 wheelColor={previewColor}
                 scale={previewScale}
-                cardStyle={bitsConfig.cardStyle}
+                cardStyle={bitsConfig.cardStyle === 'solid' ? 'solid' : 'glass'}
                 showDonor={bitsConfig.showDonor}
                 donorLabel={aT.donorLabel}
             />

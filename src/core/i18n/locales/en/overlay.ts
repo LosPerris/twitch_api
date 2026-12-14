@@ -3,7 +3,7 @@ export const overlay = {
 overlay: {
         button: {
             title: 'Open overlay guide',
-            aria: 'Configure overlay',
+            aria: 'Open overlay guide',
             label: 'Overlay'
         },
         badge: {
@@ -13,57 +13,59 @@ overlay: {
             unauthorized: 'Invalid link'
         },
         setupModal: {
-            titlePrefix: 'Overlay —',
-            description:
-                'Copy the browser source URL and follow the OBS or Streamlabs guide. Color and size are set in the tool panel.',
+            titlePrefix: 'Overlay ·',
+            description: 'Paste this URL as a Browser Source in OBS or Streamlabs.',
+            sizeCaption: 'Size',
             warning: 'The URL contains your secret token.',
-            warningBold: 'Do not share it publicly.',
+            warningBold: 'Do not share it.',
             generating: 'Generating link…',
             copying: 'Copying…',
-            copied: 'Copied to Clipboard!',
-            copySrc: 'Copy Source URL',
+            copied: 'Copied!',
+            copySrc: 'Copy URL',
             generateError: 'Could not generate the overlay URL',
             copySuccess: 'Overlay URL copied',
             copyError: 'Could not copy the URL'
         },
         guide: {
-            obsTitle: 'Setup in OBS',
+            obsTitle: 'Steps in OBS',
             obsSteps: {
                 sourceTitle: 'New source',
                 sourceDetail: 'Sources → Browser Source.',
                 urlTitle: 'Paste URL',
-                urlDetail:
-                    'Copy the URL from the button below and paste it in OBS (includes color and size from the panel).',
+                urlDetail: 'Copy with the button below and paste it into the source.',
                 sizeTitle: 'Width and height',
                 sizeDetail: (size: string): string =>
-                    `Set exactly ${size}, transparent background. If you change size in the panel, use these dimensions.`,
+                    `Exactly ${size}, transparent background.`,
                 refreshTitle: 'On scene active',
                 refreshDetail:
-                    'Check "Refresh browser when scene becomes active". If it stays blank when you return, try "Shutdown source when not visible".'
+                    'Check “Refresh browser when scene becomes active”.'
             },
             obsNote:
-                'Color and size are set under Configure overlay in the panel. The overlay only displays; to start, spin, or reset, use the panel.',
-            slTitle: 'Setup in Streamlabs',
+                'Color and size are set under Appearance in the panel. The overlay only displays; control it from the panel.',
+            slTitle: 'Steps in Streamlabs',
             slSteps: {
                 sourceTitle: 'New source',
                 sourceDetail: 'Sources → Custom Widget or Browser Source.',
                 urlTitle: 'Paste URL',
-                urlDetail:
-                    'Copy the URL from the button below and paste it in Streamlabs (includes color and size from the panel).',
+                urlDetail: 'Copy with the button below and paste it into the source.',
                 sizeTitle: 'Width and height',
                 sizeDetail: (size: string): string =>
-                    `Set exactly ${size}, no background color. If you change size in the panel, use these dimensions.`,
+                    `Exactly ${size}, no background color.`,
                 refreshTitle: 'On scene show',
                 refreshDetail: 'Enable auto-refresh if your plan allows it.'
             },
             slNote:
-                'Color and size are set under Configure overlay in the panel. If the source is black, check dimensions, transparent background, and refresh on scene show.',
+                'Color and size are set under Appearance in the panel. If it looks black, check size and transparent background.',
             tools: {
                 trends: 'Trends',
                 roulette: 'Roulette',
                 questions: 'Questions',
                 'bits-roulette': 'Bits',
-                shoutout: 'Shoutout'
+                shoutout: 'Shoutout',
+                'follow-alert': 'Follows',
+                'subscribe-alert': 'Subs',
+                'raid-alert': 'Raids',
+                timers: 'Extensible'
             },
             sizes: {
                 trends: (w: number, h: number): string =>
@@ -72,7 +74,11 @@ overlay: {
                 questions: (w: number, h: number): string =>
                     `${w} × ${h} px (current question; full width if preferred)`,
                 'bits-roulette': (w: number, h: number): string => `${w} × ${h} px`,
-                shoutout: (w: number, h: number): string => `${w} × ${h} px`
+                shoutout: (w: number, h: number): string => `${w} × ${h} px`,
+                'follow-alert': (w: number, h: number): string => `${w} × ${h} px`,
+                'subscribe-alert': (w: number, h: number): string => `${w} × ${h} px`,
+                'raid-alert': (w: number, h: number): string => `${w} × ${h} px`,
+                timers: (w: number, h: number): string => `${w} × ${h} px`
             }
         },
         appearance: {
@@ -112,7 +118,11 @@ overlay: {
             bitsRouletteErrorTitle: 'Bits Roulette Overlay',
             trendsErrorTitle: 'Trends Overlay',
             questionsErrorTitle: 'Questions Overlay',
-            shoutoutErrorTitle: 'Shoutout Overlay'
+            shoutoutErrorTitle: 'Shoutout Overlay',
+            subscribeAlertErrorTitle: 'Subscriptions overlay',
+            raidAlertErrorTitle: 'Raids overlay',
+            followAlertErrorTitle: 'Follows Overlay',
+            timersErrorTitle: 'Extensible Overlay'
         }
     }
 };

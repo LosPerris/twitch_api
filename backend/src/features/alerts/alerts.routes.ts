@@ -16,9 +16,21 @@ import {
     testBitsAlertHandler
 } from './bitsRoulette.controller';
 import {
+    announceFollowAlertHandler,
+    announceRaidAlertHandler,
+    announceSubscribeAlertHandler,
     eventAlertPutSchema,
+    followAlertAnnounceSchema,
+    followAlertTestSchema,
     getEventAlertHandler,
-    putEventAlertHandler
+    putEventAlertHandler,
+    raidAlertAnnounceSchema,
+    raidAlertTestSchema,
+    subscribeAlertAnnounceSchema,
+    subscribeAlertTestSchema,
+    testFollowAlertHandler,
+    testRaidAlertHandler,
+    testSubscribeAlertHandler
 } from './eventAlert.controller';
 
 const router = Router();
@@ -69,6 +81,63 @@ router.put(
     csrfProtection,
     validate(eventAlertPutSchema),
     putEventAlertHandler
+);
+
+router.post(
+    '/event/follow/announce',
+    globalRateLimiter,
+    bitsRouletteConfigRateLimiter,
+    csrfProtection,
+    validate(followAlertAnnounceSchema),
+    announceFollowAlertHandler
+);
+
+router.post(
+    '/event/follow/test',
+    requireCookieSession,
+    globalRateLimiter,
+    bitsRouletteConfigRateLimiter,
+    csrfProtection,
+    validate(followAlertTestSchema),
+    testFollowAlertHandler
+);
+
+router.post(
+    '/event/subscribe/announce',
+    globalRateLimiter,
+    bitsRouletteConfigRateLimiter,
+    csrfProtection,
+    validate(subscribeAlertAnnounceSchema),
+    announceSubscribeAlertHandler
+);
+
+router.post(
+    '/event/subscribe/test',
+    requireCookieSession,
+    globalRateLimiter,
+    bitsRouletteConfigRateLimiter,
+    csrfProtection,
+    validate(subscribeAlertTestSchema),
+    testSubscribeAlertHandler
+);
+
+router.post(
+    '/event/raid/announce',
+    globalRateLimiter,
+    bitsRouletteConfigRateLimiter,
+    csrfProtection,
+    validate(raidAlertAnnounceSchema),
+    announceRaidAlertHandler
+);
+
+router.post(
+    '/event/raid/test',
+    requireCookieSession,
+    globalRateLimiter,
+    bitsRouletteConfigRateLimiter,
+    csrfProtection,
+    validate(raidAlertTestSchema),
+    testRaidAlertHandler
 );
 
 export default router;

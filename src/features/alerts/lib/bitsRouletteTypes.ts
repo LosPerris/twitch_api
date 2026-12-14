@@ -1,7 +1,7 @@
 import type { BitsConfettiSoundId } from '@/features/alerts/lib/bitsConfettiSound';
 
 export type BitsMatchMode = 'exact' | 'min';
-export type BitsWinnerCardStyle = 'glass' | 'solid';
+export type BitsWinnerCardStyle = 'glass' | 'solid' | 'none';
 export type BitsReactionMode = 'roulette' | 'message' | 'image';
 export type BitsImagePickMode = 'random' | 'sequential';
 export type BitsLayoutAlign = 'center' | 'tl' | 'tr' | 'bl' | 'br';
@@ -20,6 +20,14 @@ export interface BitsRouletteUrlConfig {
     confetti: boolean;
     confettiSound: BitsConfettiSoundId;
     cardStyle: BitsWinnerCardStyle;
+    frameShape: 'none' | 'card' | 'pill';
+    borderWidth: number;
+    radiusPx: number;
+    blurPx: number;
+    frameOpacity: number;
+    letterSpacing: number;
+    textOpacity: number;
+    outlineWidth: number;
     winnerHoldSec: number;
     spinBanner: string;
     reactionMode: BitsReactionMode;
@@ -51,6 +59,14 @@ export const DEFAULT_BITS_ROULETTE_URL: BitsRouletteUrlConfig = {
     confetti: false,
     confettiSound: 'none',
     cardStyle: 'glass',
+    frameShape: 'card',
+    borderWidth: 1,
+    radiusPx: 16,
+    blurPx: 16,
+    frameOpacity: 100,
+    letterSpacing: 0,
+    textOpacity: 100,
+    outlineWidth: 0,
     winnerHoldSec: 10,
     spinBanner: '',
     reactionMode: 'roulette',

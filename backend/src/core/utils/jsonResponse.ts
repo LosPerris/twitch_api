@@ -28,7 +28,10 @@ export type ApiErrorCode =
     | 'AJAX_REQUIRED'
     | 'API_KEY_NOT_FOUND'
     | 'COOKIE_SESSION_REQUIRED'
-    | 'API_KEY_NOT_ALLOWED';
+    | 'API_KEY_NOT_ALLOWED'
+    | 'FOLLOW_ANNOUNCE_REJECTED'
+    | 'SUBSCRIBE_ANNOUNCE_REJECTED'
+    | 'RAID_ANNOUNCE_REJECTED';
 
 export interface ApiErrorBody {
     success: false;

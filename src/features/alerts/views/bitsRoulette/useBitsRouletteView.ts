@@ -73,18 +73,18 @@ function draftFromConfig(cfg: BitsRouletteUrlConfig): HomeDraft {
 }
 
 function draftKey(draft: HomeDraft): string {
+    // reactionMode se aplica al instante; no forma parte del draft de Guardar.
     return JSON.stringify({
         threshold: draft.threshold,
         matchMode: draft.matchMode,
         options: draft.options,
         cooldownSec: draft.cooldownSec,
-        reactionMode: draft.reactionMode,
         messageTemplates: draft.messageTemplates,
         imageUrls: draft.imageUrls
     });
 }
 
-export function useBitsRouletteView(active: boolean) {
+export function useBitsRouletteView(active: boolean, panelReady = true) {
     const session = useRequiredSession();
     const { profile } = useDashboardPanel();
     const { t } = useTranslation();
@@ -276,6 +276,13 @@ export function useBitsRouletteView(active: boolean) {
     ];
 
     useLayoutEffect(() => {
+        // Tras skeleton / volver del overlay el tablist se monta de nuevo: hay que remedir.
+        if (loading || !panelReady) {
+            setReactionPill(null);
+            setSmoothReactionPill(false);
+            return;
+        }
+
         const group = reactionGroupRef.current;
         if (!group) return;
 
@@ -292,7 +299,10 @@ export function useBitsRouletteView(active: boolean) {
         };
 
         measure();
-        const raf = window.requestAnimationFrame(() => setSmoothReactionPill(true));
+        const raf = window.requestAnimationFrame(() => {
+            measure();
+            setSmoothReactionPill(true);
+        });
         const ro = new ResizeObserver(measure);
         ro.observe(group);
         return () => {
@@ -304,7 +314,9 @@ export function useBitsRouletteView(active: boolean) {
         reactionMode,
         aT.reactionModeRoulette,
         aT.reactionModeMessage,
-        aT.reactionModeImage
+        aT.reactionModeImage,
+        loading,
+        panelReady
     ]);
 
     const previewImageUrls = normalizeImageUrls(imageUrls);

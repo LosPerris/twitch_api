@@ -57,7 +57,7 @@ home: {
             steps: {
                 'sidebar-nav': {
                     title: 'Menu de navegação',
-                    body: 'Alterne entre todas as seções: Início, Análises, Relatórios, Comandos, Ferramentas e Minijogos. No desktop você pode recolher a barra para ganhar espaço.'
+                    body: 'Início, Análises, Comandos, Ferramentas, Minijogos e Alertas. Em Alertas ficam Follows, Subs, Raids, Bits e o contador. No desktop você pode deixar o menu só com ícones.'
                 },
                 'home-hero': {
                     title: 'Resumo do canal',
@@ -80,8 +80,8 @@ home: {
                     body: 'Copie a URL pronta para Nightbot, StreamElements ou qualquer bot. Escolha o formato, o idioma e teste a resposta diretamente aqui.'
                 },
                 'overlay-setup': {
-                    title: 'Overlay no OBS',
-                    body: 'Abra Overlay, copie a URL e cole como Browser Source no OBS ou Streamlabs. O badge Conectado confirma que a camada responde.'
+                    title: 'Alerta no OBS',
+                    body: 'Você está em Follows. Copie a URL e cole como fonte de navegador no OBS ou Streamlabs. O mesmo botão está em Subs, Raids, Bits e no contador. Conectado confirma que a camada responde.'
                 }
             }
         },
