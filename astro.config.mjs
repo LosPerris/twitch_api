@@ -49,8 +49,9 @@ function devSpaFallback() {
                 (req, _res, next) => {
                     const url = req.url ?? '';
                     const pathname = url.split('?')[0];
+                    const qs = url.includes('?') ? '?' + url.split('?')[1] : '';
                     if (pathname.startsWith('/dashboard/') && !pathname.includes('.')) {
-                        req.url = '/dashboard/' + (url.includes('?') ? '?' + url.split('?')[1] : '');
+                        req.url = `/dashboard/${qs}`;
                     }
                     next();
                 }
