@@ -7,9 +7,10 @@ import {
 import { clampBitsLayoutAxis, type BitsLayoutOffset } from '@/features/alerts/lib/bitsRouletteUrl';
 import {
     OVERLAY_SCALE_VALUES,
+    overlayAppearanceStyle,
     type OverlayScaleId
 } from '@/features/overlay/lib/overlayAppearance';
-import { resolveWheelPalette } from '@/features/tools/roulette/lib/wheelUtils';
+import { useOverlayPreviewPalette } from '@/features/overlay/lib/useOverlayPreviewPalette';
 import { formatTimerClock } from '@/features/tools/timers/timersTypes';
 import type { TimersOverlayUrlConfig } from '@/features/tools/timers/lib/timersOverlayTypes';
 import {
@@ -73,7 +74,7 @@ export function TimersOverlayPreview({
         return () => window.clearTimeout(id);
     }, [pulseToken, config.pulseOnExtend]);
 
-    const palette = resolveWheelPalette(color);
+    const palette = useOverlayPreviewPalette(color);
     const primaryFallback = palette.primaryHex || '#ffffff';
     const label =
         config.labelText.trim() || aT.remaining;
@@ -119,13 +120,18 @@ export function TimersOverlayPreview({
     const positioned = { ...timersPositionStyle({ ...config, layoutOffset: offset }) };
     const cardCls = timersCardClassName(config);
     const extensionVisible = showSampleExtension && config.showLastExtension;
+    const appearanceStyle = overlayAppearanceStyle({
+        color: color && color !== 'auto' ? color : null,
+        scale,
+        scaleValue: 1
+    });
 
     return (
         <div className="flex h-full min-h-0 flex-col gap-2">
             <div
                 ref={frameRef}
                 className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border-subtle bg-[#0a0a0f]"
-                style={{ touchAction: 'none' }}
+                style={{ touchAction: 'none', ...appearanceStyle }}
             >
                 <div
                     className={`absolute z-10 select-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'} ${
@@ -144,7 +150,7 @@ export function TimersOverlayPreview({
                         className={`gap-1 ${cardCls}`}
                         style={{
                             ...timersStackStyle(config),
-                            ...timersCardStyle(config),
+                            ...timersCardStyle(config, primaryFallback),
                             color: resolveTimersAccent(config, primaryFallback)
                         }}
                     >
@@ -181,7 +187,9 @@ export function TimersOverlayPreview({
                             <span style={timersAccentBarStyle(config, primaryFallback)} />
                         ) : null}
                         {extensionVisible ? (
-                            <span style={timersBadgeStyle(config)}>{aT.sampleExtension}</span>
+                            <span style={timersBadgeStyle(config, primaryFallback)}>
+                                {aT.sampleExtension}
+                            </span>
                         ) : null}
                     </div>
                 </div>

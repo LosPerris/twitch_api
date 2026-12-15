@@ -39,6 +39,7 @@ import {
     ShoutoutHudLayers,
     type ShoutoutHudLayerId
 } from '@/features/commands/components/ShoutoutHudLayers';
+import { useOverlayPreviewPalette } from '@/features/overlay/lib/useOverlayPreviewPalette';
 import { ShoutoutFallbackStage } from '@/features/commands/components/ShoutoutFallbackStage';
 import { SegmentToggle } from '@/shared/ui/SegmentToggle';
 import { btnSecondary } from '@/core/utils/tw';
@@ -122,8 +123,11 @@ export function ShoutoutOverlayPreview({
     patch
 }: ShoutoutOverlayPreviewProps) {
     const user = userLabel.trim() || 'streamer';
+    const themePalette = useOverlayPreviewPalette('auto');
     const accent =
-        overlay.accentColor && overlay.accentColor !== 'auto' ? overlay.accentColor : '#a855f7';
+        overlay.accentColor && overlay.accentColor !== 'auto'
+            ? overlay.accentColor
+            : themePalette.primaryHex;
     const messageRaw = typeof overlay.message === 'string' ? overlay.message : '';
     const message = messageRaw.trim()
         ? fillShoutoutMessage(messageRaw, { user, game: gameLabel })

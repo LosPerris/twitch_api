@@ -284,13 +284,17 @@ export function normalizeTimersOverlayConfig(
         cardBg2: normalizeTimersOverlayColor(parsed.cardBg2),
         useGradient: normalizeFollowBool(parsed.useGradient, DEFAULT_TIMERS_OVERLAY_URL.useGradient),
         gradientAngle: clampInt(parsed.gradientAngle, 0, 360, DEFAULT_TIMERS_OVERLAY_URL.gradientAngle),
-        blurPx: (() => {
-            const raw = parsed.blurPx != null ? parsed.blurPx : parsed.glassBlur ? 18 : undefined;
-            return clampInt(raw, 0, 40, DEFAULT_TIMERS_OVERLAY_URL.blurPx);
-        })(),
-        glassBlur: (() => {
-            const raw = parsed.blurPx != null ? parsed.blurPx : parsed.glassBlur ? 18 : undefined;
-            return clampInt(raw, 0, 40, DEFAULT_TIMERS_OVERLAY_URL.blurPx) > 0;
+        ...(() => {
+            // glassBlur:true con blurPx:0 no debe apagar el cristal (bug del toggle).
+            const glassOn = normalizeFollowBool(parsed.glassBlur, false);
+            const blurNum = parsed.blurPx != null ? Number(parsed.blurPx) : NaN;
+            const blurPx =
+                Number.isFinite(blurNum) && blurNum > 0
+                    ? clampInt(blurNum, 0, 40, 0)
+                    : glassOn
+                      ? 18
+                      : 0;
+            return { blurPx, glassBlur: blurPx > 0 };
         })(),
         glowStrength: clampInt(parsed.glowStrength, 0, 100, DEFAULT_TIMERS_OVERLAY_URL.glowStrength),
         digitOpacity: clampInt(parsed.digitOpacity, 0, 100, DEFAULT_TIMERS_OVERLAY_URL.digitOpacity),
@@ -671,8 +675,7 @@ export function resolveTimersAccent(
     primaryFallback = '#ffffff'
 ): string {
     const accent = normalizeTimersOverlayColor(config.accentColor);
+    // Auto sigue el color de Apariencia / --primary, no el color de texto fijo.
     if (accent !== 'auto') return accent;
-    const text = normalizeTimersOverlayColor(config.textColor);
-    if (text !== 'auto') return text;
     return primaryFallback;
 }

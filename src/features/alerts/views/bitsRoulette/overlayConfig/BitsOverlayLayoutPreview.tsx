@@ -26,7 +26,7 @@ import {
     OVERLAY_SCALE_VALUES,
     type OverlayScaleId
 } from '@/features/overlay/lib/overlayAppearance';
-import { resolveWheelPalette } from '@/features/tools/roulette/lib/wheelUtils';
+import { useOverlayPreviewPalette } from '@/features/overlay/lib/useOverlayPreviewPalette';
 import {
     animClassName,
     animDurationMs
@@ -246,7 +246,7 @@ export function BitsOverlayLayoutPreview({
 
     const live = draft ?? offset;
     const scaleValue = OVERLAY_SCALE_VALUES[scale];
-    const palette = resolveWheelPalette(color);
+    const palette = useOverlayPreviewPalette(color);
     const textStyle: CSSProperties = {
         ...bitsFontFamilyStyle(config.fontFamily),
         ...bitsFontSizeStyle(config.fontSize, true),

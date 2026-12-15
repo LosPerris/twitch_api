@@ -115,7 +115,7 @@ function OverlayTimersContent({ session }: { session: Session }) {
                         className={`gap-1.5 ${cardCls}`}
                         style={{
                             ...timersStackStyle(config),
-                            ...timersCardStyle(config),
+                            ...timersCardStyle(config, 'var(--primary, #ffffff)'),
                             color: resolveTimersAccent(config, 'var(--primary, #ffffff)')
                         }}
                     >
@@ -151,7 +151,9 @@ function OverlayTimersContent({ session }: { session: Session }) {
                             />
                         ) : null}
                         {extensionFlash ? (
-                            <span style={timersBadgeStyle(config)}>{extensionFlash.text}</span>
+                            <span style={timersBadgeStyle(config, 'var(--primary, #ffffff)')}>
+                                {extensionFlash.text}
+                            </span>
                         ) : null}
                     </div>
                 </div>

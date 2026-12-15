@@ -113,7 +113,21 @@ export function TimersOverlayConfigPanel({ onBack }: TimersOverlayConfigPanelPro
                             tool={tool}
                             showColor
                             showScale
-                            onColorChange={setPreviewColor}
+                            onColorChange={(next) => {
+                                setPreviewColor(next);
+                                // Color de Apariencia pinta el overlay: campos en Auto
+                                // siguen primaryFallback / --primary.
+                                update({
+                                    textColor: 'auto',
+                                    accentColor: 'auto',
+                                    glowColor: 'auto',
+                                    borderColor: 'auto',
+                                    labelColor: 'auto',
+                                    accentBarColor: 'auto',
+                                    badgeBg: 'auto',
+                                    badgeText: 'auto'
+                                });
+                            }}
                             onScaleChange={setPreviewScale}
                         />
                     );

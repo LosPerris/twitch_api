@@ -62,6 +62,13 @@ export function resolveWheelPalette(colorInput?: string): WheelPalette {
             if (theme === 'matrix') return resolveWheelPalette('matrix');
             if (theme === 'liga') return resolveWheelPalette('liga');
             if (theme === 'minimal') return resolveWheelPalette('silver');
+            // dark (sin atributo), light y cualquier tema futuro: leer --primary real
+            const cssPrimary = getComputedStyle(document.documentElement)
+                .getPropertyValue('--primary')
+                .trim();
+            if (cssPrimary.startsWith('#')) {
+                return resolveWheelPalette(cssPrimary);
+            }
         }
         return resolveWheelPalette('purple');
     }

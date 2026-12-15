@@ -39,7 +39,7 @@ import {
     OVERLAY_PREVIEW_MOTION_CSS,
     previewHoldMs
 } from '@/features/overlay/lib/overlayPreviewMotion';
-import { resolveWheelPalette } from '@/features/tools/roulette/lib/wheelUtils';
+import { useOverlayPreviewPalette } from '@/features/overlay/lib/useOverlayPreviewPalette';
 import { RotateCcw, Play, Shuffle, ListOrdered } from 'lucide-react';
 import { btnSecondary } from '@/core/utils/tw';
 import { useTranslation } from '@/core/i18n/I18nContext';
@@ -217,7 +217,7 @@ export function FollowOverlayLayoutPreview({
         image: draft.image ?? layers.image
     };
     const scaleValue = OVERLAY_SCALE_VALUES[scale];
-    const palette = resolveWheelPalette(color);
+    const palette = useOverlayPreviewPalette(color);
     const frameless = mode === 'message' && config.frameShape === 'none';
     const textColor = normalizeFollowOverlayColor(config.textColor);
     const cardBg = normalizeFollowOverlayColor(config.cardBg);

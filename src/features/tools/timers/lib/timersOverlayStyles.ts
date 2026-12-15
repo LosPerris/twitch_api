@@ -156,12 +156,15 @@ export function timersCardClassName(config: TimersOverlayUrlConfig): string {
     return timersFrameClassName(config);
 }
 
-export function timersFrameStyle(config: TimersOverlayUrlConfig): CSSProperties | undefined {
+export function timersFrameStyle(
+    config: TimersOverlayUrlConfig,
+    primaryFallback = '#ffffff'
+): CSSProperties | undefined {
     if (config.frameShape === 'none') return undefined;
 
     const bg = normalizeTimersOverlayColor(config.cardBg);
     const border = normalizeTimersOverlayColor(config.borderColor);
-    const accent = resolveTimersAccent(config, '#ffffff');
+    const accent = resolveTimersAccent(config, primaryFallback);
     const opacity = config.frameOpacity / 100;
     const pad = `${config.padY}px ${config.padX}px`;
     const bw = config.borderWidth;
@@ -234,8 +237,11 @@ export function timersFrameStyle(config: TimersOverlayUrlConfig): CSSProperties 
 }
 
 /** @deprecated */
-export function timersCardStyle(config: TimersOverlayUrlConfig): CSSProperties | undefined {
-    return timersFrameStyle(config);
+export function timersCardStyle(
+    config: TimersOverlayUrlConfig,
+    primaryFallback = '#ffffff'
+): CSSProperties | undefined {
+    return timersFrameStyle(config, primaryFallback);
 }
 
 export function timersLabelStyle(
@@ -283,12 +289,17 @@ export function timersStackStyle(config: TimersOverlayUrlConfig): CSSProperties 
     };
 }
 
-export function timersBadgeStyle(config: TimersOverlayUrlConfig): CSSProperties {
+export function timersBadgeStyle(
+    config: TimersOverlayUrlConfig,
+    primaryFallback = '#ffffff'
+): CSSProperties {
     const bg = normalizeTimersOverlayColor(config.badgeBg);
     const text = normalizeTimersOverlayColor(config.badgeText);
+    const accent = resolveTimersAccent(config, primaryFallback);
     return {
-        backgroundColor: bg === 'auto' ? '#14532d' : bg,
-        color: text === 'auto' ? '#f0fdf4' : text,
+        backgroundColor:
+            bg === 'auto' ? `color-mix(in srgb, ${accent} 22%, transparent)` : bg,
+        color: text === 'auto' ? accent : text,
         borderRadius: config.badgeRadius,
         padding: '0.12rem 0.55rem',
         fontWeight: 600,

@@ -321,7 +321,19 @@ export function TimersOverlayStyleSection({ config, aT, onUpdate }: TimersOverla
                         label={aT.glassBlur}
                         hint={aT.glassBlurHint}
                         checked={config.glassBlur}
-                        onChange={(glassBlur) => onUpdate({ glassBlur })}
+                        onChange={(glassBlur) =>
+                            onUpdate(
+                                glassBlur
+                                    ? {
+                                          glassBlur: true,
+                                          blurPx: config.blurPx > 0 ? config.blurPx : 18,
+                                          ...(config.frameShape === 'none'
+                                              ? { frameShape: 'card' as const }
+                                              : {})
+                                      }
+                                    : { glassBlur: false, blurPx: 0 }
+                            )
+                        }
                         onLabel={aT.toggleOn}
                         offLabel={aT.toggleOff}
                     />
@@ -461,7 +473,15 @@ export function TimersOverlayStyleSection({ config, aT, onUpdate }: TimersOverla
                 min={0}
                 max={40}
                 suffix="px"
-                onChange={(blurPx) => onUpdate({ blurPx, glassBlur: blurPx > 0 })}
+                onChange={(blurPx) =>
+                    onUpdate({
+                        blurPx,
+                        glassBlur: blurPx > 0,
+                        ...(blurPx > 0 && config.frameShape === 'none'
+                            ? { frameShape: 'card' as const }
+                            : {})
+                    })
+                }
             />
             <ColorRow
                 label={aT.boxShadowColor}
@@ -544,7 +564,7 @@ export function TimersOverlayStyleSection({ config, aT, onUpdate }: TimersOverla
                                             className="tabular-nums"
                                             style={timersClockStyle(sample, {
                                                 preview: true,
-                                                primaryFallback: '#f4f4f5'
+                                                primaryFallback: 'var(--primary, #f4f4f5)'
                                             })}
                                         >
                                             12:00

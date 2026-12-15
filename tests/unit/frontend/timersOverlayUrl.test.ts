@@ -6,6 +6,7 @@ import {
     normalizeTimersOverlayConfig,
     normalizeTimersOverlayColor,
     parseTimersOverlayUrlConfig,
+    resolveTimersAccent,
     timersOffsetsForAlign
 } from '@/features/tools/timers/lib/timersOverlayUrl';
 import {
@@ -170,6 +171,24 @@ describe('timersOverlayUrl', () => {
         });
         expect(cfg.frameShape).toBe('none');
         expect(timersFrameStyle(cfg)).toBeUndefined();
+    });
+
+    it('glassBlur true con blurPx 0 aplica blur por defecto (no apaga el cristal)', () => {
+        const cfg = normalizeTimersOverlayConfig({
+            frameShape: 'card',
+            glassBlur: true,
+            blurPx: 0
+        });
+        expect(cfg.glassBlur).toBe(true);
+        expect(cfg.blurPx).toBe(18);
+    });
+
+    it('accent auto usa primaryFallback, no el textColor fijo', () => {
+        const cfg = normalizeTimersOverlayConfig({
+            textColor: '#fafafa',
+            accentColor: 'auto'
+        });
+        expect(resolveTimersAccent(cfg, '#f59e0b')).toBe('#f59e0b');
     });
 
     it('seeds aplican pack y preservan posición', () => {
