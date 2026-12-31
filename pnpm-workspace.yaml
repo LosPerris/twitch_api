@@ -7,8 +7,8 @@ overrides:
   yaml: "2.9.0"
   # js-yaml 3 arrastra argparse@1 → sprintf-js (GHSA-hp3w-g68c-fv3c, sin release parcheado).
   # El único consumidor es @istanbuljs/load-nyc-config, que llama a .load(). js-yaml 4 lo conserva y usa argparse 2, sin sprintf-js.
-  js-yaml@3: "4.3.2"
-  js-yaml@4: "4.3.2"
+  js-yaml@3: "4.3.3"
+  js-yaml@4: "4.3.3"
   sharp: "0.35.5"
   svgo: "4.1.0"
   postcss: "^8.5.25"
@@ -27,25 +27,33 @@ overrides:
   compression: ">=1.8.2"
   qs: ">=6.16.1"
   smol-toml: ">=1.9.1"
-  postcss-selector-parser: "7.1.6"
-  axios: "^1.16.0"
+  postcss-selector-parser: ">=7.1.8"
+  axios: ">=1.22.0"
   follow-redirects: ">=1.16.2"
   body-parser: ">=2.4.0"
   undici: ">=8.12.2"
-  vite: ">=8.1.6"
+  vite: ">=8.3.7"
   zod: ">=4.6.6"
-  minimatch@9: "11.0.10"
-  minimatch@10: "11.0.10"
-  "minimatch@>=11.0.0 <11.0.10": "11.0.10"
+  minimatch@9: "11.0.31"
+  minimatch@10: "11.0.31"
+  "minimatch@>=11.0.0 <11.0.25": "11.0.31"
   "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
-  "ws@>=8.0.0 <8.23.0": "8.23.0"
-  "glob@<14.0.6": "14.0.6"
+  "ws@>=8.0.0 <8.23.4": "8.23.4"
+  "glob@<14.0.9": "14.0.9"
   "css-what@<8.1.0": "8.1.0"
   devalue: "^5.9.1"
   nanoid: "^3.3.18"
   # astro-eslint-parser 1.x usa fast-glob → micromatch → braces (GHSA-vfj7-8cjw-p6xm, sin release).
   # 2.1.0 pasa a tinyglobby. El plugin 1.7 lo importa por ESM (parseForESLint / parseTemplate).
   "eslint-plugin-astro>astro-eslint-parser": "2.1.0"
+  # css-select 6 fija domutils 3 (sin parche). 7 usa domutils 4; svgo solo llama a is/selectAll/selectOne.
+  css-select: "7.0.0"
+  domutils: ">=4.1.2"
+  es-toolkit: ">=1.53.1"
+  # parse5 7 no tiene release parcheado; jsdom 26 lo pide por require y Node 22 carga el ESM de 8.
+  parse5: ">=8.1.1"
+  "semver@>=6.0.0 <6.3.2": "6.3.2"
+  "semver@>=7.0.0 <7.8.6": "7.8.6"
 
 auditConfig:
   ignoreGhsas:
@@ -70,13 +78,14 @@ minimumReleaseAgeExclude:
   - follow-redirects@1.16.2
   - handlebars@4.7.10
   - http-cache-semantics@4.3.0
-  - js-yaml@4.3.2
-  - minimatch@11.0.10
+  - js-yaml@4.3.3
+  - minimatch@11.0.31
   - cross-spawn@7.1.1
-  - ws@8.23.0
-  - glob@14.0.6
+  - ws@8.23.4
+  - glob@14.0.9
+  - semver@6.3.2
   - css-what@8.1.0
-  - postcss-selector-parser@7.1.6
+  - postcss-selector-parser@7.2.1
   - proxy-addr@2.0.8
   - qs@6.16.1
   - sharp@0.35.5
@@ -85,6 +94,12 @@ minimumReleaseAgeExclude:
   - source-map-js@1.2.2
   - svgo@4.1.0
   - undici@8.12.2
-  - vite@8.1.6
+  - vite@8.4.6
+  - css-select@7.0.0
+  - domutils@4.1.2
+  - es-toolkit@1.54.0
+  - parse5@8.1.1
+  - semver@7.8.6
+  - axios@1.23.0
   - zod@4.6.6
   - '@isaacs/nonrecursive-glob-match@1.1.0'
