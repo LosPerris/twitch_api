@@ -4,6 +4,7 @@ import { apiFetch } from '@/core/auth';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { noteProductAction } from '@/features/dashboard/support/supportPromptStorage';
 import { useToolFocus } from '@/features/dashboard/lib/ui/ToolFocusContext';
 import {
     patchSubscribeAlertPrefs,
@@ -357,6 +358,7 @@ export function useSubscribeAlertView(active: boolean, panelReady = true) {
         writeSubscribeAlertPrefs(session.userId, next);
         setSavedDraft(draftFromConfig(next));
         showToast(aT.saved, 'success', 'subscribe-alert-save');
+        noteProductAction();
     };
 
     /** Escribe el draft home en prefs sin toast (para que la URL Overlay coincida). */

@@ -4,6 +4,7 @@ import { apiFetch } from '@/core/auth';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { noteProductAction } from '@/features/dashboard/support/supportPromptStorage';
 import { useToolFocus } from '@/features/dashboard/lib/ui/ToolFocusContext';
 import {
     patchBitsRoulettePrefs,
@@ -263,6 +264,7 @@ export function useBitsRouletteView(active: boolean, panelReady = true) {
             setOptions(nextOptions);
         }
         showToast(aT.saved, 'success', 'bits-roulette-save');
+        noteProductAction();
     };
 
     const cancelLocalConfig = () => {

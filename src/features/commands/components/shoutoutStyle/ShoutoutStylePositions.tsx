@@ -25,12 +25,13 @@ export function ShoutoutStylePositions({
             <p className="text-[0.75rem] leading-snug text-text-muted">
                 {overlayT.sectionPositionsDesc}
             </p>
+            {overlay.showBoxArt === false || overlay.showGame === false ? null : (
             <div>
                 <span className={fieldLabel}>{overlayT.boxArtSize}</span>
                 <SegmentToggle
                     value={overlay.boxArtSize || 'md'}
                     aria-label={overlayT.boxArtSize}
-                    disabled={controlsOff || overlay.showBoxArt === false}
+                    disabled={controlsOff}
                     onChange={(size) =>
                         patch({ boxArtSize: parseAvatarSize(size) }, true)
                     }
@@ -40,6 +41,7 @@ export function ShoutoutStylePositions({
                     }))}
                 />
             </div>
+            )}
             <button
                 type="button"
                 disabled={controlsOff}

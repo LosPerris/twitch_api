@@ -4,6 +4,7 @@ import { apiFetch } from '@/core/auth';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { noteProductAction } from '@/features/dashboard/support/supportPromptStorage';
 import { useToolFocus } from '@/features/dashboard/lib/ui/ToolFocusContext';
 import {
     patchFollowAlertPrefs,
@@ -293,6 +294,7 @@ export function useFollowAlertView(active: boolean, panelReady = true) {
         writeFollowAlertPrefs(session.userId, next);
         setSavedDraft(draftFromConfig(next));
         showToast(aT.saved, 'success', 'follow-alert-save');
+        noteProductAction();
     };
 
     /** Escribe el draft home en prefs sin toast (para que la URL Overlay coincida). */

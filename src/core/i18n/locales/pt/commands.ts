@@ -5,35 +5,35 @@ commands: {
             follow: {
                 title: 'Comando !followage',
                 desc: 'Mostra há quanto tempo alguém te segue',
-                info: 'Gera o código para seu bot responder com o tempo exato que um usuário te segue.',
+                info: 'O chat pergunta há quanto tempo alguém segue o canal e o bot responde com o tempo real. Se a pessoa não te segue, o bot avisa.',
                 templatePlaceholder: 'Ex: {user} está sofrendo há {time}.',
                 templateVars: 'Variáveis disponíveis: {user}, {time}, {channel}',
             },
             watchtime: {
                 title: 'Comando !watchtime',
                 desc: 'Mostra há quanto tempo alguém assiste à transmissão',
-                info: 'Gera o código para seu bot responder com o tempo exato que um espectador está no canal.',
+                info: 'O chat pergunta há quanto tempo alguém está assistindo. Só responde se os pontos de lealdade do StreamElements estiverem ativos; se não, o bot devolve erro.',
                 templatePlaceholder: 'Ex: {user} está assistindo há {time}.',
                 templateVars: 'Variáveis disponíveis: {user}, {time}, {channel}',
             },
             clip: {
                 title: 'Comando !clip',
                 desc: 'Permite criar clips pelo chat',
-                info: 'Seus mods podem criar clips instantâneos digitando !clip. Requer estar ao vivo. Wizebot e Fossabot já incluem um !clip nativo, sem necessidade de integrar a API.',
+                info: 'Quem tiver permissão digita !clip ao vivo e o bot publica o link do clip. Wizebot e Fossabot já têm !clip: nesses bots este comando não faz falta.',
                 templatePlaceholder: 'Ex: Olha esse clip de {user}! 👉 {url}',
                 templateVars: 'Variáveis disponíveis: {user}, {url}',
             },
             shoutout: {
                 title: 'Comando !so',
                 desc: 'Dê um shoutout para outro streamer',
-                info: 'Gera um link para seu bot fazer um Shoutout com o jogo e link do canal.',
+                info: 'O chat nomeia um canal e o bot responde com o jogo e o link. Se o overlay de shoutout estiver ativo, o mesmo comando também aparece no OBS.',
                 templatePlaceholder: 'Ex: Vai lá seguir {user}, jogando {game} 👉 {url}',
                 templateVars: 'Variáveis disponíveis: {user}, {game}, {url}',
             },
             magic8: {
                 title: 'Comando !8ball',
                 desc: 'Comando para seus espectadores perguntarem à IA',
-                info: 'Gera o código para adicionar o comando Bola 8 Mágica ao seu bot de chat.',
+                info: 'O chat faz uma pergunta e o bot responde ao acaso, com a personalidade que escolheres. Não consulta dados reais: é um jogo.',
                 extraSelectors: {
                     mood: {
                         label: 'Personalidade',
@@ -49,7 +49,7 @@ commands: {
             russian: {
                 title: 'Comando !roulette',
                 desc: 'Jogo de Roleta Russa para o chat',
-                info: 'Seus espectadores podem jogar Roleta Russa digitando !roulette.',
+                info: 'Quem digitar o comando dispara uma vez e pode sair bem ou mal. No hardcore é mais fácil falhar.',
                 extraSelectors: {
                     hardcore: {
                         label: 'Modo Hardcore',
@@ -63,31 +63,41 @@ commands: {
             duel: {
                 title: 'Comando !duel',
                 desc: 'Duelo 1vs1 narrado (Nightbot: 3 mensagens)',
-                info: 'Com Nightbot o bot narra o duelo em 3 mensagens. Em outros bots aparece em uma única linha.',
+                info: 'Dois viewers se enfrentam e o bot escolhe um vencedor ao acaso. No Nightbot a narração sai em 3 mensagens; nos outros, numa linha só.',
             },
             slots: {
                 title: 'Comando !slots',
                 desc: 'Caça-níqueis para o chat',
-                info: 'No Nightbot os rolos saem em 3 mensagens. Em outros bots, só o resultado final.',
+                info: 'O chat gira e o bot mostra se ganhou. No Nightbot os rolos saem em 3 mensagens; nos outros, só o resultado final.',
             }
         },
         generator: {
             variables: 'Variáveis disponíveis:',
             insertVar: 'Inserir {var} na mensagem',
             botSelect: 'Selecionar Bot',
-            langSelect: 'Idioma de resposta do bot',
+            langSelect: 'Idioma',
             langOptions: {
                 es: 'Español',
                 en: 'English',
                 pt: 'Português',
             },
+            responseCustom: 'Personalizado',
+            responseDefault: 'Padrão',
             customMsg: 'Mensagem Personalizada',
-            copyFormat: 'Copiar Formato',
+            copyFormat: 'Modo',
             formatFull: 'Comando Completo',
             formatUrl: 'Apenas URL',
             ariaGenerated: 'Comando gerado',
             btnCopied: 'Copiado!',
             btnCopy: 'Copiar',
+            btnCopying: 'Copiando…',
+            stepConfig: 'Escolha o bot e a resposta',
+            stepConfigHint: 'o idioma em que o chat responde, e se você copia o comando completo ou só o link',
+            stepConfigHintShort: 'qual bot publica, e se você copia o comando completo ou só o link',
+            stepCustom: 'Escreva a mensagem',
+            stepCustomHint: 'as variáveis viram o nome, o jogo ou o link quando alguém usa o comando',
+            stepCopy: 'Copie o comando',
+            stepCopyHint: 'cole no seu bot para o chat poder usar',
             toasts: {
                 noCommand: 'Não foi possível gerar',
                 copied: 'Comando copiado',
@@ -102,7 +112,7 @@ commands: {
             followage: {
                 testTitle: 'Testar Followage',
                 testDesc: 'Verifique há quanto tempo alguém te segue',
-                testTooltip: 'Ferramenta de teste',
+                testTooltip: 'Consulta o followage de um usuário sem colar o comando no bot. A resposta é a mesma que o chat veria.',
                 channelLabel: 'Canal',
                 channelPlaceholder: 'Canal',
                 userLabel: 'Usuário',
@@ -111,7 +121,7 @@ commands: {
             watchtime: {
                 testTitle: 'Testar Watchtime',
                 testDesc: 'Verifique há quanto tempo alguém assiste ao canal',
-                testTooltip: 'Ferramenta de teste',
+                testTooltip: 'Consulta o watchtime de um usuário. Só responde se o canal tiver os pontos de lealdade ativos no StreamElements.',
                 channelLabel: 'Canal',
                 channelPlaceholder: 'Canal',
                 userLabel: 'Usuário',
@@ -126,7 +136,7 @@ commands: {
             shoutout: {
                 testTitle: 'Testar Shoutout',
                 testDesc: 'Dê um shoutout para outro canal',
-                testTooltip: 'Ferramenta de teste',
+                testTooltip: 'Mostra a mensagem de shoutout como o chat veria. Não mexe no overlay: para isso use Testar na aparência do overlay.',
                 channelLabel: 'Canal de origem',
                 channelPlaceholder: 'Seu canal',
                 userLabel: 'Canal alvo',
@@ -297,6 +307,9 @@ commands: {
             httpError: (status: number): string => `Erro HTTP ${status}.`,
             docsErrors: 'Ver ajuda de erros',
             docsLimits: 'Ver limites de cota',
+            hidesIn: 'some em {s}s',
+            chatEmpty: 'A resposta aparece aqui, como no chat',
+            chatNow: 'agora',
         },
     }
 };

@@ -81,7 +81,7 @@ feedback: {
         errorGeneric: 'An unexpected error occurred',
         title: 'Send Feedback',
         desc: 'Help us improve the panel',
-        infoTooltip: 'Send suggestions or report bugs',
+        infoTooltip: 'Tell us what is broken or what you want in the panel. If you leave your Discord, we can reply.',
         widgetAria: 'Open feedback',
         typeLabel: 'Type',
         typeGeneral: 'General',

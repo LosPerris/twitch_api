@@ -27,7 +27,6 @@ import {
 } from '@/features/alerts/lib/bitsConfettiSound';
 import { AlertFrameFields, AlertTextChromeFields } from '@/features/alerts/components/AlertFrameFields';
 import { toolConfigInput } from '@/core/utils/tw';
-import { TemplateVarPicker } from '@/features/alerts/components/TemplateVarPicker';
 import { SelectField } from '@/shared/ui/SelectField';
 import { SegmentToggle } from '@/shared/ui/SegmentToggle';
 import { FlagToggle } from '@/shared/ui/FlagToggle';
@@ -88,10 +87,17 @@ export function BitsOverlayBannerSection({
                         />
                     </label>
                     <div className="flex flex-wrap items-center gap-1">
-                        <TemplateVarPicker
-                            tokens={['{name}', '{user}', '{bits}']}
-                            onInsert={onInsertSpinBannerVar}
-                        />
+                        <span className="text-[0.6875rem] text-text-muted">{bitsT.spinBannerVars}</span>
+                        {['{name}', '{user}', '{bits}'].map((token) => (
+                            <button
+                                key={token}
+                                type="button"
+                                onClick={() => onInsertSpinBannerVar(token)}
+                                className="rounded-md border border-primary/35 bg-primary/15 px-1.5 py-0.5 font-mono text-[0.75rem] font-medium text-brand-text transition-colors hover:border-primary/55 hover:bg-primary/25"
+                            >
+                                {token}
+                            </button>
+                        ))}
                     </div>
                 </div>
             ) : null}
@@ -302,6 +308,7 @@ export function BitsOverlayEffectsSection({
                 onLabel={bitsT.toggleOn}
                 offLabel={bitsT.toggleOff}
             />
+            {bitsConfig.confetti ? (
             <label className="block text-[0.7rem] text-text-muted">
                 {bitsT.confettiSound}
                 <div className="mt-1 flex items-center gap-2">
@@ -321,16 +328,18 @@ export function BitsOverlayEffectsSection({
                             }))}
                         />
                     </div>
+                    {bitsConfig.confettiSound !== 'none' ? (
                     <button
                         type="button"
-                        disabled={bitsConfig.confettiSound === 'none'}
                         onClick={() => playBitsConfettiSound(bitsConfig.confettiSound)}
-                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5"
                     >
                         {bitsT.confettiSoundPreview}
                     </button>
+                    ) : null}
                 </div>
             </label>
+            ) : null}
         </div>
     );
 }

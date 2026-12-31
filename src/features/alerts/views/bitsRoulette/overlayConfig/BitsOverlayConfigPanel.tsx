@@ -39,30 +39,20 @@ type BitsOverlayConfigPanelProps = {
     vm: BitsVm;
 };
 
-type BitsSectionId =
-    | 'look'
-    | 'banner'
-    | 'selection'
-    | 'text'
-    | 'layout'
-    | 'card'
-    | 'effects'
-    | 'test';
-
 function bitsSectionsForMode(
     mode: BitsReactionMode,
     aT: BitsVm['aT']
-): { id: BitsSectionId; label: string }[] {
-    const look = { id: 'look' as const, label: aT.sectionLook };
-    const card = { id: 'card' as const, label: aT.sectionCard };
-    const test = { id: 'test' as const, label: aT.sectionTest };
+) {
+    const look = { id: 'look' as const, label: aT.sectionLook, group: 'appearance' as const };
+    const card = { id: 'card' as const, label: aT.sectionCard, group: 'appearance' as const };
+    const test = { id: 'test' as const, label: aT.sectionTest, group: 'test' as const };
 
     if (mode === 'roulette') {
         return [
             look,
-            { id: 'banner', label: aT.sectionBanner },
+            { id: 'banner', label: aT.sectionBanner, group: 'content' as const },
             card,
-            { id: 'effects', label: aT.sectionEffects },
+            { id: 'effects', label: aT.sectionEffects, group: 'appearance' as const },
             test
         ];
     }
@@ -70,9 +60,9 @@ function bitsSectionsForMode(
     if (mode === 'message') {
         return [
             look,
-            { id: 'selection', label: aT.sectionSelection },
-            { id: 'text', label: aT.sectionText },
-            { id: 'layout', label: aT.sectionLayout },
+            { id: 'selection', label: aT.sectionSelection, group: 'content' as const },
+            { id: 'text', label: aT.sectionText, group: 'content' as const },
+            { id: 'layout', label: aT.sectionLayout, group: 'appearance' as const },
             card,
             test
         ];
@@ -80,11 +70,11 @@ function bitsSectionsForMode(
 
     return [
         look,
-        { id: 'selection', label: aT.sectionSelection },
-        { id: 'text', label: aT.sectionText },
-        { id: 'layout', label: aT.sectionLayout },
+        { id: 'selection', label: aT.sectionSelection, group: 'content' as const },
+        { id: 'text', label: aT.sectionText, group: 'content' as const },
+        { id: 'layout', label: aT.sectionLayout, group: 'appearance' as const },
         card,
-        { id: 'effects', label: aT.sectionEffects },
+        { id: 'effects', label: aT.sectionEffects, group: 'appearance' as const },
         test
     ];
 }

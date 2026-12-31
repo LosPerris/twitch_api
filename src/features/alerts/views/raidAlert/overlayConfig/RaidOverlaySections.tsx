@@ -373,21 +373,23 @@ export function RaidOverlayMotionSection({
                             }))}
                         />
                     </div>
+                    {raidConfig.alertSound !== 'none' ? (
                     <button
                         type="button"
-                        disabled={raidConfig.alertSound === 'none'}
                         onClick={() =>
                             playBitsConfettiSound(
                                 raidConfig.alertSound,
                                 raidConfig.alertSoundVolume
                             )
                         }
-                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5"
                     >
                         {raidT.alertSoundPreview}
                     </button>
+                    ) : null}
                 </div>
             </label>
+            {raidConfig.alertSound === 'none' ? null : (
             <label className="block text-[0.7rem] text-text-muted">
                 {raidT.alertSoundVolume}
                 <input
@@ -405,6 +407,7 @@ export function RaidOverlayMotionSection({
                     className="mt-2 w-full accent-primary"
                 />
             </label>
+            )}
             {onPreviewMotion ? (
                 <button
                     type="button"
@@ -450,6 +453,8 @@ export function RaidOverlayAvatarSection({
                     {raidT.showViewersBadge}
                 </button>
             </div>
+            {raidConfig.showAvatar ? (
+            <>
             <label className="block text-[0.7rem] text-text-muted">
                 {raidT.avatarSize}
                 <div className="mt-1">
@@ -464,7 +469,6 @@ export function RaidOverlayAvatarSection({
                         }
                         aria-label={raidT.avatarSize}
                         className="!w-full !max-w-none min-w-0"
-                        disabled={!raidConfig.showAvatar}
                         options={(['sm', 'md', 'lg'] as const).map((id) => ({
                             value: id,
                             label: raidT.avatarSizes[id]
@@ -486,7 +490,6 @@ export function RaidOverlayAvatarSection({
                         }
                         aria-label={raidT.avatarShape}
                         className="!w-full !max-w-none min-w-0"
-                        disabled={!raidConfig.showAvatar}
                         options={(['circle', 'rounded', 'square'] as const).map((id) => ({
                             value: id,
                             label: raidT.avatarShapes[id]
@@ -494,6 +497,8 @@ export function RaidOverlayAvatarSection({
                     />
                 </div>
             </label>
+            </>
+            ) : null}
         </div>
     );
 }
@@ -642,6 +647,7 @@ export function RaidOverlayEffectsSection({
                 onLabel={raidT.toggleOn}
                 offLabel={raidT.toggleOff}
             />
+            {raidConfig.confetti ? (
             <label className="block text-[0.7rem] text-text-muted">
                 {raidT.confettiSound}
                 <div className="mt-1 flex items-center gap-2">
@@ -661,16 +667,18 @@ export function RaidOverlayEffectsSection({
                             }))}
                         />
                     </div>
+                    {raidConfig.confettiSound !== 'none' ? (
                     <button
                         type="button"
-                        disabled={raidConfig.confettiSound === 'none'}
                         onClick={() => playBitsConfettiSound(raidConfig.confettiSound)}
-                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5"
                     >
                         {raidT.confettiSoundPreview}
                     </button>
+                    ) : null}
                 </div>
             </label>
+            ) : null}
         </div>
     );
 }

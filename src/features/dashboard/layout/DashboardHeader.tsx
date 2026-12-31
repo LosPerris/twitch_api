@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import type { DashboardTab } from '@/core/config/config';
+import { pageTitle } from '@/core/config/pageTitle';
 import { isToolTab, TAB_META } from '@/features/dashboard/lib/tabs/dashboardTabs';
 import { Maximize2, Menu } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/I18nContext';
@@ -28,7 +30,12 @@ export function DashboardHeader({
     const { t } = useTranslation();
     const meta = TAB_META[tab];
     const tabKey = tab as keyof typeof t.sidebar.items;
+    const sectionName = t.sidebar.items[tabKey] || meta.title;
     const showFocusToggle = Boolean(onEnterFocusMode) && isToolTab(tab);
+
+    useEffect(() => {
+        document.title = pageTitle(sectionName);
+    }, [sectionName]);
 
     return (
         <header className="w-full pt-7">
@@ -48,7 +55,7 @@ export function DashboardHeader({
                     <div className="flex items-center gap-2.5">
                         <meta.icon className="h-[1.3rem] w-[1.3rem] text-primary" />
                         <h1 className="text-[1.35rem] font-semibold tracking-tight text-text-main md:text-[1.5rem]">
-                            {t.sidebar.items[tabKey] || meta.title}
+                            {sectionName}
                         </h1>
                     </div>
                     <p className="mt-1 hidden text-[0.85rem] text-text-muted md:block">

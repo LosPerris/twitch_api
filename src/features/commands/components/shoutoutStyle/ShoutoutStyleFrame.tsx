@@ -54,12 +54,14 @@ export function ShoutoutStyleFrame({
                     }))}
                 />
             </div>
+            {overlay.frameStyle === 'bleed' ? null : (
+            <>
             <div>
                 <span className={fieldLabel}>{overlayT.cornerRadius}</span>
                 <SegmentToggle
                     value={overlay.cornerRadius}
                     aria-label={overlayT.cornerRadius}
-                    disabled={controlsOff || overlay.frameStyle === 'bleed'}
+                    disabled={controlsOff}
                     onChange={(radius) =>
                         patch({ cornerRadius: parseCornerRadius(radius) }, true)
                     }
@@ -73,7 +75,7 @@ export function ShoutoutStyleFrame({
                 label={overlayT.shadow}
                 hint={overlayT.shadowHint}
                 checked={overlay.shadow !== false}
-                disabled={controlsOff || overlay.frameStyle === 'bleed'}
+                disabled={controlsOff}
                 onChange={(shadow) => patch({ shadow }, true)}
                 onLabel={overlayT.shadowOn}
                 offLabel={overlayT.shadowOff}
@@ -91,7 +93,7 @@ export function ShoutoutStyleFrame({
                     max={100}
                     step={5}
                     value={overlay.scalePercent}
-                    disabled={controlsOff || overlay.frameStyle === 'bleed'}
+                    disabled={controlsOff}
                     onChange={(e) =>
                         patch({
                             scalePercent: clampScalePercent(Number(e.target.value))
@@ -100,6 +102,8 @@ export function ShoutoutStyleFrame({
                     className="w-full accent-primary disabled:opacity-50"
                 />
             </div>
+            </>
+            )}
         </div>
     );
 }

@@ -35,7 +35,7 @@ tools: {
             btnPause: 'Pausar',
             btnStart: 'Iniciar',
             btnReload: 'Limpar',
-            tooltip: 'Lista quem escreve no chat em tempo real',
+            tooltip: 'Mostra quem está no chat e o que escreve, agora. Precisa da permissão de chatters da Twitch e de a live estar no ar.',
             permissionsNeeded:
                 'Falta a permissão da Twitch para ler chatters. Reautorize para escanear o chat.',
             table: {
@@ -75,7 +75,7 @@ tools: {
             btnIncrease: '+',
             startTimer: 'Iniciar Medição',
             reset: 'Resetar',
-            tooltip: 'Mede o engajamento do chat',
+            tooltip: 'Conta as palavras que mais se repetem nos minutos que escolheres. Mostra do que o chat fala nesse intervalo, não o histórico do canal.',
             table: {
                 word: 'Palavra',
                 count: 'Menções',
@@ -106,7 +106,7 @@ tools: {
             listUpdated: 'Lista atualizada',
             reloadUsers: 'Recarregar usuários',
             reset: 'Reiniciar sorteio',
-            infoTooltip: "Sorteia um vencedor do chat: entra todo mundo ou com uma palavra, e filtre por cargos",
+            infoTooltip: 'Quem escrever no chat entra no sorteio, ou só se usar a palavra que definires. Podes limitar por cargo e fechar as inscrições antes de girar.',
             permissionsNeeded:
                 'Falta a permissão da Twitch para ler chatters. Reautorize para sortear do chat.',
             spinBtn: 'Girar Roleta',
@@ -163,7 +163,7 @@ tools: {
             statusAnswered: 'Respondida',
             statusSkipped: 'Pulada',
             doneCount: 'arquivadas',
-            tooltip: 'Os viewers enviam perguntas com o comando; você as gerencia no painel.',
+            tooltip: 'Os viewers mandam perguntas com o comando que configurares. Aqui vês, marcas como respondidas ou passas. Não se publicam sozinhas no chat.',
             started: 'Escuta de perguntas ativada',
             stopped: 'Escuta de perguntas pausada',
             missingFilter: 'Escolha pelo menos um cargo que possa perguntar',
@@ -207,7 +207,7 @@ tools: {
             emptyLog: 'Ainda sem extensões',
             emptyLogHint: 'Quando bits, subs ou !addtime somarem tempo, aparecerá aqui.',
             openConfig: 'Aparência',
-            triggerHint: 'Bits e subs via EventSub; chat com esta aba aberta.',
+            triggerHint: 'Bits e assinaturas somam tempo mesmo se saíres desta aba. Os comandos do chat só contam se deixares esta página aberta.',
             loadError: 'Não foi possível carregar Extensível',
             saveError: 'Não foi possível salvar',
             save: 'Salvar',

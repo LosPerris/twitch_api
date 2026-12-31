@@ -57,6 +57,7 @@ export function WatchtimeView() {
             <CommandGeneratorCard
                 config={COMMAND_CONFIG.watchtime}
                 headerBadge={disclaimerBadge}
+                connectsToTest
             />
 
             <Sheet
@@ -102,6 +103,7 @@ export function WatchtimeView() {
                 infoTooltip={viewT.watchtime.testTooltip}
                 onTest={handleTest}
                 result={toApiTestResult(loading, storedResult)}
+                commandId="watchtime"
             >
                 <FormField
                     label={viewT.watchtime.channelLabel}

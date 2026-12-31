@@ -86,7 +86,7 @@ function previewAnimClass(mode: ShoutoutAnimMode, phase: 'enter' | 'exit'): stri
     return animClassName(mode, phase, 'so-prev');
 }
 
-type PreviewMode = 'clip' | 'fallback';
+export type ShoutoutPreviewMode = 'clip' | 'fallback';
 
 interface ShoutoutOverlayPreviewProps {
     overlay: ShoutoutOverlayState;
@@ -106,6 +106,8 @@ interface ShoutoutOverlayPreviewProps {
     /** Permite arrastrar capas en la vista previa. */
     interactive?: boolean;
     patch?: (partial: Partial<ShoutoutOverlayState>, immediate?: boolean) => void;
+    previewMode: ShoutoutPreviewMode;
+    onPreviewModeChange: (mode: ShoutoutPreviewMode) => void;
 }
 
 export function ShoutoutOverlayPreview({
@@ -120,7 +122,9 @@ export function ShoutoutOverlayPreview({
     fallbackNoneLabel,
     avatarUrl,
     interactive = false,
-    patch
+    patch,
+    previewMode,
+    onPreviewModeChange
 }: ShoutoutOverlayPreviewProps) {
     const user = userLabel.trim() || 'streamer';
     const themePalette = useOverlayPreviewPalette('auto');
@@ -185,7 +189,6 @@ export function ShoutoutOverlayPreview({
         boxart: boxArtOffset
     };
 
-    const [previewMode, setPreviewMode] = useState<PreviewMode>('clip');
     const [phase, setPhase] = useState<'enter' | 'exit'>('enter');
     const [playId, setPlayId] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -270,12 +273,6 @@ export function ShoutoutOverlayPreview({
         paused,
         draggingId
     ]);
-
-    useEffect(() => {
-        if (overlay.fallback === 'none' && previewMode === 'fallback') {
-            setPreviewMode('clip');
-        }
-    }, [overlay.fallback, previewMode]);
 
     useEffect(() => {
         const el = videoRef.current;
@@ -389,6 +386,7 @@ export function ShoutoutOverlayPreview({
     };
 
     const cls = previewAnimClass(phase === 'exit' ? exitAnim : enterAnim, phase);
+    const showClipMedia = previewMode === 'clip';
     const showFallback = previewMode === 'fallback' && overlay.fallback === 'avatar';
     const totalSec = overlay.maxDurationSec + (overlay.exitDelaySec || 0);
     const canDrag = interactive && Boolean(patch) && previewMode === 'clip';
@@ -445,12 +443,9 @@ export function ShoutoutOverlayPreview({
             <style>{PREVIEW_CSS}</style>
 
             <SegmentToggle
-                value={previewMode === 'fallback' && overlay.fallback === 'none' ? 'clip' : previewMode}
+                value={previewMode}
                 aria-label={clipModeLabel}
-                onChange={(id) => {
-                    if (id === 'fallback' && overlay.fallback === 'none') return;
-                    setPreviewMode(id);
-                }}
+                onChange={(id) => onPreviewModeChange(id === 'fallback' ? 'fallback' : 'clip')}
                 options={[
                     { id: 'clip', label: clipModeLabel },
                     { id: 'fallback', label: fallbackModeLabel }
@@ -525,7 +520,7 @@ export function ShoutoutOverlayPreview({
                                     </div>
                                 ) : null}
                             </div>
-                        ) : (
+                        ) : showClipMedia ? (
                             <>
                                 {/* Solo el media anima con transform; el HUD vive fuera. */}
                                 <div
@@ -603,11 +598,11 @@ export function ShoutoutOverlayPreview({
                                     </div>
                                 ) : null}
                             </>
-                        )}
+                        ) : null}
                     </div>
                 </div>
 
-                {overlay.fallback === 'none' && previewMode === 'clip' ? (
+                {overlay.fallback === 'none' && previewMode === 'fallback' ? (
                     <p className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-md bg-black/55 px-2 py-0.5 text-[0.625rem] text-white/55">
                         {fallbackNoneLabel}
                     </p>
@@ -616,7 +611,8 @@ export function ShoutoutOverlayPreview({
 
             <div className="flex items-center justify-between gap-2">
                 <p className="text-[0.6875rem] tabular-nums text-text-muted">
-                    {overlay.volume}% · {totalSec}s
+                    {previewMode === 'clip' ? `${overlay.volume}% · ` : ''}
+                    {totalSec}s
                 </p>
                 <div className="flex items-center gap-1.5">
                     <button

@@ -377,21 +377,23 @@ export function SubscribeOverlayMotionSection({
                             }))}
                         />
                     </div>
+                    {subscribeConfig.alertSound !== 'none' ? (
                     <button
                         type="button"
-                        disabled={subscribeConfig.alertSound === 'none'}
                         onClick={() =>
                             playBitsConfettiSound(
                                 subscribeConfig.alertSound,
                                 subscribeConfig.alertSoundVolume
                             )
                         }
-                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5"
                     >
                         {subscribeT.alertSoundPreview}
                     </button>
+                    ) : null}
                 </div>
             </label>
+            {subscribeConfig.alertSound === 'none' ? null : (
             <label className="block text-[0.7rem] text-text-muted">
                 {subscribeT.alertSoundVolume}
                 <input
@@ -409,6 +411,7 @@ export function SubscribeOverlayMotionSection({
                     className="mt-2 w-full accent-primary"
                 />
             </label>
+            )}
             {onPreviewMotion ? (
                 <button
                     type="button"
@@ -436,6 +439,8 @@ export function SubscribeOverlayAvatarSection({
                 onLabel={subscribeT.toggleOn}
                 offLabel={subscribeT.toggleOff}
             />
+            {subscribeConfig.showAvatar ? (
+            <>
             <label className="block text-[0.7rem] text-text-muted">
                 {subscribeT.avatarSize}
                 <div className="mt-1">
@@ -450,7 +455,6 @@ export function SubscribeOverlayAvatarSection({
                         }
                         aria-label={subscribeT.avatarSize}
                         className="!w-full !max-w-none min-w-0"
-                        disabled={!subscribeConfig.showAvatar}
                         options={(['sm', 'md', 'lg'] as const).map((id) => ({
                             value: id,
                             label: subscribeT.avatarSizes[id]
@@ -472,7 +476,6 @@ export function SubscribeOverlayAvatarSection({
                         }
                         aria-label={subscribeT.avatarShape}
                         className="!w-full !max-w-none min-w-0"
-                        disabled={!subscribeConfig.showAvatar}
                         options={(['circle', 'rounded', 'square'] as const).map((id) => ({
                             value: id,
                             label: subscribeT.avatarShapes[id]
@@ -480,6 +483,8 @@ export function SubscribeOverlayAvatarSection({
                     />
                 </div>
             </label>
+            </>
+            ) : null}
         </div>
     );
 }
@@ -757,6 +762,7 @@ export function SubscribeOverlayEffectsSection({
                 onLabel={subscribeT.toggleOn}
                 offLabel={subscribeT.toggleOff}
             />
+            {subscribeConfig.confetti ? (
             <label className="block text-[0.7rem] text-text-muted">
                 {subscribeT.confettiSound}
                 <div className="mt-1 flex items-center gap-2">
@@ -776,16 +782,18 @@ export function SubscribeOverlayEffectsSection({
                             }))}
                         />
                     </div>
+                    {subscribeConfig.confettiSound !== 'none' ? (
                     <button
                         type="button"
-                        disabled={subscribeConfig.confettiSound === 'none'}
                         onClick={() => playBitsConfettiSound(subscribeConfig.confettiSound)}
-                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5"
                     >
                         {subscribeT.confettiSoundPreview}
                     </button>
+                    ) : null}
                 </div>
             </label>
+            ) : null}
         </div>
     );
 }

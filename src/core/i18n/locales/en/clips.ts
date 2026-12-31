@@ -6,7 +6,7 @@ clips: {
         btnFavsOnly: 'Show favorites only',
         btnReload: 'Reload clips',
         btnExportCsv: 'Export gallery to CSV',
-        tooltip: 'Clip tools: download, VOD, and CSV.',
+        tooltip: 'Search channel clips, download them, and export the list to CSV. A VOD is the full stream; a clip is the short cut.',
         searchPlaceholder: 'Search by title or creator...',
         sortLabel: 'Sort by',
         noClips: 'No clips found.',

@@ -6,7 +6,7 @@ clips: {
         btnFavsOnly: 'Mostrar apenas favoritos',
         btnReload: 'Recarregar clips',
         btnExportCsv: 'Exportar galeria para CSV',
-        tooltip: 'Ferramentas de clip: download, VOD e CSV.',
+        tooltip: 'Procura clips do canal, descarrega-os e exporta a lista para CSV. O VOD é o vídeo longo da live; o clip é o recorte curto.',
         searchPlaceholder: 'Buscar por título ou criador...',
         sortLabel: 'Ordenar por',
         noClips: 'Nenhum clip encontrado.',

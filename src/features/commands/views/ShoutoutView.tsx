@@ -81,6 +81,7 @@ export function ShoutoutView() {
             >
                 <CommandGeneratorCard
                     config={COMMAND_CONFIG.shoutout}
+                    connectsToTest
                     headerBadge={
                         <div className="flex h-8 items-center gap-1.5">
                             <OverlayConnectionBadge tool="shoutout" active={!configOpen} compact />
@@ -99,6 +100,7 @@ export function ShoutoutView() {
                     infoTooltip={viewT.shoutout.testTooltip}
                     onTest={handleTest}
                     result={toApiTestResult(loading, storedResult)}
+                    commandId="shoutout"
                 >
                     <FormField
                         label={viewT.shoutout.channelLabel}

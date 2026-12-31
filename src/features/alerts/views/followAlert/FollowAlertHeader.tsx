@@ -125,7 +125,7 @@ export function FollowAlertHeader({
                                     onClick={() => selectReactionMode(mode.id)}
                                     className={`relative z-[1] inline-flex h-full items-center rounded-md px-2.5 text-[0.75rem] leading-none transition-colors duration-200 ${
                                         selected
-                                            ? 'font-semibold text-primary'
+                                            ? 'font-semibold text-text-main'
                                             : `font-medium text-text-muted ${hoverSubtleChip}`
                                     }`}
                                 >
@@ -148,7 +148,7 @@ export function FollowAlertHeader({
                     aria-pressed={announceChat}
                     aria-label={aT.announceChat}
                     className={`${toolHeaderIconBtn} ${
-                        announceChat ? 'bg-primary/10 text-primary' : ''
+                        announceChat ? 'bg-primary/10 text-text-main' : ''
                     }`}
                 >
                     <MessageSquare className="size-4" />

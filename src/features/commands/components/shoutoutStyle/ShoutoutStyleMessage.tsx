@@ -58,7 +58,7 @@ export function ShoutoutStyleMessage({
                             }
                             className={`inline-flex h-7 items-center rounded-md border px-2 text-[0.6875rem] font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
                                 active
-                                    ? 'border-primary/35 bg-primary/10 text-primary'
+                                    ? 'border-primary/35 bg-primary/10 text-text-main'
                                     : 'border-border-subtle text-text-muted hover:bg-white/[0.02] hover:text-text-main'
                             }`}
                         >
@@ -83,7 +83,7 @@ export function ShoutoutStyleMessage({
                     }}
                     className={`inline-flex h-7 items-center rounded-md border px-2 text-[0.6875rem] font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         !isShoutoutPresetMessage(overlay.message)
-                            ? 'border-primary/35 bg-primary/10 text-primary'
+                            ? 'border-primary/35 bg-primary/10 text-text-main'
                             : 'border-border-subtle text-text-muted hover:bg-white/[0.02] hover:text-text-main'
                     }`}
                 >

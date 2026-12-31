@@ -330,6 +330,21 @@ describe('commandsController', () => {
             );
             expect(publishShoutoutOverlay).toHaveBeenCalled();
         });
+
+        it('responde el titular en inglés cuando lang=en y no hay plantilla', async () => {
+            (apiService.getUserId as jest.Mock).mockResolvedValue('target_id');
+            (apiService.getChannelInfo as jest.Mock).mockResolvedValue({ game_name: 'Fortnite' });
+            const req = mockReq({
+                query: { touser: 'TargetUser', lang: 'en' }
+            });
+            const res = mockRes();
+
+            await getShoutout(req, res);
+
+            expect(res.send).toHaveBeenCalledWith(
+                'Go follow TargetUser! They were playing Fortnite'
+            );
+        });
     });
 
     describe('watchtime', () => {

@@ -49,6 +49,8 @@
   --animate-tab-in: tabIn 0.2s ease-out forwards;
   --animate-dropdown-in-up: dropdownInUp 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-dropdown-in-right: dropdownInRight 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-prompt-in-down: promptInDown 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-prompt-out-up: promptOutUp 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
 
   @keyframes fadeInSoft {
     from {
@@ -122,6 +124,30 @@
     to {
       opacity: 1;
       transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes promptInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes promptOutUp {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-10px);
     }
   }
 
@@ -351,6 +377,62 @@
 
   *::-webkit-scrollbar-thumb:hover {
     background-color: var(--border-strong);
+  }
+
+  input[type='range'] {
+    accent-color: var(--primary);
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--border-strong) 85%, transparent);
+    cursor: pointer;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--border-strong) 85%, transparent);
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 3px solid var(--primary);
+    border-radius: 999px;
+    background: var(--bg-panel);
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 4px;
+    border: none;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--border-strong) 85%, transparent);
+  }
+
+  input[type='range']::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--primary);
+    border-radius: 999px;
+    background: var(--bg-panel);
+  }
+
+  input[type='number'] {
+    appearance: textfield;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
   }
 
   a:not([class]):not([role="button"]) {

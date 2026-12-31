@@ -27,6 +27,7 @@ import {
 import { isToolTab } from '@/features/dashboard/lib/tabs/dashboardTabs';
 import { ToolFocusProvider } from '@/features/dashboard/lib/ui/ToolFocusContext';
 import { DashboardOnboarding } from '@/features/dashboard/onboarding/DashboardOnboarding';
+import { SupportPrompt } from '@/features/dashboard/support/SupportPrompt';
 
 type ToolFocusPhase = 'off' | 'pre' | 'in' | 'on' | 'out';
 
@@ -221,6 +222,9 @@ function DashboardMain({
                     onOpenMobile={onOpenMobile}
                     onCloseMobile={onCloseMobile}
                 />
+                {session.userId ? (
+                    <SupportPrompt userId={session.userId} tab={tab} hidden={toolFocus} />
+                ) : null}
             </ToolFocusProvider>
         </DashboardPanelProvider>
     );

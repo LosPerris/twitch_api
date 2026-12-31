@@ -33,7 +33,7 @@ home: {
             subtitle: 'Filter by category or resource in real-time •',
             syncing: 'Syncing...',
             liveBadge: 'LIVE',
-            liveTooltip: 'Filter by category or resource. New events arrive live.',
+            liveTooltip: 'These filters only change what you see in the list. New events keep arriving even with a filter on.',
             emptyFiltered: 'No results',
             emptyAll: 'No recent activity',
             emptyFilteredDesc: 'Try another filter or return to All.',

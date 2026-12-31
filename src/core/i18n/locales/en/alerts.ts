@@ -77,7 +77,7 @@ alerts: {
             previewTitle: 'Preview',
             previewHint: 'Visual reference for the overlay. The real test goes to OBS.',
             triggerHint:
-                'Set when and what reacts here. The overlay gear is look, caption, and OBS test only.',
+                'Choose how many bits it takes and whether that amount must be exact or a minimum. The gear only changes how it looks in OBS.',
             optionsTitle: 'Prizes',
             addOption: 'Add',
             removeOption: 'Remove',
@@ -139,7 +139,7 @@ alerts: {
             winnerHoldHint: 'How long the winner card stays. From 3 to 15 seconds.',
             donorLabel: 'Cheer from {name}',
             spinBanner: 'Text while spinning',
-            spinBannerHint: '{name} and {bits}',
+            spinBannerHint: 'Shows above the wheel while it spins.',
             spinBannerText: 'Text',
             spinBannerVars: 'Available variables:',
             spinBannerInsertVar: 'Insert {var}',
@@ -249,7 +249,7 @@ alerts: {
             imageCaptionHint:
                 'Optional. Placeholders: {name}, {user}, {count}. Leave empty for image only.',
             triggerHint:
-                'Set when and what reacts here. The overlay gear is look, text, and OBS test only.',
+                'The alert fires when someone follows the channel. The cooldown keeps them from stacking. The gear only changes the look in OBS.',
             permissionsNeeded: 'Live follows need the Twitch followers permission.',
             openConfig: 'Appearance',
             back: 'Back',
@@ -430,7 +430,7 @@ alerts: {
             imageCaptionHint:
                 'Optional. Placeholders: {name}, {user}, {viewers}. Leave empty for image only.',
             triggerHint:
-                'Set when and what reacts here. The overlay gear is look, text, and OBS test only.',
+                'The alert fires when you get raided. The cooldown is the minimum gap between raids. The gear only changes the look in OBS.',
             permissionsNeeded: 'Raids use EventSub (no extra follower permission).',
             openConfig: 'Appearance',
             back: 'Back',
@@ -610,7 +610,7 @@ alerts: {
             imageCaptionHint:
                 'Optional. Placeholders: {name}, {user}, {tier}. Leave empty for image only.',
             triggerHint:
-                'Set when and what reacts here. The overlay gear is look, text, and OBS test only.',
+                'The alert fires for the subscriptions, gifts, and renewals you turn on below. The gear only changes the look in OBS.',
             permissionsNeeded:
                 'Live subscriptions need the Twitch channel:read:subscriptions permission.',
             openConfig: 'Appearance',

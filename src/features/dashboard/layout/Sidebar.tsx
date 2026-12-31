@@ -10,7 +10,7 @@ import {
     hoverSubtleIconBtn,
     APP_BOTTOM_BAR_H
 } from '@/core/utils/tw';
-import { AppLogo } from '@/shared/ui/AppLogo';
+import { Pato } from '@/shared/ui/Pato';
 import { PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { useRequiredSession } from '@/core/session/useSession';
@@ -85,7 +85,6 @@ export function Sidebar({
         session.login && session.login.toLowerCase() !== (session.displayName ?? '').toLowerCase()
             ? `@${session.login}`
             : '';
-    const twitchProfileUrl = session.login ? `https://www.twitch.tv/${session.login}` : '#';
     const avatarSrc =
         session.profile_image_url?.replace('300x300', '70x70') ?? staticPath('/img/logo.svg');
 
@@ -157,7 +156,7 @@ export function Sidebar({
                             railCollapsed ? 'justify-center gap-0' : 'gap-2.5'
                         }`}
                     >
-                        <AppLogo className="pointer-events-none h-8 w-8 shrink-0 text-primary" />
+                        <Pato className="pointer-events-none h-5 w-5 shrink-0 text-primary" />
                         <span
                             className={`whitespace-nowrap text-[0.875rem] font-bold leading-none tracking-tight text-text-main transition-[max-width,opacity,margin] ${SIDEBAR_MOTION} ${
                                 railCollapsed
@@ -298,7 +297,6 @@ export function Sidebar({
 
                         <SidebarAccountMenu
                             railCollapsed={railCollapsed}
-                            twitchProfileUrl={twitchProfileUrl}
                             t={t}
                             onSettings={onSettings}
                             onClose={onClose}

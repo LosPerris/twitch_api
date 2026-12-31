@@ -41,27 +41,17 @@ type SubscribeOverlayConfigPanelProps = {
     vm: SubscribeVm;
 };
 
-type SubscribeSectionId =
-    | 'look'
-    | 'content'
-    | 'block'
-    | 'layout'
-    | 'motion'
-    | 'effects'
-    | 'filters'
-    | 'test';
-
 function subscribeSectionsForMode(
     mode: SubscribeReactionMode,
     aT: SubscribeVm['aT']
-): { id: SubscribeSectionId; label: string }[] {
-    const look = { id: 'look' as const, label: aT.sectionLook };
-    const content = { id: 'content' as const, label: aT.sectionContent };
-    const block = { id: 'block' as const, label: aT.sectionBlock };
-    const layout = { id: 'layout' as const, label: aT.sectionLayout };
-    const motion = { id: 'motion' as const, label: aT.sectionMotion };
-    const filters = { id: 'filters' as const, label: aT.sectionFilters };
-    const test = { id: 'test' as const, label: aT.sectionTest };
+) {
+    const look = { id: 'look' as const, label: aT.sectionLook, group: 'appearance' as const };
+    const content = { id: 'content' as const, label: aT.sectionContent, group: 'content' as const };
+    const block = { id: 'block' as const, label: aT.sectionBlock, group: 'appearance' as const };
+    const layout = { id: 'layout' as const, label: aT.sectionLayout, group: 'appearance' as const };
+    const motion = { id: 'motion' as const, label: aT.sectionMotion, group: 'appearance' as const };
+    const filters = { id: 'filters' as const, label: aT.sectionFilters, group: 'appearance' as const };
+    const test = { id: 'test' as const, label: aT.sectionTest, group: 'test' as const };
 
     if (mode === 'message') {
         return [look, content, block, layout, motion, filters, test];
@@ -73,7 +63,7 @@ function subscribeSectionsForMode(
         block,
         layout,
         motion,
-        { id: 'effects', label: aT.sectionEffects },
+        { id: 'effects', label: aT.sectionEffects, group: 'appearance' as const },
         filters,
         test
     ];

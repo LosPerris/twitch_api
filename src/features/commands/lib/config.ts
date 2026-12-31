@@ -37,7 +37,8 @@ export interface CommandConfigItem {
 
 const appendLangParam = (params: string, extraValues?: Record<string, string>) => {
     const lang = extraValues?.lang;
-    return lang && lang !== 'es' ? `${params}&lang=${encodeURIComponent(lang)}` : params;
+    if (!lang) return params;
+    return `${params}&lang=${encodeURIComponent(lang)}`;
 };
 
 export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
@@ -46,7 +47,7 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: UserRoundCheck,
         desc: '',
-        info: 'Genera el código para que tu bot responda con el tiempo exacto que un usuario te sigue.',
+        info: 'El chat pregunta cuánto tiempo lleva siguiendo el canal y el bot responde con el tiempo real. Si esa persona no te sigue, el bot lo dice.',
         templatePlaceholder: 'Ej: {user} lleva sufriendo {time}.',
         templateVars: 'Variables: {user}, {time}, {channel}',
         supportsLanguage: true,
@@ -65,7 +66,7 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: Clock,
         desc: '',
-        info: 'Genera el código para que tu bot responda con el tiempo exacto que un espectador lleva en el canal.',
+        info: 'El chat pregunta cuánto lleva viendo el canal. Solo responde si tienes los puntos de lealtad activos en StreamElements; si no, el bot devuelve error.',
         templatePlaceholder: 'Ej: {user} lleva {time} viendo el stream.',
         templateVars: 'Variables: {user}, {time}, {channel}',
         supportsLanguage: true,
@@ -84,7 +85,7 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: Video,
         desc: '',
-        info: 'Tus moderadores podrán crear clips instantáneos escribiendo !clip. Requiere estar en vivo. Wizebot y Fossabot ya incluyen !clip nativo, no hace falta integrar la API.',
+        info: 'Quien tenga permiso escribe !clip en directo y el bot publica el enlace del clip. Wizebot y Fossabot ya traen !clip: en esos bots no hace falta este comando.',
         excludedBots: ['wizebot', 'fossabot'],
         templatePlaceholder: 'Ej: ¡Miren este clip de {user}! 👉 {url}',
         templateVars: 'Variables: {user}, {url}',
@@ -107,13 +108,15 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: Megaphone,
         desc: '',
-        info: 'Genera un enlace para que tu bot haga un Shoutout con el juego y el enlace del canal.',
+        info: 'El chat nombra un canal y el bot responde con el juego y el enlace. Si activas el overlay de shoutout, el mismo comando también lo muestra en OBS.',
         templatePlaceholder: 'Ej: Dale follow a {user}, jugando {game} 👉 {url}',
         templateVars: 'Variables disponibles: {user}, {game}, {url}',
-        generate: (domain, login, tokenParam, bot, templateVal, _queryParams) => {
+        supportsLanguage: true,
+        generate: (domain, login, tokenParam, bot, templateVal, _queryParams, extraValues = {}) => {
             const botUtils = CommandGenerator.bots[bot];
             const targetArg = botUtils.arg('touser') || botUtils.arg('1');
             let params = `channel=${login}&touser=${targetArg}&${tokenParam}`;
+            params = appendLangParam(params, extraValues);
             if (templateVal) params += `&template=${encodeURIComponent(templateVal)}`;
             const cmd = CommandGenerator.generate(bot, `${domain}/shoutout`, params);
             return { full: botUtils.addcmd('!so', cmd), url: cmd };
@@ -124,7 +127,7 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: MAGIC8_ICON,
         desc: '',
-        info: 'Genera el código para añadir el comando de la Bola 8 a tu bot de chat.',
+        info: 'El chat hace una pregunta y el bot contesta al azar, con la personalidad que elijas. No consulta datos reales: es un juego.',
         extraSelectors: [
             {
                 id: 'mood',
@@ -155,7 +158,7 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: RUSSIAN_ICON,
         desc: '',
-        info: 'Tus viewers podrán jugar a la Ruleta Rusa escribiendo !ruleta.',
+        info: 'Quien escriba el comando dispara una vez y puede salir bien o mal. Con hardcore es más fácil fallar.',
         extraSelectors: [
             {
                 id: 'hardcore',
@@ -182,7 +185,7 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: DUEL_ICON,
         desc: '',
-        info: 'Con Nightbot el bot cuenta el duelo en 3 mensajes. En otros bots sale en una sola línea.',
+        info: 'Dos viewers se enfrentan y el bot elige un ganador al azar. En Nightbot el relato sale en 3 mensajes; en los demás, en una sola línea.',
         supportsLanguage: true,
         generate: (domain, login, tokenParam, bot, _templateVal, _queryParams, extraValues = {}) => {
             const botUtils = CommandGenerator.bots[bot];
@@ -199,7 +202,7 @@ export const COMMAND_CONFIG: Record<string, CommandConfigItem> = {
         title: '',
         icon: SLOTS_ICON,
         desc: '',
-        info: 'Con Nightbot los carretes salen en 3 mensajes. En otros bots, solo el resultado final.',
+        info: 'El chat gira y el bot muestra si ganó. En Nightbot los carretes salen en 3 mensajes; en los demás, solo el resultado final.',
         supportsLanguage: true,
         generate: (domain, login, tokenParam, bot, _templateVal, _queryParams, extraValues = {}) => {
             const botUtils = CommandGenerator.bots[bot];

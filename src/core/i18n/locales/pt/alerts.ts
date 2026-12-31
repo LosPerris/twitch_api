@@ -77,7 +77,7 @@ alerts: {
             previewTitle: 'Pré-visualização',
             previewHint: 'Referência visual do overlay. O teste real vai para o OBS.',
             triggerHint:
-                'Aqui defines quando e o que reage. A engrenagem do overlay é só look, texto e teste no OBS.',
+                'Escolhe a partir de quantos bits reage e se tem de ser essa quantidade exata ou um mínimo. A engrenagem só muda como aparece no OBS.',
             optionsTitle: 'Prémios',
             addOption: 'Adicionar',
             removeOption: 'Remover',
@@ -139,7 +139,7 @@ alerts: {
             winnerHoldHint: 'Quanto tempo o cartão do vencedor fica. De 3 a 15 segundos.',
             donorLabel: 'Cheer de {name}',
             spinBanner: 'Texto enquanto gira',
-            spinBannerHint: '{name} e {bits}',
+            spinBannerHint: 'Aparece sobre a roleta enquanto gira.',
             spinBannerText: 'Texto',
             spinBannerVars: 'Variáveis disponíveis:',
             spinBannerInsertVar: 'Inserir {var}',
@@ -250,7 +250,7 @@ alerts: {
             imageCaptionHint:
                 'Opcional. Placeholders: {name}, {user}, {count}. Deixa vazio para só imagem.',
             triggerHint:
-                'Aqui defines quando e o que reage. A engrenagem do overlay é só look, texto e teste no OBS.',
+                'O alerta aparece quando alguém segue o canal. O tempo de espera evita que se amontoem. A engrenagem só muda o visual no OBS.',
             permissionsNeeded: 'Follows em direto precisam da permissão de followers da Twitch.',
             openConfig: 'Aparência',
             back: 'Voltar',
@@ -431,7 +431,7 @@ alerts: {
             imageCaptionHint:
                 'Opcional. Placeholders: {name}, {user}, {viewers}. Deixa vazio para só imagem.',
             triggerHint:
-                'Aqui defines quando e o que reage. A engrenagem do overlay é só look, texto e teste no OBS.',
+                'O alerta aparece quando te raidam. O tempo de espera é o mínimo entre um raid e o seguinte. A engrenagem só muda o visual no OBS.',
             permissionsNeeded: 'Raids usam EventSub (sem permissão extra de followers).',
             openConfig: 'Aparência',
             back: 'Voltar',
@@ -611,7 +611,7 @@ alerts: {
             imageCaptionHint:
                 'Opcional. Placeholders: {name}, {user}, {tier}. Deixa vazio para só imagem.',
             triggerHint:
-                'Aqui defines quando e o que reage. A engrenagem do overlay é só look, texto e teste no OBS.',
+                'O alerta aparece nas assinaturas, presentes e renovações que ativares abaixo. A engrenagem só muda o visual no OBS.',
             permissionsNeeded:
                 'Assinaturas em direto precisam da permissão channel:read:subscriptions.',
             openConfig: 'Aparência',

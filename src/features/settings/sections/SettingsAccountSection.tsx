@@ -2,6 +2,8 @@ import { Copy, Gauge, Clock, Crown, Hash, Check } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { SettingsRow } from '@/features/settings/components/SettingsGroup';
 import { useTranslation } from '@/core/i18n/I18nContext';
+import { useRequiredSession } from '@/core/session/useSession';
+import { TwitchIcon } from '@/shared/ui/icons/BrandIcons';
 
 interface SettingsAccountSectionProps {
     accountId?: string;
@@ -26,6 +28,8 @@ export function SettingsAccountSection({
 }: SettingsAccountSectionProps) {
     const { t } = useTranslation();
     const pT = t.settings.panels;
+    const session = useRequiredSession();
+    const twitchLogin = session.login?.trim();
     const [isIdCopied, setIsIdCopied] = useState(false);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -44,6 +48,23 @@ export function SettingsAccountSection({
 
     return (
         <>
+            {twitchLogin ? (
+                <SettingsRow
+                    title={t.header.twitchProfile}
+                    iconNode={<TwitchIcon className="h-[1.05rem] w-[1.05rem]" aria-hidden />}
+                    description={pT.twitchProfileDesc}
+                    control={
+                        <a
+                            href={`https://www.twitch.tv/${twitchLogin}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[0.8rem] font-medium text-brand-text hover:underline"
+                        >
+                            @{twitchLogin}
+                        </a>
+                    }
+                />
+            ) : null}
             <SettingsRow
                 title={pT.userId}
                 icon={Hash}

@@ -109,6 +109,12 @@ common: {
             down: 'Sem contacto com o servidor. Se o painel responde, podes ignorar isto.',
             checking: 'A verificar a ligação…'
         },
+        supportPrompt: {
+            title: (section: string) => `${section} está a servir-te?`,
+            body: 'Os comandos, os overlays e este painel são grátis, sem anúncios. Se te poupam trabalho, um apoio ajuda a mantê-los.',
+            support: 'Apoiar o projeto',
+            later: 'Agora não'
+        },
         errorBoundary: {
             title: 'Não foi possível carregar esta seção',
             hint: 'Tente de novo. Se o problema continuar, recarregue a página ou fale com o suporte no Discord.',

@@ -1,15 +1,7 @@
-import { Edit, Check, Copy, Bot, FileCode, Languages } from 'lucide-react';
+import { Bot, Check, Copy, FileCode, Languages, Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-    btnCopy,
-    panelCard,
-    codeBox,
-    codeTextarea,
-    fadeIn,
-    inputLabel,
-    textInput
-} from '@/core/utils/tw';
-import { SelectFieldRow } from '@/shared/ui/SelectField';
+import { fadeIn, panelCard, textInput } from '@/core/utils/tw';
+import { SelectField } from '@/shared/ui/SelectField';
 import { API_ENDPOINTS } from '@/core/config/config';
 import { buildAuthQueryParam, buildAuthQueryParamForDisplay } from '@/core/api/authQuery';
 import { fetchRevealApiKey } from '@/core/auth';
@@ -18,46 +10,13 @@ import type { CommandConfigItem } from '@/features/commands/lib/config';
 import { useRequiredSession } from '@/core/session/useSession';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
-import { IconSm } from '@/shared/ui/Icon';
 import { copyText } from '@/core/utils/clipboard';
+import { noteProductAction } from '@/features/dashboard/support/supportPromptStorage';
 import { useCommandConfig } from '@/features/commands/hooks/useCommandStore';
 import { getCommandConfig } from '@/features/commands/lib/commandStore';
-import { subtleIcon } from '@/shared/ui/subtleAccents';
 import { useTranslation } from '@/core/i18n/I18nContext';
-
-function CommandCardHeader({
-    icon: Icon,
-    title,
-    description,
-    info,
-    badge
-}: {
-    icon: React.ElementType;
-    title: string;
-    description: string;
-    info: string;
-    badge?: ReactNode;
-}) {
-    return (
-        <header className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-3.5">
-            <div className="flex min-w-0 items-center gap-3">
-                <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${subtleIcon('primary')}`}
-                >
-                    <Icon className="h-4 w-4" aria-hidden />
-                </div>
-                <div className="min-w-0">
-                    <h2 className="text-[0.9375rem] font-semibold tracking-tight text-text-main">{title}</h2>
-                    <p className="mt-0.5 text-[0.75rem] leading-snug text-text-muted">{description}</p>
-                </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-                {badge}
-                <InfoTooltip text={info} placement="bottom" />
-            </div>
-        </header>
-    );
-}
+import { subtleIcon } from '@/shared/ui/subtleAccents';
+import { CommandStep, CommandStepList } from './CommandSteps';
 
 function TemplateVarsHelp({
     vars,
@@ -72,8 +31,8 @@ function TemplateVarsHelp({
         .trim();
     const parts = text.split(',').map((v) => v.trim()).filter(Boolean);
     return (
-        <small className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[0.6875rem] leading-snug text-text-muted">
-            <strong className="text-text-main">{t.commands.generator.variables}</strong>
+        <small className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 text-[0.6875rem] leading-none text-text-muted">
+            <span>{t.commands.generator.variables}</span>
             {parts.map((part) => {
                 const match = part.match(/\{(\w+)\}/);
                 const badge = match ? `{${match[1]}}` : part;
@@ -84,7 +43,7 @@ function TemplateVarsHelp({
                         onClick={() => onInsert(badge)}
                         title={t.commands.generator.insertVar.replace('{var}', badge)}
                         aria-label={t.commands.generator.insertVar.replace('{var}', badge)}
-                        className="rounded border border-primary/30 bg-primary/15 px-1.5 py-0.5 font-mono text-[0.8125rem] font-medium text-brand-text transition-colors hover:border-primary/50 hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+                        className="rounded-md border border-primary/35 bg-primary/15 px-1.5 py-0.5 font-mono text-[0.75rem] font-medium text-brand-text transition-colors hover:border-primary/55 hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
                     >
                         {badge}
                     </button>
@@ -94,13 +53,22 @@ function TemplateVarsHelp({
     );
 }
 
+const selectFill = '!w-full !min-w-0 !max-w-none';
+
 interface CommandGeneratorCardProps {
     config: CommandConfigItem;
     onExtraValuesChange?: (values: Record<string, string>) => void;
     headerBadge?: ReactNode;
+    /** El paso 3 (probar) sigue debajo y la línea del paso 2 baja hasta él. */
+    connectsToTest?: boolean;
 }
 
-export function CommandGeneratorCard({ config, onExtraValuesChange, headerBadge }: CommandGeneratorCardProps) {
+export function CommandGeneratorCard({
+    config,
+    onExtraValuesChange,
+    headerBadge,
+    connectsToTest = false
+}: CommandGeneratorCardProps) {
     const session = useRequiredSession();
     const { t } = useTranslation();
     const cmdT = t.commands.generator;
@@ -116,6 +84,7 @@ export function CommandGeneratorCard({ config, onExtraValuesChange, headerBadge 
     const { showToast } = useToast();
     const [stored, updateConfig] = useCommandConfig(config.id);
     const [isCopied, setIsCopied] = useState(false);
+    const [isCopying, setIsCopying] = useState(false);
     const templateInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -175,6 +144,25 @@ export function CommandGeneratorCard({ config, onExtraValuesChange, headerBadge 
         onExtraValuesChange?.(extraValues);
     }, [extraValues, onExtraValuesChange]);
 
+    const langValue = extraValues.lang && extraValues.lang !== 'custom' ? extraValues.lang : 'es';
+    const isCustomReply =
+        Boolean(config.templatePlaceholder) &&
+        (extraValues.reply === 'custom' || (extraValues.reply == null && template.trim().length > 0));
+    const templateForCommand = isCustomReply ? template.trim() : '';
+    const extrasForCommand = isCustomReply
+        ? { ...extraValues, lang: '' }
+        : { ...extraValues, lang: langValue };
+    const responseValue = isCustomReply ? 'custom' : config.supportsLanguage ? langValue : 'default';
+    const responseOptions = useMemo(() => {
+        const options: { value: string; label: string }[] = [];
+        if (config.supportsLanguage) options.push(...langOptions);
+        else if (config.templatePlaceholder) {
+            options.push({ value: 'default', label: cmdT.responseDefault });
+        }
+        if (config.templatePlaceholder) options.push({ value: 'custom', label: cmdT.responseCustom });
+        return options;
+    }, [cmdT.responseCustom, cmdT.responseDefault, config.supportsLanguage, config.templatePlaceholder, langOptions]);
+
     const generated = useMemo(() => {
         const { login } = session;
         if (!login) return { masked: '', full: '' };
@@ -188,17 +176,19 @@ export function CommandGeneratorCard({ config, onExtraValuesChange, headerBadge 
             login,
             displayParam,
             bot,
-            template.trim(),
+            templateForCommand,
             displayQuery,
-            extraValues
+            extrasForCommand
         );
 
         const masked = format === 'full' ? displayResult.full : displayResult.url;
 
         return { masked, full: masked };
-    }, [session, bot, template, format, extraValues, config]);
+    }, [session, bot, templateForCommand, format, extrasForCommand, config]);
 
     const copyCommand = async () => {
+        if (isCopying) return;
+        setIsCopying(true);
         try {
             const { login } = session;
             if (!login) {
@@ -214,15 +204,16 @@ export function CommandGeneratorCard({ config, onExtraValuesChange, headerBadge 
                 login,
                 tokenParam,
                 bot,
-                template.trim(),
+                templateForCommand,
                 queryParams,
-                extraValues
+                extrasForCommand
             );
             const full = format === 'full' ? result.full : result.url;
             const ok = await copyText(full);
             if (ok) {
                 setIsCopied(true);
                 setTimeout(() => setIsCopied(false), 2000);
+                noteProductAction();
             }
             showToast(
                 ok ? t.settings.panels.commandCopiedSecretWarning : cmdT.toasts.copyError,
@@ -230,117 +221,171 @@ export function CommandGeneratorCard({ config, onExtraValuesChange, headerBadge 
             );
         } catch {
             showToast(cmdT.toasts.apiError, 'error');
+        } finally {
+            setIsCopying(false);
         }
     };
 
+    const setResponse = (value: string) => {
+        if (value === 'custom') {
+            updateConfig({ extraValues: { ...extraValues, reply: 'custom' } });
+            return;
+        }
+        if (value === 'default') {
+            updateConfig({ extraValues: { ...extraValues, reply: 'default' } });
+            return;
+        }
+        updateConfig({ extraValues: { ...extraValues, reply: 'default', lang: value } });
+    };
+
+    const Icon = config.icon;
+
     return (
-        <div data-tour="command-generator" className={`${panelCard} ${fadeIn} relative z-10 mb-5 flex flex-col focus-within:z-20`}>
-            <CommandCardHeader
-                icon={config.icon}
-                title={title}
-                description={desc}
-                info={info}
-                badge={headerBadge}
-            />
-
-            <div className="p-5 text-text-main">
-                <SelectFieldRow
-                    label={cmdT.botSelect}
-                    icon={Bot}
-                    controlId={`${config.id}-bot`}
-                    value={bot}
-                    onChange={(e) => updateConfig({ bot: e.target.value })}
-                    options={botOptions}
-                />
-
-                {config.supportsLanguage && (
-                    <SelectFieldRow
-                        rowClassName="mt-2.5"
-                        label={cmdT.langSelect}
-                        icon={Languages}
-                        controlId={`${config.id}-lang`}
-                        value={extraValues.lang || 'es'}
-                        onChange={(e) =>
-                            updateConfig({
-                                extraValues: { ...extraValues, lang: e.target.value }
-                            })
-                        }
-                        options={langOptions}
-                    />
-                )}
-
-                {config.extraSelectors?.map((sel) => {
-                    const selT = configT.extraSelectors?.[sel.id];
-                    const label = selT?.label || sel.label;
-                    const options = sel.options.map(opt => ({
-                        value: opt.value,
-                        label: selT?.options?.[opt.value] || opt.label
-                    }));
-
-                    return (
-                        <SelectFieldRow
-                            key={sel.id}
-                            rowClassName="mt-2.5"
-                            label={`${label}:`}
-                            icon={sel.icon}
-                            controlId={`${config.id}-extra-${sel.id}`}
-                            value={extraValues[sel.id] ?? ''}
-                            onChange={(e) =>
-                                updateConfig({
-                                    extraValues: { ...extraValues, [sel.id]: e.target.value }
-                                })
-                            }
-                            options={options}
-                        />
-                    );
-                })}
-
-                {config.templatePlaceholder && (
-                    <div className="mb-4 flex flex-col gap-1">
-                        <label htmlFor={`${config.id}-template`} className={`${inputLabel} inline-flex items-center gap-1.5`}>
-                            <IconSm icon={Edit} />
-                            <span>{cmdT.customMsg}</span>
-                        </label>
-                        <input
-                            ref={templateInputRef}
-                            id={`${config.id}-template`}
-                            type="text"
-                            value={template}
-                            onChange={(e) => updateConfig({ template: e.target.value })}
-                            placeholder={templatePlaceholder}
-                            className={textInput}
-                        />
-                        {templateVars && (
-                            <TemplateVarsHelp vars={templateVars} onInsert={insertTemplateVar} />
-                        )}
-                    </div>
-                )}
-
-                <SelectFieldRow
-                    label={cmdT.copyFormat}
-                    icon={FileCode}
-                    controlId={`${config.id}-format`}
-                    value={format}
-                    onChange={(e) => updateConfig({ format: e.target.value as 'full' | 'url' })}
-                    options={[
-                        { value: 'full', label: cmdT.formatFull },
-                        { value: 'url', label: cmdT.formatUrl }
-                    ]}
-                />
-
-                <div className={codeBox}>
-                    <textarea readOnly value={generated.masked} aria-label={cmdT.ariaGenerated} className={codeTextarea} />
-                    <button
-                        type="button"
-                        onClick={() => void copyCommand()}
-                        className={btnCopy}
-                        disabled={!generated.full}
+        <div
+            data-tour="command-generator"
+            className={`${panelCard} ${fadeIn} relative z-10 mb-4 p-4 focus-within:z-20`}
+        >
+            <header className="mb-3 flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                    <div
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${subtleIcon('primary')}`}
                     >
-                        {isCopied ? <Check className="size-4 shrink-0" /> : <Copy className="size-4 shrink-0" />}
-                        {isCopied ? cmdT.btnCopied : cmdT.btnCopy}
-                    </button>
+                        <Icon className="h-4 w-4" aria-hidden />
+                    </div>
+                    <div className="min-w-0">
+                        <h2 className="text-[0.9375rem] font-medium tracking-tight text-text-main">{title}</h2>
+                        {desc ? <p className="mt-0.5 truncate text-[0.75rem] leading-snug text-text-muted">{desc}</p> : null}
+                    </div>
                 </div>
-            </div>
+                <div className="flex shrink-0 items-center gap-2">
+                    {headerBadge}
+                    <InfoTooltip text={info} placement="bottom" />
+                </div>
+            </header>
+
+            <CommandStepList>
+                <CommandStep
+                    n={1}
+                    title={cmdT.stepConfig}
+                    hint={config.supportsLanguage ? cmdT.stepConfigHint : cmdT.stepConfigHintShort}
+                    connect
+                >
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                        <SelectField
+                            id={`${config.id}-bot`}
+                            className={selectFill}
+                            aria-label={cmdT.botSelect}
+                            leadingIcon={Bot}
+                            value={bot}
+                            onChange={(e) => updateConfig({ bot: e.target.value })}
+                            options={botOptions}
+                        />
+
+                        {responseOptions.length > 0 ? (
+                            <SelectField
+                                id={`${config.id}-lang`}
+                                className={selectFill}
+                                aria-label={cmdT.langSelect}
+                                leadingIcon={Languages}
+                                value={responseValue}
+                                onChange={(e) => setResponse(e.target.value)}
+                                options={responseOptions}
+                            />
+                        ) : null}
+
+                        <SelectField
+                            id={`${config.id}-format`}
+                            className={selectFill}
+                            aria-label={cmdT.copyFormat}
+                            leadingIcon={FileCode}
+                            value={format}
+                            onChange={(e) => updateConfig({ format: e.target.value as 'full' | 'url' })}
+                            options={[
+                                { value: 'full', label: cmdT.formatFull },
+                                { value: 'url', label: cmdT.formatUrl }
+                            ]}
+                        />
+
+                        {config.extraSelectors?.map((sel) => {
+                            const selT = configT.extraSelectors?.[sel.id];
+                            const label = (selT?.label || sel.label).replace(/:$/, '');
+                            const options = sel.options.map((opt) => ({
+                                value: opt.value,
+                                label: selT?.options?.[opt.value] || opt.label
+                            }));
+
+                            return (
+                                <SelectField
+                                    key={sel.id}
+                                    id={`${config.id}-extra-${sel.id}`}
+                                    className={selectFill}
+                                    aria-label={label}
+                                    leadingIcon={sel.icon}
+                                    value={extraValues[sel.id] ?? ''}
+                                    onChange={(e) =>
+                                        updateConfig({
+                                            extraValues: { ...extraValues, [sel.id]: e.target.value }
+                                        })
+                                    }
+                                    options={options}
+                                />
+                            );
+                        })}
+                    </div>
+                </CommandStep>
+
+                {isCustomReply && config.templatePlaceholder ? (
+                    <CommandStep n={2} title={cmdT.stepCustom} hint={cmdT.stepCustomHint} connect>
+                        <div className="flex flex-col gap-1.5">
+                            {templateVars ? (
+                                <TemplateVarsHelp vars={templateVars} onInsert={insertTemplateVar} />
+                            ) : null}
+                            <input
+                                ref={templateInputRef}
+                                id={`${config.id}-template`}
+                                type="text"
+                                value={template}
+                                onChange={(e) => updateConfig({ template: e.target.value })}
+                                placeholder={templatePlaceholder}
+                                aria-label={cmdT.customMsg}
+                                className={textInput}
+                            />
+                        </div>
+                    </CommandStep>
+                ) : null}
+
+                <CommandStep
+                    n={isCustomReply ? 3 : 2}
+                    title={cmdT.stepCopy}
+                    hint={cmdT.stepCopyHint}
+                    connect={connectsToTest}
+                >
+                    <div className="flex items-center gap-2">
+                        <pre
+                            aria-label={cmdT.ariaGenerated}
+                            className="m-0 h-8 min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg border border-border-subtle bg-bg-secondary px-3 py-1.5 font-mono text-[0.75rem] leading-5 text-text-main"
+                        >
+                            {generated.masked}
+                        </pre>
+                        <button
+                            type="button"
+                            onClick={() => void copyCommand()}
+                            disabled={!generated.full || isCopying}
+                            aria-busy={isCopying}
+                            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary-btn px-2.5 text-[0.75rem] font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {isCopying ? (
+                                <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+                            ) : isCopied ? (
+                                <Check className="size-4 shrink-0" aria-hidden />
+                            ) : (
+                                <Copy className="size-4 shrink-0" aria-hidden />
+                            )}
+                            {isCopying ? cmdT.btnCopying : isCopied ? cmdT.btnCopied : cmdT.btnCopy}
+                        </button>
+                    </div>
+                </CommandStep>
+            </CommandStepList>
         </div>
     );
 }

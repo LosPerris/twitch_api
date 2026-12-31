@@ -25,6 +25,7 @@ import { readRaidAlertPrefs } from '@/features/alerts/lib/raidAlertPrefs';
 import { appendTimersOverlayParams } from '@/features/tools/timers/lib/timersOverlayUrl';
 import { readTimersOverlayPrefs } from '@/features/tools/timers/lib/timersOverlayPrefs';
 import { copyText } from '@/core/utils/clipboard';
+import { noteProductAction } from '@/features/dashboard/support/supportPromptStorage';
 import {
     overlayColorPrefKey,
     overlayScalePrefKey
@@ -170,6 +171,7 @@ export function useOverlaySetupModal(open: boolean, tool: OverlayTool) {
             if (ok) {
                 setCopied(true);
                 showToast(mT.copySuccess, 'success');
+                noteProductAction();
             } else {
                 showToast(mT.copyError, 'error');
             }

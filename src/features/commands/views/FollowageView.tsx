@@ -41,13 +41,14 @@ export function FollowageView() {
 
     return (
         <div className={fadeIn}>
-            <CommandGeneratorCard config={COMMAND_CONFIG.follow} />
+            <CommandGeneratorCard config={COMMAND_CONFIG.follow} connectsToTest />
             <ApiTestCard
                 title={viewT.followage.testTitle}
                 description={viewT.followage.testDesc}
                 infoTooltip={viewT.followage.testTooltip}
                 onTest={handleTest}
                 result={toApiTestResult(loading, storedResult)}
+                commandId="follow"
             >
                 <FormField
                     label={viewT.followage.channelLabel}

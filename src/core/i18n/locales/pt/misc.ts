@@ -81,7 +81,7 @@ feedback: {
         errorGeneric: 'Ocorreu um erro inesperado',
         title: 'Enviar Feedback',
         desc: 'Ajude-nos a melhorar o painel',
-        infoTooltip: 'Envie sugestões ou reporte bugs',
+        infoTooltip: 'Conta-nos o que falha ou o que gostarias no painel. Se deixares o teu Discord, podemos responder.',
         widgetAria: 'Abrir feedback',
         typeLabel: 'Tipo',
         typeGeneral: 'Geral',

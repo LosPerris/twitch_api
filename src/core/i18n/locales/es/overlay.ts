@@ -12,6 +12,12 @@ overlay: {
             connecting: 'Conectando…',
             unauthorized: 'Enlace inválido'
         },
+        shell: {
+            content: 'Contenido',
+            appearance: 'Apariencia',
+            test: 'Prueba',
+            saved: 'Guardado'
+        },
         setupModal: {
             titlePrefix: 'Overlay ·',
             description: 'Pega esta URL como Browser Source en OBS o Streamlabs.',

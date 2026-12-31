@@ -46,9 +46,9 @@ export function ToolOverlayConfigPanel({
     });
 
     const sections = useMemo(() => {
-        const list: { id: ToolSectionId; label: string }[] = [];
-        if (showColor) list.push({ id: 'look', label: cT.sectionLook });
-        list.push({ id: 'size', label: cT.sectionSize });
+        const list: { id: ToolSectionId; label: string; group: 'appearance' }[] = [];
+        if (showColor) list.push({ id: 'look', label: cT.sectionLook, group: 'appearance' as const });
+        list.push({ id: 'size', label: cT.sectionSize, group: 'appearance' as const });
         return list;
     }, [cT.sectionLook, cT.sectionSize, showColor]);
 

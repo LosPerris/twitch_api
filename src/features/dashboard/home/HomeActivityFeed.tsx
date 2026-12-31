@@ -175,13 +175,13 @@ export const HomeActivityFeed = memo(function HomeActivityFeed({
                             type="button"
                             onClick={() => handleCategoryChange(category)}
                             className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.7rem] font-semibold transition-colors duration-200 ${active
-                                ? 'bg-primary/15 text-brand-text ring-1 ring-primary/25 shadow-sm'
+                                ? 'bg-primary/15 text-text-main ring-1 ring-primary/25 shadow-sm'
                                 : 'text-text-muted hover:bg-white/[0.02] hover:text-text-main'
                                 }`}
                             aria-pressed={active}
                         >
                             <span
-                                className={`flex h-4 w-4 items-center justify-center rounded border transition-colors ${active ? 'border-primary/30 bg-primary/10 text-brand-text' : 'border-border-subtle bg-transparent text-text-muted'
+                                className={`flex h-4 w-4 items-center justify-center rounded border transition-colors ${active ? 'border-primary/30 bg-primary/10 text-text-main' : 'border-border-subtle bg-transparent text-text-muted'
                                     }`}
                             >
                                 <Icon className="h-2.5 w-2.5" />
@@ -215,7 +215,7 @@ export const HomeActivityFeed = memo(function HomeActivityFeed({
                                     type="button"
                                     onClick={() => setTypeFilter('all')}
                                     className={`rounded-md px-2 py-1 text-[0.7rem] font-semibold transition-colors duration-200 ${typeFilter === 'all'
-                                        ? 'bg-primary/15 text-brand-text ring-1 ring-primary/25 shadow-sm'
+                                        ? 'bg-primary/15 text-text-main ring-1 ring-primary/25 shadow-sm'
                                         : 'text-text-muted hover:bg-white/[0.02] hover:text-text-main'
                                         }`}
                                     aria-pressed={typeFilter === 'all'}
@@ -235,13 +235,13 @@ export const HomeActivityFeed = memo(function HomeActivityFeed({
                                                 type="button"
                                                 onClick={() => setTypeFilter(type)}
                                                 className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.7rem] font-semibold transition-colors duration-200 ${active
-                                                    ? 'bg-primary/15 text-brand-text ring-1 ring-primary/25 shadow-sm'
+                                                    ? 'bg-primary/15 text-text-main ring-1 ring-primary/25 shadow-sm'
                                                     : 'text-text-muted hover:bg-white/[0.02] hover:text-text-main'
                                                     }`}
                                                 aria-pressed={active}
                                             >
                                                 <span
-                                                    className={`flex h-4 w-4 items-center justify-center rounded border transition-colors ${active ? 'border-primary/30 bg-primary/10 text-brand-text' : 'border-border-subtle bg-transparent text-text-muted'
+                                                    className={`flex h-4 w-4 items-center justify-center rounded border transition-colors ${active ? 'border-primary/30 bg-primary/10 text-text-main' : 'border-border-subtle bg-transparent text-text-muted'
                                                         }`}
                                                 >
                                                     <TypeIcon className="h-2.5 w-2.5" />

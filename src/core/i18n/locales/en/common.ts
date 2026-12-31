@@ -105,6 +105,12 @@ common: {
         fetchNetworkError:
             'Could not connect to the API. Check your connection or that the backend is running.',
         fetchGenericError: 'Error loading data',
+        supportPrompt: {
+            title: (section: string) => `Is ${section} working for you?`,
+            body: 'The commands, overlays, and this panel are free, with no ads. If they save you time, support helps keep them going.',
+            support: 'Support the project',
+            later: 'Not now'
+        },
         apiHealth: {
             down: 'No contact with the server. If the panel still works, you can ignore this.',
             checking: 'Checking connection…'

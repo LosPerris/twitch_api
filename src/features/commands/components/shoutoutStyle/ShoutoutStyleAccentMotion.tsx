@@ -66,7 +66,13 @@ export function ShoutoutStyleColors({
             <p className="text-[0.75rem] leading-snug text-text-muted">
                 {overlayT.sectionColorsDesc}
             </p>
-            {COLOR_ROWS.map(({ key, labelKey, fallback }) => {
+            {COLOR_ROWS.filter((row) => {
+                if (row.key === 'gameColor') return overlay.showGame !== false;
+                if (row.key === 'messageTextColor' || row.key === 'messageBgColor') {
+                    return overlay.showMessage !== false;
+                }
+                return true;
+            }).map(({ key, labelKey, fallback }) => {
                 const value = overlay[key] as string | undefined;
                 return (
                     <div

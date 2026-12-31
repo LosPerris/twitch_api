@@ -11,6 +11,7 @@ import {
 } from '@/features/commands/lib/shoutoutOverlayPrefs';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { noteProductAction } from '@/features/dashboard/support/supportPromptStorage';
 
 export function useShoutoutOverlayConfig() {
     const session = useRequiredSession();
@@ -70,6 +71,7 @@ export function useShoutoutOverlayConfig() {
                 try {
                     // Sin lastShoutout: el backend conserva el clip actual y no lo re-lanza.
                     await publishOverlayState('shoutout', settings as AnyOverlayState, session);
+                    noteProductAction();
                 } finally {
                     setSaving(false);
                 }

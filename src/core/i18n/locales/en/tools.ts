@@ -35,7 +35,7 @@ tools: {
             btnPause: 'Pause',
             btnStart: 'Start',
             btnReload: 'Clear',
-            tooltip: 'Lists who is writing in chat in real time',
+            tooltip: 'Shows who is in chat and what they type, right now. It needs the Twitch chatters permission and a live stream.',
             permissionsNeeded:
                 'Missing Twitch permission to read chatters. Reauthorize to scan chat.',
             table: {
@@ -75,7 +75,7 @@ tools: {
             btnIncrease: '+',
             startTimer: 'Start Measurement',
             reset: 'Reset',
-            tooltip: 'Measures chat engagement',
+            tooltip: 'Counts the words repeated most during the minutes you pick. It shows what chat is talking about in that window, not the channel history.',
             table: {
                 word: 'Word',
                 count: 'Mentions',
@@ -106,7 +106,7 @@ tools: {
             listUpdated: 'List updated',
             reloadUsers: 'Reload users',
             reset: 'Reset giveaway',
-            infoTooltip: "Pick a chat winner: everyone joins or with a keyword, and filter by roles",
+            infoTooltip: 'Anyone who types in chat enters, or only people who use the word you set. You can limit by role and close entries before you spin.',
             permissionsNeeded:
                 'Missing Twitch permission to read chatters. Reauthorize to draw from chat.',
             spinBtn: 'Spin Roulette',
@@ -163,7 +163,7 @@ tools: {
             statusAnswered: 'Answered',
             statusSkipped: 'Skipped',
             doneCount: 'archived',
-            tooltip: 'Viewers send questions with the command; you manage them in the panel.',
+            tooltip: 'Viewers send questions with the command you set. You see them here, mark them answered, or skip them. They are not posted back to chat on their own.',
             started: 'Question listening enabled',
             stopped: 'Question listening paused',
             missingFilter: 'Pick at least one role that can ask',
@@ -207,7 +207,7 @@ tools: {
             emptyLog: 'No extensions yet',
             emptyLogHint: 'When bits, subs, or !addtime add time, they’ll show up here.',
             openConfig: 'Appearance',
-            triggerHint: 'Bits and subs via EventSub; chat while this tab is open.',
+            triggerHint: 'Bits and subscriptions add time even if you leave this tab. Chat commands only count while this page stays open.',
             loadError: 'Could not load Extensible',
             saveError: 'Could not save',
             save: 'Save',

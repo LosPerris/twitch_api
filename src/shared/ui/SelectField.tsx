@@ -29,6 +29,8 @@ export interface SelectFieldProps {
     className?: string;
     'aria-label'?: string;
     'aria-labelledby'?: string;
+    /** Icono fijo en el botón cerrado. No se repite en cada opción. */
+    leadingIcon?: ElementType;
     disabled?: boolean;
     name?: string;
     required?: boolean;
@@ -45,6 +47,7 @@ export function SelectField({
     className = '',
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
+    leadingIcon: LeadingIcon,
     disabled = false,
     name,
     required = false
@@ -289,7 +292,9 @@ export function SelectField({
                 className={`flex w-full cursor-pointer appearance-none items-center justify-between rounded-lg border border-border-strong bg-bg-secondary py-[7px] pl-3 pr-2.5 text-[0.8125rem] leading-tight text-text-main outline-none ${hoverSubtleControl} ${isOpen ? 'border-primary/25 bg-primary/[0.08]' : ''} focus:border-primary focus:bg-white/[0.02] disabled:cursor-not-allowed disabled:opacity-50`}
             >
                 <span className="flex min-w-0 items-center gap-2">
-                    {selectedOption?.icon ? (
+                    {LeadingIcon ? (
+                        <LeadingIcon className="size-3.5 shrink-0 text-text-muted" aria-hidden />
+                    ) : selectedOption?.icon ? (
                         <span className="flex shrink-0 items-center text-text-muted [&_svg]:size-3.5">
                             {selectedOption.icon}
                         </span>

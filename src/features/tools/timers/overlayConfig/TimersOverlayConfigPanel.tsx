@@ -58,12 +58,12 @@ export function TimersOverlayConfigPanel({ onBack }: TimersOverlayConfigPanelPro
     const sections = useMemo(
         () =>
             [
-                { id: 'look' as const, label: aT.sectionLook },
-                { id: 'text' as const, label: aT.sectionText },
-                { id: 'style' as const, label: aT.sectionStyle },
-                { id: 'layout' as const, label: aT.sectionLayout },
-                { id: 'content' as const, label: aT.sectionContent }
-            ] satisfies { id: TimersSectionId; label: string }[],
+                { id: 'look' as const, label: aT.sectionLook, group: 'appearance' as const },
+                { id: 'text' as const, label: aT.sectionText, group: 'content' as const },
+                { id: 'style' as const, label: aT.sectionStyle, group: 'appearance' as const },
+                { id: 'layout' as const, label: aT.sectionLayout, group: 'appearance' as const },
+                { id: 'content' as const, label: aT.sectionContent, group: 'content' as const }
+            ] satisfies { id: TimersSectionId; label: string; group: 'content' | 'appearance' }[],
         [aT]
     );
 

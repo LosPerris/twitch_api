@@ -1,7 +1,13 @@
-import { useMemo } from 'react';
-import { OverlayConfigShell } from '@/features/overlay/components/overlayConfigShell';
+import { useMemo, useState } from 'react';
+import {
+    OverlayConfigShell,
+    type OverlayConfigGroup
+} from '@/features/overlay/components/overlayConfigShell';
 import { OverlayAppearanceFields } from '@/features/overlay/components/overlayConfigShell/OverlayAppearanceFields';
-import { ShoutoutOverlayPreview } from '@/features/commands/components/ShoutoutOverlayPreview';
+import {
+    ShoutoutOverlayPreview,
+    type ShoutoutPreviewMode
+} from '@/features/commands/components/ShoutoutOverlayPreview';
 import { ShoutoutOverlayClipSection } from '@/features/commands/components/ShoutoutOverlayClipSection';
 import { ShoutoutOverlayTestSection } from '@/features/commands/components/ShoutoutOverlayTestSection';
 import type { OverlayT } from '@/features/commands/components/shoutoutOverlayConfigUi';
@@ -32,6 +38,19 @@ type ConfigSectionId =
     | 'motion'
     | 'obs'
     | 'test';
+
+const SECTION_GROUP: Record<ConfigSectionId, OverlayConfigGroup> = {
+    clip: 'content',
+    message: 'content',
+    presets: 'appearance',
+    hud: 'appearance',
+    positions: 'appearance',
+    frame: 'appearance',
+    colors: 'appearance',
+    motion: 'appearance',
+    obs: 'appearance',
+    test: 'test'
+};
 
 function sectionLabel(id: ConfigSectionId, overlayT: OverlayT, obsLabel: string): string {
     switch (id) {
@@ -76,27 +95,33 @@ export function ShoutoutOverlayConfigPanel({ onBack }: ShoutoutOverlayConfigPane
         busy,
         controlsOff
     } = useShoutoutOverlayConfig();
+    const [previewMode, setPreviewMode] = useState<ShoutoutPreviewMode>('clip');
+    const noClip = previewMode === 'fallback';
+    const fallbackBlank = noClip && overlay.fallback === 'none';
 
     const sections = useMemo(
-        () =>
-            (
-                [
-                    'clip',
-                    'presets',
-                    'message',
-                    'hud',
-                    'positions',
-                    'frame',
-                    'colors',
-                    'motion',
-                    'obs',
-                    'test'
-                ] as const
-            ).map((id) => ({
+        () => {
+            const ids: ConfigSectionId[] = fallbackBlank
+                ? ['clip', 'obs', 'test']
+                : [
+                      'clip',
+                      'presets',
+                      ...(overlay.showMessage !== false ? (['message'] as const) : []),
+                      'hud',
+                      ...(noClip ? [] : (['positions'] as const)),
+                      'frame',
+                      'colors',
+                      'motion',
+                      'obs',
+                      'test'
+                  ];
+            return ids.map((id) => ({
                 id,
-                label: sectionLabel(id, overlayT, aT.scaleLabel)
-            })),
-        [overlayT, aT.scaleLabel]
+                label: sectionLabel(id, overlayT, aT.scaleLabel),
+                group: SECTION_GROUP[id]
+            }));
+        },
+        [overlayT, aT.scaleLabel, fallbackBlank, noClip, overlay.showMessage]
     );
 
     const blockProps = useMemo(
@@ -133,6 +158,7 @@ export function ShoutoutOverlayConfigPanel({ onBack }: ShoutoutOverlayConfigPane
             sections={sections}
             savingLabel={saving ? overlayT.saving : null}
             enableToggle={enableToggle}
+            previewWide
             previewTitle={overlayT.previewTitle}
             previewHint={overlayT.previewHint}
             preview={
@@ -153,13 +179,21 @@ export function ShoutoutOverlayConfigPanel({ onBack }: ShoutoutOverlayConfigPane
                         avatarUrl={session.profile_image_url}
                         interactive={!busy}
                         patch={patch}
+                        previewMode={previewMode}
+                        onPreviewModeChange={setPreviewMode}
                     />
                 </div>
             }
         >
             {(active) => (
                 <>
-                    {active === 'clip' ? <ShoutoutOverlayClipSection {...blockProps} /> : null}
+                    {active === 'clip' ? (
+                        <ShoutoutOverlayClipSection
+                            {...blockProps}
+                            showVideoFields={!noClip}
+                            showDuration={!fallbackBlank}
+                        />
+                    ) : null}
                     {active === 'presets' ? (
                         <div className="space-y-3">
                             <ShoutoutStylePresetsAndElements {...blockProps} />

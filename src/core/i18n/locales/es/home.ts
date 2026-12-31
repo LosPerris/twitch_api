@@ -33,7 +33,7 @@ home: {
             subtitle: 'Filtra por categoría o recurso en tiempo real •',
             syncing: 'Sincronizando...',
             liveBadge: 'EN VIVO',
-            liveTooltip: 'Filtra por categoría o recurso. Los eventos nuevos siguen entrando en vivo.',
+            liveTooltip: 'Estos filtros solo cambian lo que ves en la lista. Los eventos nuevos siguen llegando aunque tengas un filtro puesto.',
             emptyFiltered: 'Sin resultados',
             emptyAll: 'Sin actividad todavía',
             emptyFilteredDesc: 'Prueba otro filtro o vuelve a Todos.',

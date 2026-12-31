@@ -19,6 +19,8 @@ export function ShoutoutStyleHud({
 }: ShoutoutStyleBlockProps) {
     return (
         <div className="space-y-3">
+            {overlay.showLogo === false ? null : (
+            <>
             <div>
                 <span className={fieldLabel}>{overlayT.avatarSize}</span>
                 <SegmentToggle
@@ -47,6 +49,8 @@ export function ShoutoutStyleHud({
                     }))}
                 />
             </div>
+            </>
+            )}
             <div>
                 <span className={fieldLabel}>{overlayT.fontSize}</span>
                 <SegmentToggle

@@ -118,7 +118,7 @@ export function SegmentToggle<T extends string>({
                         aria-pressed={selected}
                         className={`relative z-[1] inline-flex h-full min-w-0 flex-1 items-center justify-center rounded-md px-2.5 text-[0.75rem] leading-none transition-colors duration-200 disabled:cursor-not-allowed ${buttonClassName} ${
                             selected
-                                ? 'font-semibold text-primary'
+                                ? 'font-semibold text-text-main'
                                 : `font-medium text-text-muted ${hoverSubtleChip}`
                         }`}
                     >

@@ -1,24 +1,20 @@
 import { appPath, saveDocsReturnPath } from '@/core/config/paths';
 import type { Translations } from '@/core/i18n/locales/es';
-import {
-    DropdownDivider,
-    DropdownItem,
-    DropdownLink,
-    useDropdown
-} from '@/shared/ui/dropdown/Dropdown';
-import { TwitchIcon, DiscordIcon } from '@/shared/ui/icons/BrandIcons';
-import { BookOpen, Heart, LogOut, Settings } from 'lucide-react';
-
-const PAYPAL_URL = 'https://www.paypal.me/Ponssjean';
+import { DropdownItem, DropdownLink, useDropdown } from '@/shared/ui/dropdown/Dropdown';
+import { DiscordIcon } from '@/shared/ui/icons/BrandIcons';
+import { BookOpen, LogOut, Settings } from 'lucide-react';
 
 const panelShell =
     'overflow-hidden rounded-xl border border-border-strong bg-bg-modal p-1.5 text-text-main shadow-[0_8px_24px_rgba(0,0,0,0.35)]';
 
 const itemIconClass = 'size-4 shrink-0';
 
+function MenuSeparator() {
+    return <div className="mx-2 my-1.5 h-px bg-border-strong" aria-hidden />;
+}
+
 type SidebarAccountMenuProps = {
     railCollapsed: boolean;
-    twitchProfileUrl: string;
     t: Translations;
     onSettings: () => void;
     onClose: () => void;
@@ -27,7 +23,6 @@ type SidebarAccountMenuProps = {
 
 export function SidebarAccountMenu({
     railCollapsed,
-    twitchProfileUrl,
     t,
     onSettings,
     onClose,
@@ -53,16 +48,7 @@ export function SidebarAccountMenu({
                 <Settings className={itemIconClass} aria-hidden />
                 {t.header.settings}
             </DropdownItem>
-            <DropdownLink
-                className="rounded-lg"
-                href={twitchProfileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <TwitchIcon className={itemIconClass} aria-hidden />
-                {t.header.twitchProfile}
-            </DropdownLink>
-            <DropdownDivider />
+            <MenuSeparator />
             <DropdownLink
                 className="rounded-lg"
                 href={appPath('/docs')}
@@ -80,16 +66,7 @@ export function SidebarAccountMenu({
                 <DiscordIcon className={itemIconClass} aria-hidden />
                 {t.sidebar.discord}
             </DropdownLink>
-            <DropdownLink
-                className="rounded-lg"
-                href={PAYPAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <Heart className={itemIconClass} aria-hidden />
-                {t.header.supportProject}
-            </DropdownLink>
-            <DropdownDivider />
+            <MenuSeparator />
             <DropdownItem className="rounded-lg" variant="danger" onClick={onLogout}>
                 <LogOut className={itemIconClass} aria-hidden />
                 {t.header.logout}

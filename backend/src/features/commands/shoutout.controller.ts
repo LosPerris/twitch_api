@@ -4,6 +4,7 @@ import * as apiService from '../twitch/twitch.service';
 import { MESSAGES } from '../../core/config/messages';
 import { AuthenticatedRequest } from '../../types/twitch';
 import { safeString } from '../../core/utils/validationHelpers';
+import { normalizeLanguage, type SupportedLanguage } from '../../core/utils/time';
 import { withTwitchAuth } from '../auth/twitchAuthHelpers';
 import { trackRequest } from '../../core/utils/tracking';
 import { fillTemplate } from './commandTemplates';
@@ -13,8 +14,21 @@ import { jsonError } from '../../core/utils/jsonResponse';
 import { keepAliveAfterResponse } from '../integrations/nightbotResponse';
 import { publishShoutoutOverlay } from './shoutoutOverlay.service';
 
+const SHOUTOUT_HEADLINES: Record<SupportedLanguage, string> = {
+    es: MESSAGES.COMMANDS.SHOUTOUT_HEADLINE,
+    en: 'Go follow {user}! They were playing {game}',
+    pt: 'Vão seguir {user}! Estava jogando {game}'
+};
+
+const SHOUTOUT_FAIL: Record<SupportedLanguage, string> = {
+    es: 'No se pudo generar el shoutout. Intenta de nuevo.',
+    en: 'Could not generate the shoutout. Try again.',
+    pt: 'Não foi possível gerar o shoutout. Tente de novo.'
+};
+
 export const getShoutout = async (req: AuthenticatedRequest, res: Response) => {
     await timedHandler('shoutout', req, async () => {
+        const lang = normalizeLanguage(safeString(req.query.lang));
         const touser = safeString(req.query.touser);
         let sanitizedUser = safeString(req.query.user);
         if (sanitizedUser?.includes('$(') || sanitizedUser?.includes('${')) sanitizedUser = 'Anónimo';
@@ -28,7 +42,7 @@ export const getShoutout = async (req: AuthenticatedRequest, res: Response) => {
             {
                 type: 'shoutout',
                 user: sanitizedUser || 'Anónimo',
-                metadata: { target: touser },
+                metadata: { target: touser, lang },
                 incrementStat: 'so'
             },
             async () => {
@@ -50,7 +64,7 @@ export const getShoutout = async (req: AuthenticatedRequest, res: Response) => {
                             const url = `https://twitch.tv/${touser}`;
 
                             const rawPattern =
-                                safeString(req.query.template) || MESSAGES.COMMANDS.SHOUTOUT_HEADLINE;
+                                safeString(req.query.template) || SHOUTOUT_HEADLINES[lang];
                             const message = fillTemplate(rawPattern, {
                                 user: touser,
                                 game: gameName,
@@ -90,7 +104,7 @@ export const getShoutout = async (req: AuthenticatedRequest, res: Response) => {
         if (!res.headersSent) {
             res.setHeader('Content-Type', 'text/plain; charset=utf-8');
             res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
-            res.send('No se pudo generar el shoutout. Intenta de nuevo.');
+            res.send(SHOUTOUT_FAIL[lang]);
         }
     });
 };

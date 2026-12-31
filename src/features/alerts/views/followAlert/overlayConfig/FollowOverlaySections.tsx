@@ -482,21 +482,23 @@ export function FollowOverlayMotionSection({
                             }))}
                         />
                     </div>
+                    {followConfig.alertSound !== 'none' ? (
                     <button
                         type="button"
-                        disabled={followConfig.alertSound === 'none'}
                         onClick={() =>
                             playBitsConfettiSound(
                                 followConfig.alertSound,
                                 followConfig.alertSoundVolume
                             )
                         }
-                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5"
                     >
                         {followT.alertSoundPreview}
                     </button>
+                    ) : null}
                 </div>
             </label>
+            {followConfig.alertSound === 'none' ? null : (
             <label className="block text-[0.7rem] text-text-muted">
                 {followT.alertSoundVolume}
                 <input
@@ -514,6 +516,7 @@ export function FollowOverlayMotionSection({
                     className="mt-2 w-full accent-primary"
                 />
             </label>
+            )}
             {onPreviewMotion ? (
                 <button
                     type="button"
@@ -541,6 +544,8 @@ export function FollowOverlayAvatarSection({
                 onLabel={followT.toggleOn}
                 offLabel={followT.toggleOff}
             />
+            {followConfig.showAvatar ? (
+            <>
             <label className="block text-[0.7rem] text-text-muted">
                 {followT.avatarSize}
                 <div className="mt-1">
@@ -555,7 +560,6 @@ export function FollowOverlayAvatarSection({
                         }
                         aria-label={followT.avatarSize}
                         className="!w-full !max-w-none min-w-0"
-                        disabled={!followConfig.showAvatar}
                         options={(['sm', 'md', 'lg'] as const).map((id) => ({
                             value: id,
                             label: followT.avatarSizes[id]
@@ -577,7 +581,6 @@ export function FollowOverlayAvatarSection({
                         }
                         aria-label={followT.avatarShape}
                         className="!w-full !max-w-none min-w-0"
-                        disabled={!followConfig.showAvatar}
                         options={(['circle', 'rounded', 'square'] as const).map((id) => ({
                             value: id,
                             label: followT.avatarShapes[id]
@@ -585,6 +588,8 @@ export function FollowOverlayAvatarSection({
                     />
                 </div>
             </label>
+            </>
+            ) : null}
         </div>
     );
 }
@@ -733,6 +738,7 @@ export function FollowOverlayEffectsSection({
                 onLabel={followT.toggleOn}
                 offLabel={followT.toggleOff}
             />
+            {followConfig.confetti ? (
             <label className="block text-[0.7rem] text-text-muted">
                 {followT.confettiSound}
                 <div className="mt-1 flex items-center gap-2">
@@ -752,16 +758,18 @@ export function FollowOverlayEffectsSection({
                             }))}
                         />
                     </div>
+                    {followConfig.confettiSound !== 'none' ? (
                     <button
                         type="button"
-                        disabled={followConfig.confettiSound === 'none'}
                         onClick={() => playBitsConfettiSound(followConfig.confettiSound)}
-                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-md border border-border-subtle px-2 py-1.5 text-[0.7rem] font-medium text-text-main transition hover:bg-white/5"
                     >
                         {followT.confettiSoundPreview}
                     </button>
+                    ) : null}
                 </div>
             </label>
+            ) : null}
         </div>
     );
 }
