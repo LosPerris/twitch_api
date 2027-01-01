@@ -19,6 +19,7 @@ import {
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 import { UserInspectModal } from '@/features/tools/stalker/UserInspectModal';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
+import { appPath } from '@/core/config/paths';
 import { StalkerRowSkeleton } from '@/shared/ui/Skeleton';
 import { IconSm, InlineIcon } from '@/shared/ui/Icon';
 import { SimpleEmptyState } from '@/shared/ui/SimpleEmptyState';
@@ -223,7 +224,12 @@ export function StalkerView({ active = true }: { active?: boolean }) {
                     icon={Users}
                     title={stalker.title}
                     description={stalker.info}
-                    status={<InfoTooltip text={stalker.tooltip} />}
+                    status={
+                        <InfoTooltip
+                            text={stalker.tooltip}
+                            docsHref={appPath('/docs/herramientas/stalker/')}
+                        />
+                    }
                     config={
                         <div className="relative w-[220px] max-w-full max-md:w-full">
                             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted" />

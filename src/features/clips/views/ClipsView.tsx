@@ -1,18 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTwoClipRows } from '@/features/clips/lib/useTwoClipRows';
+import { useDashboardScreen } from '@/features/dashboard/lib/tabs/useDashboardScreen';
+import { appPath } from '@/core/config/paths';
 import { ClipsGridSkeleton } from '@/shared/ui/Skeleton';
+import { ToolMoreMenu } from '@/features/tools/components/ToolMoreMenu';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import {
     panelCard,
     fadeIn,
     hoverSubtleBorderedRow,
-    btnSecondary
+    btnSecondary,
+    toolHeaderIconBtn,
+    toolHeaderDivider
 } from '@/core/utils/tw';
-import { subtleIcon } from '@/shared/ui/subtleAccents';
 import { ClipPlayerOverlay } from '@/features/clips/components/ClipPlayerOverlay';
 import { ClipCard } from '@/features/clips/components/ClipCard';
 import {
     CLIPS_GRID,
-    CLIP_TOOLBAR_BTN,
+    CLIPS_LIST,
     CLIPS_SEARCH
 } from '@/features/clips/components/clipsUi';
 import { SelectField } from '@/shared/ui/SelectField';
@@ -25,11 +30,13 @@ import {
 } from '@/features/dashboard/components/UpdateTwitchPermissions';
 import { SimpleEmptyState } from '@/shared/ui/SimpleEmptyState';
 import {
-    Star,
     RotateCw,
     Images,
     Search,
-    FileSpreadsheet
+    FileSpreadsheet,
+    ArrowLeft,
+    LayoutGrid,
+    List
 } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { useClips, type Clip } from '@/features/clips/hooks/useClips';
@@ -37,6 +44,7 @@ import { useClips, type Clip } from '@/features/clips/hooks/useClips';
 export function ClipsView({ active = true }: { active?: boolean }) {
     const { t } = useTranslation();
     const clipsT = t.clips;
+    const list = useDashboardScreen('list');
     const {
         CLIPS_SORT_OPTIONS,
         favorites,
@@ -57,7 +65,28 @@ export function ClipsView({ active = true }: { active?: boolean }) {
         copyUrl,
         downloadClip,
         exportCsv
-    } = useClips({ active });
+    } = useClips({ active: active && list.open });
+
+    const galleryRef = useRef<HTMLDivElement>(null);
+    const rowCap = useTwoClipRows(galleryRef, list.open && (loading || filtered.length > 0));
+
+    useEffect(() => {
+        const el = document.querySelector<HTMLElement>('[data-dashboard-scroll]');
+        if (el) el.scrollTop = 0;
+    }, [list.open]);
+
+    const [layout, setLayout] = useState<'grid' | 'list'>(() => {
+        if (typeof window === 'undefined') return 'grid';
+        return localStorage.getItem('twitch_clips_layout') === 'list' ? 'list' : 'grid';
+    });
+    const chooseLayout = (next: 'grid' | 'list') => {
+        setLayout(next);
+        try {
+            localStorage.setItem('twitch_clips_layout', next);
+        } catch {
+            /* preferencia local */
+        }
+    };
 
     const [playingClip, setPlayingClip] = useState<Clip | null>(null);
     const [embedSession, setEmbedSession] = useState(0);
@@ -74,64 +103,59 @@ export function ClipsView({ active = true }: { active?: boolean }) {
         setPlayingClip(null);
     };
 
+    if (!list.open) {
+        return <ClipCommandView onOpenList={list.show} />;
+    }
+
     return (
         <>
-            <ClipCommandView />
-
+            <div className={fadeIn}>
             <UpdateTwitchPermissionsCallout
                 hints={['clips']}
                 message={clipsT.permissionsNeeded}
                 className="mb-3"
             />
 
-            <div className={`${panelCard} ${fadeIn} mb-3 flex flex-col [animation-delay:60ms]`}>
-                <header className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-3.5">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${subtleIcon('primary')}`}>
-                            <Images className="h-4 w-4" aria-hidden />
-                        </div>
-                        <div className="min-w-0">
-                            <h2 className="text-[0.9375rem] font-semibold tracking-tight text-text-main">
-                                {clipsT.title}
-                            </h2>
-                            <p className="mt-0.5 text-[0.75rem] leading-snug text-text-muted">
-                                {clipsT.info}
-                            </p>
-                        </div>
+            <div className={panelCard}>
+                <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border-subtle px-5 py-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={list.hide}
+                            className={toolHeaderIconBtn}
+                            aria-label={clipsT.backToCommand}
+                            title={clipsT.backToCommand}
+                        >
+                            <ArrowLeft className="size-4" />
+                        </button>
+                        <h2 className="truncate text-[0.9375rem] font-semibold tracking-tight text-text-main">
+                            {clipsT.title}
+                        </h2>
                     </div>
-                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                        <button
-                            type="button"
-                            onClick={exportCsv}
-                            title={clipsT.btnExportCsv}
-                            aria-label={clipsT.btnExportCsv}
-                            className={CLIP_TOOLBAR_BTN()}
-                        >
-                            <FileSpreadsheet className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setShowFavsOnly((v) => !v)}
-                            title={clipsT.btnFavsOnly}
-                            aria-pressed={showFavsOnly}
-                            className={CLIP_TOOLBAR_BTN(showFavsOnly)}
-                        >
-                            <Star className={`h-3.5 w-3.5 ${showFavsOnly ? 'fill-current' : ''}`} />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={reload}
-                            title={clipsT.btnReload}
-                            className={CLIP_TOOLBAR_BTN()}
-                        >
-                            <RotateCw className="h-3.5 w-3.5" />
-                        </button>
-                        <InfoTooltip text={clipsT.tooltip} />
+                    <div className="flex shrink-0 items-center gap-1.5">
+                        <ToolMoreMenu
+                            items={[
+                                {
+                                    id: 'csv',
+                                    label: clipsT.btnExportCsv,
+                                    icon: FileSpreadsheet,
+                                    onClick: exportCsv
+                                },
+                                {
+                                    id: 'reload',
+                                    label: clipsT.btnReload,
+                                    icon: RotateCw,
+                                    onClick: reload
+                                }
+                            ]}
+                        />
+                        <span className={toolHeaderDivider} aria-hidden />
+                        <InfoTooltip text={clipsT.tooltip} docsHref={appPath('/docs/extras/get-clips/')} />
                     </div>
                 </header>
 
-                <div className="p-5 text-text-main">
-                    <div className="mb-5 flex flex-wrap gap-[15px] max-[600px]:flex-col">
+                <div className="px-5 pt-5 pb-5 text-text-main">
+                    <div className="mb-4 flex shrink-0 flex-wrap gap-[15px] max-[600px]:flex-col">
                         <div className="relative min-w-[200px] flex-1">
                             <Search
                                 className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[0.8125rem] text-text-muted w-3.5 h-3.5"
@@ -148,17 +172,65 @@ export function ClipsView({ active = true }: { active?: boolean }) {
                         </div>
                         <div className="shrink-0 max-[600px]:w-full">
                             <SelectField
-                                value={sort}
-                                onChange={(e) => onSortChange(e.target.value)}
+                                value={showFavsOnly ? 'favorites' : sort}
+                                onChange={(e) => {
+                                    if (e.target.value === 'favorites') setShowFavsOnly(true);
+                                    else {
+                                        setShowFavsOnly(false);
+                                        onSortChange(e.target.value);
+                                    }
+                                }}
                                 aria-label={clipsT.sortLabel}
                                 className="max-[600px]:w-full max-[600px]:max-w-none"
-                                options={[...CLIPS_SORT_OPTIONS]}
+                                options={[
+                                    ...CLIPS_SORT_OPTIONS,
+                                    {
+                                        value: 'favorites',
+                                        label: clipsT.sort.favorites,
+                                        dividerBefore: true
+                                    }
+                                ]}
                             />
+                        </div>
+                        <div className="flex h-[34px] shrink-0 overflow-hidden rounded-lg border border-border-strong max-[600px]:w-full">
+                            <button
+                                type="button"
+                                onClick={() => chooseLayout('grid')}
+                                title={clipsT.viewGrid}
+                                aria-label={clipsT.viewGrid}
+                                aria-pressed={layout === 'grid'}
+                                className={`flex flex-1 items-center justify-center px-2.5 transition ${
+                                    layout === 'grid'
+                                        ? 'bg-primary/15 text-primary'
+                                        : 'text-text-muted hover:bg-text-main/5 hover:text-text-main'
+                                }`}
+                            >
+                                <LayoutGrid className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => chooseLayout('list')}
+                                title={clipsT.viewList}
+                                aria-label={clipsT.viewList}
+                                aria-pressed={layout === 'list'}
+                                className={`flex flex-1 items-center justify-center border-l border-border-strong px-2.5 transition ${
+                                    layout === 'list'
+                                        ? 'bg-primary/15 text-primary'
+                                        : 'text-text-muted hover:bg-text-main/5 hover:text-text-main'
+                                }`}
+                            >
+                                <List className="h-3.5 w-3.5" />
+                            </button>
                         </div>
                     </div>
 
+                    <div
+                        ref={galleryRef}
+                        className="overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+                        style={rowCap ? { maxHeight: rowCap } : undefined}
+                    >
                     {loading ? (
-                        <ClipsGridSkeleton count={6} className={CLIPS_GRID} />
+                        <ClipsGridSkeleton layout={layout} count={layout === 'list' ? 2 : 8} />
                     ) : filtered.length === 0 ? (
                         <SimpleEmptyState
                             icon={Images}
@@ -178,11 +250,7 @@ export function ClipsView({ active = true }: { active?: boolean }) {
                                     <button
                                         type="button"
                                         className={btnSecondary}
-                                        onClick={() => {
-                                            document
-                                                .querySelector('[data-tour="clip-command"]')
-                                                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                        }}
+                                        onClick={list.hide}
                                     >
                                         {clipsT.emptyCtaCommand}
                                     </button>
@@ -191,12 +259,16 @@ export function ClipsView({ active = true }: { active?: boolean }) {
                         />
                     ) : (
                         <>
-                            <div className={CLIPS_GRID}>
+                            <div
+                                data-clips-grid=""
+                                className={layout === 'list' ? CLIPS_LIST : CLIPS_GRID}
+                            >
                                 {visible.map((clip, index) => (
                                     <ClipCard
                                         key={clip.id}
                                         clip={clip}
                                         index={index}
+                                        layout={layout}
                                         isFav={favorites.includes(clip.id)}
                                         onPlay={openClipPlayer}
                                         onDownload={(c) => void downloadClip(c)}
@@ -217,7 +289,9 @@ export function ClipsView({ active = true }: { active?: boolean }) {
                             )}
                         </>
                     )}
+                    </div>
                 </div>
+            </div>
             </div>
 
             {playingClip ? (

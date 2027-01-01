@@ -27,10 +27,10 @@ function QuestionItemSkeleton({ delay }: { delay: string }) {
 export function QuestionsListSkeleton() {
     return (
         <div className="rounded-xl border border-border-subtle bg-bg-overlay/30 p-4">
-            <ul className="flex flex-col gap-2">
-                <QuestionItemSkeleton delay="0ms" />
-                <QuestionItemSkeleton delay="80ms" />
-                <QuestionItemSkeleton delay="160ms" />
+            <ul className="flex min-h-full flex-col gap-2">
+                {Array.from({ length: 8 }, (_, i) => (
+                    <QuestionItemSkeleton key={i} delay={`${i * 60}ms`} />
+                ))}
             </ul>
         </div>
     );

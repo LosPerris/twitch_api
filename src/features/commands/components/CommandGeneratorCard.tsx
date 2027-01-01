@@ -1,8 +1,9 @@
-import { Bot, Check, Copy, FileCode, Languages, Loader2 } from 'lucide-react';
+import { Bot, Check, Copy, FileCode, Languages, Loader2, Timer } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { fadeIn, panelCard, textInput } from '@/core/utils/tw';
 import { SelectField } from '@/shared/ui/SelectField';
 import { API_ENDPOINTS } from '@/core/config/config';
+import { appPath } from '@/core/config/paths';
 import { buildAuthQueryParam, buildAuthQueryParamForDisplay } from '@/core/api/authQuery';
 import { fetchRevealApiKey } from '@/core/auth';
 import { BOT_OPTIONS } from '@/features/commands/lib/commandGenerator';
@@ -17,6 +18,7 @@ import { getCommandConfig } from '@/features/commands/lib/commandStore';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { subtleIcon } from '@/shared/ui/subtleAccents';
 import { CommandStep, CommandStepList } from './CommandSteps';
+import { ChatEmoteInsertButton } from '@/features/alerts/components/ChatEmotePicker';
 
 function TemplateVarsHelp({
     vars,
@@ -31,7 +33,7 @@ function TemplateVarsHelp({
         .trim();
     const parts = text.split(',').map((v) => v.trim()).filter(Boolean);
     return (
-        <small className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 text-[0.6875rem] leading-none text-text-muted">
+        <small className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.6875rem] leading-none text-text-muted">
             <span>{t.commands.generator.variables}</span>
             {parts.map((part) => {
                 const match = part.match(/\{(\w+)\}/);
@@ -54,6 +56,20 @@ function TemplateVarsHelp({
 }
 
 const selectFill = '!w-full !min-w-0 !max-w-none';
+
+/** Permite un dígito a medias (el 1 de 15) y corta todo lo que ya pasa del máximo. */
+function clipDurationDraft(raw: string, min: number, max: number): string {
+    const digits = raw.replace(/\D/g, '').slice(0, String(max).length);
+    if (!digits || digits.startsWith('0')) return digits ? String(min) : '';
+    const n = Number(digits);
+    if (n > max) return String(max);
+    if (n < min) {
+        const withAnotherDigit = n * 10;
+        if (withAnotherDigit > max || withAnotherDigit + 9 < min) return String(min);
+        return digits;
+    }
+    return String(n);
+}
 
 interface CommandGeneratorCardProps {
     config: CommandConfigItem;
@@ -101,6 +117,15 @@ export function CommandGeneratorCard({
             updateConfig({ extraValues: defaults });
         }
     }, [config.id, config.extraSelectors, updateConfig]);
+
+    useEffect(() => {
+        if (!config.duration) return;
+        const saved = getCommandConfig(config.id);
+        if (saved.extraValues.duration) return;
+        updateConfig({
+            extraValues: { ...saved.extraValues, duration: String(config.duration.fallback) }
+        });
+    }, [config.id, config.duration, updateConfig]);
 
     const { bot, template, format, extraValues } = stored;
 
@@ -152,6 +177,17 @@ export function CommandGeneratorCard({
     const extrasForCommand = isCustomReply
         ? { ...extraValues, lang: '' }
         : { ...extraValues, lang: langValue };
+    const durationPresets = ['5', '15', '30'] as const;
+    const durationPreset = durationPresets.includes(extraValues.durationPreset as (typeof durationPresets)[number])
+        ? extraValues.durationPreset
+        : extraValues.durationPreset === 'custom' ||
+            (extraValues.duration && !durationPresets.includes(extraValues.duration as (typeof durationPresets)[number]))
+          ? 'custom'
+          : extraValues.duration && durationPresets.includes(extraValues.duration as (typeof durationPresets)[number])
+            ? extraValues.duration
+            : '30';
+    const isCustomDuration = Boolean(config.duration) && durationPreset === 'custom';
+    const hasCustomStep = isCustomReply || isCustomDuration;
     const responseValue = isCustomReply ? 'custom' : config.supportsLanguage ? langValue : 'default';
     const responseOptions = useMemo(() => {
         const options: { value: string; label: string }[] = [];
@@ -259,7 +295,11 @@ export function CommandGeneratorCard({
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                     {headerBadge}
-                    <InfoTooltip text={info} placement="bottom" />
+                    <InfoTooltip
+                        text={info}
+                        placement="bottom"
+                        docsHref={config.docs ? appPath(config.docs) : undefined}
+                    />
                 </div>
             </header>
 
@@ -270,7 +310,11 @@ export function CommandGeneratorCard({
                     hint={config.supportsLanguage ? cmdT.stepConfigHint : cmdT.stepConfigHintShort}
                     connect
                 >
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div
+                        className={`grid grid-cols-1 gap-2 ${
+                            config.duration ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+                        }`}
+                    >
                         <SelectField
                             id={`${config.id}-bot`}
                             className={selectFill}
@@ -331,31 +375,153 @@ export function CommandGeneratorCard({
                                 />
                             );
                         })}
+                        {config.duration ? (
+                            <SelectField
+                                id={`${config.id}-duration`}
+                                className={selectFill}
+                                aria-label={configT.durationLabel || 'Segundos'}
+                                leadingIcon={Timer}
+                                value={durationPreset}
+                                onChange={(e) => {
+                                    const next = e.target.value;
+                                    updateConfig({
+                                        extraValues: {
+                                            ...extraValues,
+                                            durationPreset: next,
+                                            duration: next === 'custom' ? extraValues.duration || '' : next
+                                        }
+                                    });
+                                }}
+                                options={[
+                                    ...durationPresets.map((value) => ({
+                                        value: String(value),
+                                        label: configT.durationPresets?.[value] || `${value} s`
+                                    })),
+                                    {
+                                        value: 'custom',
+                                        label: configT.durationPresets?.custom || 'Personalizado'
+                                    }
+                                ]}
+                            />
+                        ) : null}
                     </div>
                 </CommandStep>
 
-                {isCustomReply && config.templatePlaceholder ? (
-                    <CommandStep n={2} title={cmdT.stepCustom} hint={cmdT.stepCustomHint} connect>
+                {hasCustomStep ? (
+                    <CommandStep
+                        n={2}
+                        title={
+                            isCustomReply && isCustomDuration
+                                ? cmdT.stepCustomDuration
+                                : isCustomDuration
+                                  ? cmdT.stepDuration
+                                  : cmdT.stepCustom
+                        }
+                        hint={
+                            isCustomReply && isCustomDuration
+                                ? cmdT.stepCustomDurationHint
+                                : isCustomDuration
+                                  ? cmdT.stepDurationHint
+                                  : cmdT.stepCustomHint
+                        }
+                        connect
+                    >
                         <div className="flex flex-col gap-1.5">
-                            {templateVars ? (
-                                <TemplateVarsHelp vars={templateVars} onInsert={insertTemplateVar} />
+                            {isCustomReply ? (
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                    {templateVars ? (
+                                        <TemplateVarsHelp
+                                            vars={templateVars}
+                                            onInsert={insertTemplateVar}
+                                        />
+                                    ) : null}
+                                    {templateVars ? (
+                                        <span
+                                            className="hidden h-3.5 w-px shrink-0 bg-border-strong sm:block"
+                                            aria-hidden
+                                        />
+                                    ) : null}
+                                    <ChatEmoteInsertButton
+                                        onInsert={(emote) => insertTemplateVar(emote.name)}
+                                    />
+                                </div>
                             ) : null}
-                            <input
-                                ref={templateInputRef}
-                                id={`${config.id}-template`}
-                                type="text"
-                                value={template}
-                                onChange={(e) => updateConfig({ template: e.target.value })}
-                                placeholder={templatePlaceholder}
-                                aria-label={cmdT.customMsg}
-                                className={textInput}
-                            />
+                            <div
+                                className={
+                                    isCustomReply && isCustomDuration
+                                        ? 'grid grid-cols-1 gap-2 sm:grid-cols-2'
+                                        : isCustomDuration
+                                          ? 'sm:max-w-[50%]'
+                                          : undefined
+                                }
+                            >
+                                {isCustomReply ? (
+                                    <input
+                                        ref={templateInputRef}
+                                        id={`${config.id}-template`}
+                                        type="text"
+                                        value={template}
+                                        onChange={(e) => updateConfig({ template: e.target.value })}
+                                        placeholder={templatePlaceholder}
+                                        aria-label={cmdT.customMsg}
+                                        className={textInput}
+                                    />
+                                ) : null}
+                                {isCustomDuration && config.duration ? (
+                                    <label className="relative block min-w-0">
+                                        <input
+                                            id={`${config.id}-duration-custom`}
+                                            type="number"
+                                            inputMode="numeric"
+                                            min={config.duration.min}
+                                            max={config.duration.max}
+                                            step={1}
+                                            value={extraValues.duration ?? ''}
+                                            placeholder={String(config.duration.fallback)}
+                                            aria-label={configT.durationLabel || 'Segundos'}
+                                            onChange={(e) => {
+                                                const { min, max } = config.duration!;
+                                                updateConfig({
+                                                    extraValues: {
+                                                        ...extraValues,
+                                                        durationPreset: 'custom',
+                                                        duration: clipDurationDraft(e.target.value, min, max)
+                                                    }
+                                                });
+                                            }}
+                                            onBlur={(e) => {
+                                                const { min, max } = config.duration!;
+                                                const n = Number(e.target.value);
+                                                const next =
+                                                    !e.target.value || !Number.isFinite(n) || n < min
+                                                        ? String(min)
+                                                        : n > max
+                                                          ? String(max)
+                                                          : String(Math.round(n));
+                                                if (next !== e.target.value) {
+                                                    updateConfig({
+                                                        extraValues: {
+                                                            ...extraValues,
+                                                            durationPreset: 'custom',
+                                                            duration: next
+                                                        }
+                                                    });
+                                                }
+                                            }}
+                                            className={`${textInput} pr-8 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+                                        />
+                                        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[0.8125rem] text-text-muted">
+                                            s
+                                        </span>
+                                    </label>
+                                ) : null}
+                            </div>
                         </div>
                     </CommandStep>
                 ) : null}
 
                 <CommandStep
-                    n={isCustomReply ? 3 : 2}
+                    n={hasCustomStep ? 3 : 2}
                     title={cmdT.stepCopy}
                     hint={cmdT.stepCopyHint}
                     connect={connectsToTest}

@@ -71,8 +71,17 @@ announcements: {
         }
     },
 
+    changelog: {
+        kicker: 'Novedades',
+        title: 'Changelog',
+        intro: 'Cambios del panel y de la API. Lo más reciente arriba.',
+        back: 'Volver',
+        open: 'Ver cambios',
+        view: 'Ver en la página'
+    },
+
 feedback: {
-        hintAnonymous: 'El mensaje será anónimo',
+        hintAnonymous: 'No guardamos tu cuenta ni tu nombre.',
         hintDiscord: (username: string): string => `Serás contactado vía Discord (${username})`,
         hintTwitch: (username: string): string => `Serás contactado vía Twitch (${username})`,
         errorEmpty: 'El mensaje no puede estar vacío',
@@ -80,7 +89,7 @@ feedback: {
         errorSend: 'Error al enviar el mensaje',
         errorGeneric: 'Ocurrió un error inesperado',
         title: 'Enviar Feedback',
-        desc: 'Ayúdanos a mejorar el panel',
+        desc: 'Un fallo, una idea o algo que no se entiende.',
         infoTooltip: 'Cuéntanos qué falla o qué te gustaría en el panel. Si dejas tu Discord, podemos responderte.',
         widgetAria: 'Abrir feedback',
         typeLabel: 'Tipo',
@@ -93,9 +102,11 @@ feedback: {
         discordRequiresLink: 'Requiere tener Discord vinculado',
         messageLabel: 'Mensaje',
         messagePlaceholder: 'Cuéntanos qué tienes en mente...',
-        anonymousTitle: 'Enviar de forma anónima',
-        anonymousOn: 'Activado (Anónimo)',
-        anonymousOff: 'Desactivado (Público)',
+        messagePlaceholderBug: 'Qué hiciste, qué esperabas y qué pasó.',
+        messagePlaceholderIdea: 'Qué te gustaría poder hacer.',
+        anonymousTitle: 'Tu cuenta',
+        anonymousOn: 'Anónimo',
+        anonymousOff: 'Incluir',
         sendAs: 'Enviar como',
         linkDiscordText: 'Únete a nuestro ',
         linkDiscordBold: 'Discord',

@@ -9,6 +9,7 @@ export function MinigameCard({
     title,
     description,
     info,
+    docsHref,
     children,
     staggered = false,
     centerBody = false,
@@ -18,6 +19,7 @@ export function MinigameCard({
     title: string;
     description: string;
     info?: string;
+    docsHref?: string;
     children: ReactNode;
     staggered?: boolean;
     centerBody?: boolean;
@@ -39,9 +41,9 @@ export function MinigameCard({
                         <p className="mt-0.5 text-[0.75rem] leading-snug text-text-muted">{description}</p>
                     </div>
                 </div>
-                {info ? (
+                {info || docsHref ? (
                     <div className="shrink-0">
-                        <InfoTooltip text={info} placement="bottom" />
+                        <InfoTooltip text={info} placement="bottom" docsHref={docsHref} />
                     </div>
                 ) : null}
             </header>

@@ -255,7 +255,7 @@ function DashboardAppShell() {
     const setTab = useCallback(
         (next: DashboardTab) => {
             setTabState(next);
-            setTabInUrl(next, { userId });
+            setTabInUrl(next, { userId, clearScreen: true });
             persistPanelReturnPath();
         },
         [userId]
@@ -266,7 +266,7 @@ function DashboardAppShell() {
             const detail = (event as CustomEvent<DashboardNavigateDetail>).detail;
             if (!detail?.tab) return;
             setTabState(detail.tab);
-            setTabInUrl(detail.tab, { userId });
+            setTabInUrl(detail.tab, { userId, clearScreen: true });
             if (detail.search) {
                 const url = new URL(window.location.href);
                 for (const [key, value] of Object.entries(detail.search)) {

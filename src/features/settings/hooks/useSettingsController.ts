@@ -59,6 +59,7 @@ export function useSettingsController(active: boolean) {
 
     const [revealedKey, setRevealedKey] = useState<string | null>(null);
     const [keyVisible, setKeyVisible] = useState(false);
+    const [keyLoading, setKeyLoading] = useState(false);
     const [settingsTab, setSettingsTab] = useState<SettingsTabId>(readInitialSettingsTab);
     const [regenOpen, setRegenOpen] = useState(false);
     const [exportLoading, setExportLoading] = useState<'html' | 'csv' | null>(null);
@@ -178,6 +179,7 @@ export function useSettingsController(active: boolean) {
     };
 
     const revealKeyTemporarily = async () => {
+        setKeyLoading(true);
         try {
             const result = await fetchRevealApiKey();
             setRevealedKey(result.apiKey);
@@ -186,6 +188,8 @@ export function useSettingsController(active: boolean) {
             bumpAuditLogs();
         } catch (e) {
             showToast((e as Error).message || t.settings.toasts.revealKeyError, 'error');
+        } finally {
+            setKeyLoading(false);
         }
     };
 
@@ -290,6 +294,7 @@ export function useSettingsController(active: boolean) {
         apiKeyDisplay:
             keyVisible && revealedKey ? revealedKey : maskApiKey(revealedKey || '••••••••••••••••'),
         keyVisible,
+        keyLoading,
         toggleKeyVisibility,
         copyKey,
         setRegenOpen,

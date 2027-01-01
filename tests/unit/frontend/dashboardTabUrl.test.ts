@@ -43,6 +43,15 @@ describe('dashboardTabUrl', () => {
         expect(parseTabFromPathname(`${BASE}/subs`)).toBe('alertSub');
         expect(parseTabFromPathname(`${BASE}/raids`)).toBe('alertRaid');
         expect(parseTabFromPathname(`${BASE}/follows/extra`)).toBeNull();
+        expect(parseTabFromPathname(`${BASE}/follows/appearance`)).toBe('alertFollow');
+        expect(parseTabFromPathname(`${BASE}/subs/appearance`)).toBe('alertSub');
+        expect(parseTabFromPathname(`${BASE}/raids/appearance`)).toBe('alertRaid');
+        expect(parseTabFromPathname(`${BASE}/bits/appearance`)).toBe('bitsRoulette');
+        expect(parseTabFromPathname(`${BASE}/extendable/appearance`)).toBe('timers');
+        expect(parseTabFromPathname(`${BASE}/clips/list`)).toBe('clips');
+        expect(parseTabFromPathname(`${BASE}/clips/list/`)).toBe('clips');
+        expect(parseTabFromPathname(`${BASE}/shoutout/appearance`)).toBe('shoutout');
+        expect(parseTabFromPathname(`${BASE}/clips/nope`)).toBeNull();
         expect(parseTabFromPathname(`${BASE}/extendable`)).toBe('timers');
         expect(parseTabFromPathname(`${BASE}/extendable/`)).toBe('timers');
         expect(parseTabFromPathname(`${BASE}/extendable/extra`)).toBeNull();

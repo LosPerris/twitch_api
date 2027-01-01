@@ -134,7 +134,7 @@ export const modalFooter =
     'mt-2 flex gap-3 border-t border-border-subtle px-6 pt-4 pb-6';
 
 const modalBtnBase =
-    'inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[0.8125rem] font-semibold outline-none transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card';
+    'inline-flex h-10 min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[0.8125rem] font-semibold outline-none transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card';
 
 export const modalBtnPrimary =
     `${modalBtnBase} bg-primary-btn font-semibold text-white hover:bg-primary-hover`;
@@ -142,7 +142,7 @@ export const modalBtnPrimary =
 export const btnSecondary =
     'inline-flex items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-bg-secondary px-5 py-2 text-[0.8125rem] font-semibold text-text-main transition hover:bg-white/[0.02] disabled:cursor-not-allowed disabled:opacity-50';
 
-export const modalBtnSecondary = `${btnSecondary} min-w-0 flex-1 px-3`;
+export const modalBtnSecondary = `${btnSecondary} h-10 min-w-0 flex-1 basis-0 px-3 py-0`;
 
 export const btnDanger =
     `${modalBtnBase} border border-error bg-error font-bold text-white hover:bg-error-hover`;
@@ -164,7 +164,7 @@ export const dangerInputGroup =
 export const dangerInputLabel = 'mb-2.5 block text-[0.85rem] text-text-muted';
 
 export const confirmWordBadge =
-    'inline-block rounded px-1.5 py-px font-mono text-[0.8125rem] font-semibold tracking-wide text-text-main bg-white/[0.04] border border-border-subtle';
+    'inline-block rounded-md border border-border-subtle bg-bg-secondary px-1.5 py-px font-normal text-text-main';
 
 export const dangerInput =
     'w-full rounded-lg border border-border-strong bg-bg-secondary px-3 py-3 text-center text-base font-semibold uppercase tracking-[0.2em] text-text-main outline-none transition placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:opacity-50 focus:border-primary focus:bg-primary/[0.02]';

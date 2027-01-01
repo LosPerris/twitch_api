@@ -2,12 +2,27 @@ import { z } from 'zod';
 import { twitchUsername } from '../../core/schemas/twitchUsername';
 import { CHAT_ANNOUNCE_SOURCE_KEYS } from '../../core/schemas/commandCatalog';
 
+const emptyToUndefined = (value: unknown) =>
+    value === '' || value === null || value === undefined ? undefined : value;
+
+/** Twitch Create Clip: 5–60 s, un decimal. */
+const clipDuration = z.preprocess(
+    emptyToUndefined,
+    z.coerce
+        .number()
+        .min(5)
+        .max(60)
+        .optional()
+        .transform((value) => (value === undefined ? undefined : Math.round(value * 10) / 10))
+);
+
 const createClipInput = z.object({
     channel: twitchUsername,
     user: twitchUsername.optional(),
     q: z.string().max(140).optional(),
     title: z.string().max(140).optional(),
-    template: z.string().max(500).optional()
+    template: z.string().max(500).optional(),
+    duration: clipDuration
 });
 
 export const createClipSchema = z.object({

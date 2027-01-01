@@ -2,6 +2,7 @@ import { Unlink, Check, Link2 } from 'lucide-react';
 import { SettingsRow } from '@/features/settings/components/SettingsGroup';
 import { DiscordIcon } from '@/shared/ui/icons/BrandIcons';
 import { useTranslation } from '@/core/i18n/I18nContext';
+import { appPath } from '@/core/config/paths';
 
 const discordTitleIcon = <DiscordIcon className="h-4 w-4" aria-hidden="true" />;
 
@@ -33,6 +34,7 @@ export function SettingsDiscordSection({
                 iconNode={discordTitleIcon}
                 iconAccent="discord"
                 description={t.settings.groups.discord.desc}
+                docsHref={appPath('/docs/profile/')}
                 control={
                     <div className="flex items-center gap-3 sm:gap-4">
                         <div className="flex items-center gap-2.5">
@@ -84,6 +86,7 @@ export function SettingsDiscordSection({
             iconNode={discordTitleIcon}
             iconAccent="discord"
             description={t.settings.groups.discord.desc}
+            docsHref={appPath('/docs/profile/')}
             control={
                 <button
                     type="button"

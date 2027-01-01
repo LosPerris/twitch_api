@@ -40,6 +40,14 @@ const ALERTS_TAB_SLUG: Partial<Record<DashboardTab, string>> = {
     alertRaid: 'raids'
 };
 
+/** Segunda pantalla de una pestaña: apariencia del overlay o lista de clips. */
+export const DASHBOARD_SCREENS = ['appearance', 'list'] as const;
+export type DashboardScreen = (typeof DASHBOARD_SCREENS)[number];
+
+function isDashboardScreen(value: string | undefined): value is DashboardScreen {
+    return value === 'appearance' || value === 'list';
+}
+
 const ALERTS_TOOL_SLUGS: Record<string, DashboardTab> = {
     follows: 'alertFollow',
     subs: 'alertSub',
@@ -78,6 +86,43 @@ export function getDashboardBasePath(): string {
     return appPath('/dashboard').replace(/\/$/, '');
 }
 
+function dashboardSegments(pathname: string): string[] | null {
+    const base = getDashboardBasePath();
+    if (isBareDashboardPath(pathname)) return [];
+    const prefix = `${base}/`;
+    if (!pathname.startsWith(prefix)) return null;
+    return pathname.slice(prefix.length).split('/').filter(Boolean);
+}
+
+/** `list` o `appearance` si la URL es una segunda pantalla. */
+export function parseDashboardScreen(pathname: string): DashboardScreen | null {
+    const segments = dashboardSegments(pathname);
+    if (!segments || segments.length !== 2) return null;
+    return isDashboardScreen(segments[1]) ? segments[1] : null;
+}
+
+function acceptsScreen(segments: string[]): boolean {
+    return segments.length === 1 || (segments.length === 2 && isDashboardScreen(segments[1]));
+}
+
+/** Abre o cierra la segunda pantalla (`/dashboard/clips/list`, `/dashboard/follows/appearance`). */
+export function setDashboardScreen(screen: DashboardScreen | null): void {
+    if (typeof window === 'undefined') return;
+    const tab = parseTabFromPathname(window.location.pathname);
+    if (!tab || tab === 'home' || tab === 'settings') return;
+    const url = new URL(window.location.href);
+    url.pathname = screen ? `${dashboardTabPath(tab)}/${screen}` : dashboardTabPath(tab);
+    const next = `${url.pathname}${url.search}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== next) history.pushState({}, '', next);
+    notifyDashboardNavigation();
+}
+
+function notifyDashboardNavigation(): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new Event('losperris:navigation'));
+}
+
 function isBareDashboardPath(pathname: string): boolean {
     const base = getDashboardBasePath();
     return pathname === base || pathname === `${base}/`;
@@ -107,12 +152,11 @@ export function parseTabFromPathname(pathname: string): DashboardTab | null {
     if (!segment) return 'home';
 
     if (segment === 'bits') {
-        // Solo `/dashboard/bits` (sin sub-rutas)
-        return segments.length === 1 ? 'bitsRoulette' : null;
+        return acceptsScreen(segments) ? 'bitsRoulette' : null;
     }
 
     if (segment === 'extendable') {
-        return segments.length === 1 ? 'timers' : null;
+        return acceptsScreen(segments) ? 'timers' : null;
     }
 
     if (segment === 'timers') return null;
@@ -124,8 +168,10 @@ export function parseTabFromPathname(pathname: string): DashboardTab | null {
 
     const alertTab = ALERTS_TOOL_SLUGS[segment];
     if (alertTab) {
-        return segments.length === 1 ? alertTab : null;
+        return acceptsScreen(segments) ? alertTab : null;
     }
+
+    if (segment !== 'settings' && !acceptsScreen(segments)) return null;
 
     return resolveLegacyTab(segment);
 }
@@ -187,7 +233,13 @@ export function resolveDashboardTab(
 /** Sincroniza la pestaña en la URL (`/dashboard/followage`) y guarda la última visitada. */
 export function setTabInUrl(
     tab: DashboardTab,
-    options?: { replace?: boolean; userId?: string; settingsSubTab?: SettingsTabId }
+    options?: {
+        replace?: boolean;
+        userId?: string;
+        settingsSubTab?: SettingsTabId;
+        /** La barra lateral abre la pestaña raíz, sin lista ni apariencia. */
+        clearScreen?: boolean;
+    }
 ): void {
     if (typeof window === 'undefined') return;
 
@@ -198,6 +250,10 @@ export function setTabInUrl(
     url.hash = '';
     url.searchParams.delete('tab');
     url.searchParams.delete('s'); // legacy sub-tab query
+
+    const currentTab = parseTabFromPathname(window.location.pathname);
+    const screen = parseDashboardScreen(window.location.pathname);
+    const keepScreen = !options?.clearScreen && screen != null && currentTab === tab;
 
     if (tab === 'home') {
         url.pathname = base;
@@ -215,11 +271,16 @@ export function setTabInUrl(
         url.pathname = `${base}/${tab}`;
     }
 
+    if (keepScreen && tab !== 'home' && tab !== 'settings') {
+        url.pathname = `${dashboardTabPath(tab)}/${screen}`;
+    }
+
     const next = `${url.pathname}${url.search}`;
     const current = `${window.location.pathname}${window.location.search}`;
 
     if (current !== next) {
         const write = options?.replace ? history.replaceState.bind(history) : history.pushState.bind(history);
         write({}, '', next);
+        notifyDashboardNavigation();
     }
 }

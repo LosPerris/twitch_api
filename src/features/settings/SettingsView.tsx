@@ -46,6 +46,7 @@ export function SettingsView({ active = true }: { active?: boolean }) {
                 <SettingsSecurityPanel
                     apiKey={s.apiKeyDisplay}
                     keyVisible={s.keyVisible}
+                    keyLoading={s.keyLoading}
                     accountId={s.profile?.accountId}
                     apiKeyLastUsedAt={s.profile?.apiKeyLastUsedAt}
                     apiKeyRotatedAt={s.profile?.apiKeyRotatedAt}

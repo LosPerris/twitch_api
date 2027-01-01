@@ -66,7 +66,7 @@ export function SettingsProfileHeaderSkeleton() {
                     />
                 ))}
             </div>
-            <SettingsGroupSkeleton rows={2} titleWidth="5rem" descWidth="14rem" />
+            <SettingsGroupSkeleton rows={3} titleWidth="5rem" descWidth="14rem" />
             <SettingsGroupSkeleton rows={3} titleWidth="7rem" descWidth="12rem" />
         </div>
     );

@@ -7,6 +7,7 @@ import { useTranslation } from '@/core/i18n/I18nContext';
 interface SettingsSecurityPanelProps {
     apiKey: string;
     keyVisible: boolean;
+    keyLoading?: boolean;
     accountId?: string;
     apiKeyLastUsedAt?: string | null;
     apiKeyRotatedAt?: string | null;
@@ -24,6 +25,7 @@ interface SettingsSecurityPanelProps {
 export function SettingsSecurityPanel({
     apiKey,
     keyVisible,
+    keyLoading = false,
     accountId,
     apiKeyLastUsedAt,
     apiKeyRotatedAt,
@@ -46,6 +48,7 @@ export function SettingsSecurityPanel({
                 <SettingsSecuritySection
                     apiKey={apiKey}
                     keyVisible={keyVisible}
+                    keyLoading={keyLoading}
                     apiKeyLastUsedAt={apiKeyLastUsedAt}
                     apiKeyRotatedAt={apiKeyRotatedAt}
                     timezone={timezone}

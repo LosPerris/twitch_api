@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useDashboardScreen } from '@/features/dashboard/lib/tabs/useDashboardScreen';
 import { API_ENDPOINTS } from '@/core/config/config';
 import { COMMAND_CONFIG } from '@/features/commands/lib/config';
 import { useCommandTestField, useCommandTestResult } from '@/features/commands/hooks/useCommandStore';
@@ -26,7 +27,8 @@ export function ShoutoutView() {
     const [touser, setTouser] = useCommandTestField('shoutout', 'touser', '');
     const [storedResult, setStoredResult] = useCommandTestResult('shoutout-test');
     const { loading, runTest } = useCommandApiTest(setStoredResult);
-    const [configOpen, setConfigOpen] = useState(false);
+    const screen = useDashboardScreen('appearance');
+    const configOpen = screen.open;
     const configOpenRef = useRef(false);
     configOpenRef.current = configOpen;
     const openTimerRef = useRef<number | null>(null);
@@ -47,7 +49,7 @@ export function ShoutoutView() {
         if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
         openTimerRef.current = window.setTimeout(() => {
             openTimerRef.current = null;
-            setConfigOpen(true);
+            screen.show();
         }, 0);
     };
 
@@ -122,7 +124,7 @@ export function ShoutoutView() {
                     className="animate-fade-soft min-h-0"
                     style={{ animationDuration: '0.28s' }}
                 >
-                    <ShoutoutOverlayConfigPanel onBack={() => setConfigOpen(false)} />
+                    <ShoutoutOverlayConfigPanel onBack={screen.hide} />
                 </div>
             ) : null}
         </div>

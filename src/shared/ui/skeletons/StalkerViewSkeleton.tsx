@@ -8,12 +8,12 @@ export function StalkerViewSkeleton() {
     const { t } = useTranslation();
     return (
         <div
-            className={`${panelCard} mb-3 flex animate-fade-soft flex-col`}
+            className={`${panelCard} animate-fade-soft mb-3 flex flex-col`}
             aria-busy="true"
             aria-label={t.globals.loading.stalker}
         >
             <ToolPanelHeaderSkeleton withConfigBar />
-            <div className="overflow-x-auto">
+            <div>
                 <table className="w-full text-left">
                     <thead>
                         <tr className="border-b border-border-subtle bg-bg-secondary text-text-muted">
@@ -32,7 +32,7 @@ export function StalkerViewSkeleton() {
                         </tr>
                     </thead>
                     <tbody>
-                        {Array.from({ length: 8 }).map((_, i) => (
+                        {Array.from({ length: 6 }).map((_, i) => (
                             <StalkerRowSkeleton key={i} />
                         ))}
                     </tbody>

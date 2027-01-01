@@ -1,5 +1,5 @@
 import { useState, FormEvent, useEffect, type ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { useSession } from '@/core/session/useSession';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { API_ENDPOINTS } from '@/core/config/config';
@@ -7,6 +7,7 @@ import { authHeaders, withApiCredentials } from '@/core/auth';
 import { inputLabel, modalBtnPrimary, modalBtnSecondary, textInput } from '@/core/utils/tw';
 import { Modal, ModalCloseButton } from '@/shared/ui/modals/Modal';
 import { SelectField } from '@/shared/ui/SelectField';
+import { FlagToggle } from '@/shared/ui/FlagToggle';
 import { DiscordIcon } from '@/shared/ui/icons/BrandIcons';
 import { useOptionalDashboardPanel } from '@/features/dashboard/providers/DashboardPanelProvider';
 import { staticPath } from '@/core/config/paths';
@@ -101,6 +102,13 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
         }
     ];
 
+    const messagePlaceholder =
+        type === 'bug'
+            ? fT.messagePlaceholderBug
+            : type === 'suggestion'
+              ? fT.messagePlaceholderIdea
+              : fT.messagePlaceholder;
+
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         if (!message.trim()) return;
@@ -191,18 +199,18 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
             }
         >
             {status === 'success' ? (
-                <div className="py-6 text-center">
-                    <h4 className="mb-1 text-[1rem] font-semibold text-text-main">{fT.successTitle}</h4>
-                    <p className="text-[0.8125rem] text-text-muted">{fT.successBody}</p>
+                <div className="flex flex-col items-center px-2 py-8 text-center">
+                    <span className="mb-3 flex size-10 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary">
+                        <Check className="size-5" aria-hidden />
+                    </span>
+                    <h4 className="text-[1rem] font-semibold text-text-main">{fT.successTitle}</h4>
+                    <p className="mt-1 max-w-xs text-[0.8125rem] leading-relaxed text-text-muted">
+                        {fT.successBody}
+                    </p>
                 </div>
             ) : (
                 <form id="feedback-modal-form" onSubmit={handleSubmit} className="space-y-4">
-                    <p className="text-[0.8125rem] text-text-muted">{fT.desc}</p>
-                    {!anonymous && panel?.profile?.accountId ? (
-                        <p className="rounded-lg border border-border-subtle bg-bg-secondary/60 px-3 py-2 text-[0.75rem] leading-relaxed text-text-muted">
-                            {fT.accountIdIncluded}
-                        </p>
-                    ) : null}
+                    <p className="text-[0.8125rem] leading-relaxed text-text-muted">{fT.desc}</p>
 
                     <div className="space-y-1.5">
                         <label htmlFor="feedback-modal-type" className={inputLabel}>
@@ -218,30 +226,37 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                         />
                     </div>
 
-                    <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-bg-secondary/40 px-3 py-2.5">
-                        <div className="min-w-0">
-                            <div className="text-[0.85rem] font-medium text-text-main">{fT.anonymousTitle}</div>
-                            <p className="mt-0.5 text-[0.75rem] leading-relaxed text-text-muted">
-                                {anonymous ? fT.hintAnonymous : fT.anonymousOff}
-                            </p>
+                    <div className="space-y-1.5">
+                        <div className="flex items-baseline justify-between gap-3">
+                            <label htmlFor="feedback-modal-message" className={inputLabel}>
+                                {fT.messageLabel}
+                            </label>
+                            {message.length > 0 ? (
+                                <span className="text-[0.7rem] tabular-nums text-text-muted">
+                                    {message.length}/2000
+                                </span>
+                            ) : null}
                         </div>
-                        <button
-                            type="button"
-                            role="switch"
-                            aria-checked={anonymous}
-                            aria-label={fT.anonymousTitle}
-                            onClick={() => setAnonymous((v) => !v)}
-                            className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${
-                                anonymous ? 'bg-primary' : 'bg-border-strong'
-                            }`}
-                        >
-                            <span
-                                className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform ${
-                                    anonymous ? 'translate-x-5' : 'translate-x-0'
-                                }`}
-                            />
-                        </button>
+                        <textarea
+                            id="feedback-modal-message"
+                            required
+                            minLength={5}
+                            maxLength={2000}
+                            placeholder={messagePlaceholder}
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                            className={`${textInput} min-h-[120px] resize-none py-3`}
+                        />
                     </div>
+
+                    <FlagToggle
+                        label={fT.anonymousTitle}
+                        checked={anonymous}
+                        onChange={setAnonymous}
+                        offLabel={fT.anonymousOff}
+                        onLabel={fT.anonymousOn}
+                        hint={anonymous ? fT.hintAnonymous : fT.accountIdIncluded}
+                    />
 
                     {!anonymous ? (
                         <div className="space-y-1.5">
@@ -260,8 +275,8 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                                     setIdentity(next);
                                 }}
                             />
-                            {identity === 'twitch' && (
-                                <div className="pt-1">
+                            {identity === 'twitch' ? (
+                                <div>
                                     <input
                                         type="text"
                                         placeholder={fT.discordOptionalPlaceholder}
@@ -269,29 +284,13 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                                         onChange={(e) => setDiscordUsername(e.target.value)}
                                         className={textInput}
                                     />
-                                    <p className="mt-1.5 text-[0.7rem] text-text-muted">
+                                    <p className="mt-1.5 text-[0.7rem] leading-snug text-text-muted">
                                         {fT.discordOptionalHint}
                                     </p>
                                 </div>
-                            )}
+                            ) : null}
                         </div>
                     ) : null}
-
-                    <div className="space-y-1.5">
-                        <label htmlFor="feedback-modal-message" className={inputLabel}>
-                            {fT.messageLabel}
-                        </label>
-                        <textarea
-                            id="feedback-modal-message"
-                            required
-                            minLength={5}
-                            maxLength={2000}
-                            placeholder={fT.messagePlaceholder}
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            className={`${textInput} min-h-[110px] resize-none py-3`}
-                        />
-                    </div>
 
                     {status === 'error' && (
                         <div className="rounded-lg bg-error/10 px-3 py-2 text-[0.8125rem] text-error">

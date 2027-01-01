@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useDashboardScreen } from '@/features/dashboard/lib/tabs/useDashboardScreen';
 import { BitsRouletteSkeleton } from '@/shared/ui/skeletons/BitsRouletteSkeleton';
 import { fadeIn, toolPanelShell } from '@/core/utils/tw';
 import { UpdateTwitchPermissionsCallout } from '@/features/dashboard/components/UpdateTwitchPermissions';
@@ -15,7 +16,8 @@ function scrollDashboardTop() {
 }
 
 export function BitsRouletteView({ active = true }: { active?: boolean }) {
-    const [configOpen, setConfigOpen] = useState(false);
+    const screen = useDashboardScreen('appearance');
+    const configOpen = screen.open;
     const vm = useBitsRouletteView(active, !configOpen);
     const openTimerRef = useRef<number | null>(null);
 
@@ -33,7 +35,7 @@ export function BitsRouletteView({ active = true }: { active?: boolean }) {
         if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
         openTimerRef.current = window.setTimeout(() => {
             openTimerRef.current = null;
-            setConfigOpen(true);
+            screen.show();
         }, 0);
     };
 
@@ -44,7 +46,7 @@ export function BitsRouletteView({ active = true }: { active?: boolean }) {
     if (configOpen) {
         return (
             <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
-                <BitsOverlayConfigPanel onBack={() => setConfigOpen(false)} vm={vm} />
+                <BitsOverlayConfigPanel onBack={screen.hide} vm={vm} />
             </div>
         );
     }

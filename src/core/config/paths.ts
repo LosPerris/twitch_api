@@ -76,7 +76,8 @@ const SECONDARY_SEGMENTS = [
     '/404',
     '/429',
     '/500',
-    '/offline'
+    '/offline',
+    '/changelog'
 ] as const;
 
 function isSecondaryPage(pathname: string): boolean {

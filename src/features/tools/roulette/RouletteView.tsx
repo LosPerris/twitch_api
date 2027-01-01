@@ -1,5 +1,7 @@
 import { Dices, History, Loader2, MessageSquare, Pause, Play, RotateCcw, RotateCw, Trash2, Users } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useDashboardScreen } from '@/features/dashboard/lib/tabs/useDashboardScreen';
+import { appPath } from '@/core/config/paths';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useRouletteController } from '@/features/tools/roulette/hooks/useRouletteController';
 import { RouletteWheelDisplay } from '@/features/tools/roulette/RouletteWheelDisplay';
@@ -32,7 +34,8 @@ export function RouletteView({ active = true }: { active?: boolean }) {
     const { showToast } = useToast();
     const { focusMode } = useToolFocus();
     const listRef = useRef<HTMLUListElement>(null);
-    const [configOpen, setConfigOpen] = useState(false);
+    const screen = useDashboardScreen('appearance');
+    const configOpen = screen.open;
 
     const handleStateChange = useOverlayPublish({
         tool: 'roulette',
@@ -94,7 +97,7 @@ export function RouletteView({ active = true }: { active?: boolean }) {
             <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
                 <ToolOverlayConfigPanel
                     tool="roulette"
-                    onBack={() => setConfigOpen(false)}
+                    onBack={screen.hide}
                     showPreview
                     onColorChange={setWheelColor}
                 />
@@ -115,8 +118,13 @@ export function RouletteView({ active = true }: { active?: boolean }) {
                         <OverlayHeaderActions
                             tool="roulette"
                             configLabel={cT.openConfig}
-                            onOpenConfig={() => setConfigOpen(true)}
-                            trailing={<InfoTooltip text={rlT.infoTooltip} />}
+                            onOpenConfig={screen.show}
+                            trailing={
+                                <InfoTooltip
+                                    text={rlT.infoTooltip}
+                                    docsHref={appPath('/docs/herramientas/roulette/')}
+                                />
+                            }
                         />
                     </>
                 }

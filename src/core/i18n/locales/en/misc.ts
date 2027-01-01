@@ -71,8 +71,17 @@ announcements: {
         }
     },
 
+    changelog: {
+        kicker: 'Updates',
+        title: 'Changelog',
+        intro: 'Changes to the panel and the API. Newest first.',
+        back: 'Back',
+        open: 'View changelog',
+        view: 'View on the page'
+    },
+
 feedback: {
-        hintAnonymous: 'The message will be anonymous',
+        hintAnonymous: 'We do not store your account or your name.',
         hintDiscord: (username: string): string => `You will be contacted via Discord (${username})`,
         hintTwitch: (username: string): string => `You will be contacted via Twitch (${username})`,
         errorEmpty: 'Message cannot be empty',
@@ -80,7 +89,7 @@ feedback: {
         errorSend: 'Error sending message',
         errorGeneric: 'An unexpected error occurred',
         title: 'Send Feedback',
-        desc: 'Help us improve the panel',
+        desc: 'A bug, an idea, or something that is unclear.',
         infoTooltip: 'Tell us what is broken or what you want in the panel. If you leave your Discord, we can reply.',
         widgetAria: 'Open feedback',
         typeLabel: 'Type',
@@ -93,9 +102,11 @@ feedback: {
         discordRequiresLink: 'Requires a linked Discord account',
         messageLabel: 'Message',
         messagePlaceholder: 'Tell us what you have in mind...',
-        anonymousTitle: 'Send anonymously',
-        anonymousOn: 'On (Anonymous)',
-        anonymousOff: 'Off (Public)',
+        messagePlaceholderBug: 'What you did, what you expected, and what happened.',
+        messagePlaceholderIdea: 'What you would like to be able to do.',
+        anonymousTitle: 'Your account',
+        anonymousOn: 'Anonymous',
+        anonymousOff: 'Include',
         sendAs: 'Send as',
         linkDiscordText: 'Join our ',
         linkDiscordBold: 'Discord',

@@ -17,11 +17,13 @@ export function HomeViewSkeleton() {
                     <PanelCardHeaderSkeleton withSubtitle trailing />
                     <div className="flex flex-wrap gap-2 border-b border-border-subtle px-5 py-3">
                         {[72, 88, 64, 80].map((w, i) => (
-                            <Skeleton key={i} className="h-7 rounded-md" style={{ width: w }} />
+                            <Skeleton key={i} className="h-6 rounded-md" style={{ width: w }} />
                         ))}
                     </div>
-                    <div className="min-h-0 flex-1 overflow-hidden px-5">
-                        <ActivityListRowsSkeleton rows={5} />
+                    <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-4 pt-2">
+                        <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border-strong px-3 py-2">
+                            <ActivityListRowsSkeleton rows={5} />
+                        </div>
                     </div>
                 </div>
 

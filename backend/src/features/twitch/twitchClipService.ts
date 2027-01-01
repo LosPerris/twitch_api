@@ -7,7 +7,8 @@ import { getUserId } from './twitchUserService';
 export const createClip = async (
     channel: string,
     token: string,
-    title?: string
+    title?: string,
+    durationSeconds?: number
 ): Promise<string> => {
     try {
         const broadcasterId = await getUserId(channel, token);
@@ -16,6 +17,9 @@ export const createClip = async (
         let url = `https://api.twitch.tv/helix/clips?broadcaster_id=${broadcasterId}`;
         if (title) {
             url += `&title=${encodeURIComponent(title)}`;
+        }
+        if (durationSeconds != null && Number.isFinite(durationSeconds)) {
+            url += `&duration=${durationSeconds}`;
         }
 
         const clipRes = await apiClient.post(url, null, { headers });

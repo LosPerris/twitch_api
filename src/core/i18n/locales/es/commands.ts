@@ -19,7 +19,15 @@ commands: {
             clip: {
                 title: 'Comando !clip',
                 desc: 'Permite crear clips desde el chat',
-                info: 'Quien tenga permiso escribe !clip en directo y el bot publica el enlace del clip. Wizebot y Fossabot ya traen !clip: en esos bots no hace falta este comando.',
+                info: 'Quien tenga permiso escribe !clip en directo y el bot publica el enlace. !clip hola deja el título; !clip hola 15 además guarda solo los últimos 15 segundos (de 5 a 60). Wizebot y Fossabot ya traen !clip: en esos bots no hace falta este comando.',
+                durationLabel: 'Segundos',
+                durationHint: 'De 5 a 60. En el chat también vale !clip hola 15.',
+                durationPresets: {
+                    '5': '5 s',
+                    '15': '15 s',
+                    '30': '30 s',
+                    custom: 'Personalizado'
+                },
                 templatePlaceholder: 'Ej: ¡Miren este clip de {user}! 👉 {url}',
                 templateVars: 'Variables disponibles: {user}, {url}',
             },
@@ -96,6 +104,10 @@ commands: {
             stepConfigHintShort: 'el bot que lo publica y si copias el comando completo o solo el enlace',
             stepCustom: 'Escribí el mensaje',
             stepCustomHint: 'las variables se cambian por el nombre, el juego o el enlace cuando alguien usa el comando',
+            stepDuration: 'Elegí los segundos',
+            stepDurationHint: 'de 5 a 60, son los últimos del directo',
+            stepCustomDuration: 'Escribí el mensaje y los segundos',
+            stepCustomDurationHint: 'el texto a la izquierda y la duración a la derecha',
             stepCopy: 'Copiá el comando',
             stepCopyHint: 'pégalo en tu bot para que el chat pueda usarlo',
             toasts: {

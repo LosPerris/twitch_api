@@ -2,6 +2,7 @@ import { AlertTriangle, LogOut } from 'lucide-react';
 import { SettingsGroup, SettingsRow } from '@/features/settings/components/SettingsGroup';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { btnSecondary } from '@/core/utils/tw';
+import { appPath } from '@/core/config/paths';
 
 interface SettingsDangerZoneProps {
     onRevokeSessions: () => void;
@@ -32,6 +33,7 @@ export function SettingsDangerZone({ onRevokeSessions, onDeleteAccount }: Settin
                 icon={AlertTriangle}
                 title={pT.deleteAccount}
                 description={pT.deleteAccountDesc}
+                docsHref={appPath('/docs/profile/')}
                 control={
                     <button type="button" onClick={onDeleteAccount} className={actionBtn}>
                         {pT.deleteAccountAction}

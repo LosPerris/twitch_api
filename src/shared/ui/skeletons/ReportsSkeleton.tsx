@@ -11,7 +11,7 @@ export function ReportsArticleSkeleton() {
                 <Skeleton className="mt-3 h-7 w-64 max-w-full" />
                 <Skeleton className="mt-2 h-3 w-40" />
             </div>
-            <div className="space-y-4 px-5 py-6 sm:px-7">
+            <div className="flex flex-col gap-4 px-5 py-6 sm:px-7">
                 <Skeleton className="h-2.5 w-28" />
                 <Skeleton className="h-16 w-full max-w-2xl" />
                 <Skeleton className="h-3 w-52" />
@@ -49,14 +49,14 @@ export function ReportsSkeleton() {
                     <Skeleton className="h-2.5 w-14" />
                 </div>
                 <div className="space-y-1 p-1.5">
-                    {Array.from({ length: 4 }).map((_, i) => (
+                    {Array.from({ length: 6 }).map((_, i) => (
                         <div key={i} className="rounded-lg px-2.5 py-2">
                             <Skeleton className="h-3.5 w-24" />
                         </div>
                     ))}
                 </div>
             </aside>
-            <article className={`${panelCard} overflow-hidden`}>
+            <article className={panelCard}>
                 <ReportsArticleSkeleton />
             </article>
         </div>

@@ -13,7 +13,7 @@ import { Modal } from '@/shared/ui/modals/Modal';
 import { useTranslation } from '@/core/i18n/I18nContext';
 
 const AUDIT_VIEWPORT_CLASS =
-    'max-h-[min(22rem,50vh)] overflow-y-auto overscroll-contain [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong [&::-webkit-scrollbar]:w-1.5';
+    'h-[min(22rem,50vh)] overflow-y-auto overscroll-contain [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong [&::-webkit-scrollbar]:w-1.5';
 
 interface SettingsAuditLogsProps {
     active: boolean;
@@ -26,34 +26,27 @@ interface SettingsAuditLogsProps {
 function AuditLogsSkeleton() {
     return (
         <div className="min-w-0 overflow-hidden rounded-lg border border-border-subtle" aria-hidden>
-            <div className="grid grid-cols-[1fr_auto] gap-4 border-b border-border-subtle bg-bg-secondary px-4 py-2.5">
-                <div className="h-2.5 w-14 animate-pulse rounded bg-text-main/5" />
-                <div className="h-2.5 w-12 animate-pulse rounded bg-text-main/5 justify-self-end" />
+            <div className="grid grid-cols-[1fr_auto] gap-4 border-b border-border-subtle bg-bg-secondary px-4 py-2.5 text-[0.7rem] font-semibold leading-none">
+                <div className="h-[0.7rem] w-14 animate-pulse rounded bg-text-main/10" />
+                <div className="h-[0.7rem] w-16 animate-pulse rounded bg-text-main/10 justify-self-end" />
             </div>
-            <div className={AUDIT_VIEWPORT_CLASS}>
-                <div className="divide-y divide-border-subtle">
-                    {Array.from({ length: 6 }, (_, i) => (
-                        <div
-                            key={i}
-                            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3"
-                        >
-                            <div className="min-w-0 space-y-1.5">
-                                <div
-                                    className="h-3.5 animate-pulse rounded bg-text-main/5"
-                                    style={{ width: `${44 + (i % 3) * 12}%` }}
-                                />
-                                <div
-                                    className="h-3 animate-pulse rounded bg-text-main/5"
-                                    style={{ width: `${28 + (i % 2) * 10}%` }}
-                                />
-                            </div>
-                            <div className="flex shrink-0 flex-col items-end gap-1">
-                                <div className="h-5 w-14 animate-pulse rounded bg-text-main/5" />
-                                <div className="h-2.5 w-20 animate-pulse rounded bg-text-main/5" />
-                            </div>
+            <div className={`${AUDIT_VIEWPORT_CLASS} divide-y divide-border-subtle`}>
+                {Array.from({ length: 8 }, (_, i) => (
+                    <div
+                        key={i}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3"
+                    >
+                        <div className="truncate text-[0.875rem] font-medium leading-normal">
+                            <span
+                                className="inline-block h-[0.875rem] animate-pulse rounded bg-text-main/10 align-middle"
+                                style={{ width: `${5.5 + (i % 3) * 1.75}rem` }}
+                            />
                         </div>
-                    ))}
-                </div>
+                        <div className="shrink-0 text-right text-[0.72rem] tabular-nums leading-normal">
+                            <span className="inline-block h-[0.72rem] w-16 animate-pulse rounded bg-text-main/10 align-middle" />
+                        </div>
+                    </div>
+                ))}
             </div>
         </div>
     );
@@ -112,7 +105,13 @@ export function SettingsAuditLogs({
                 onClose={() => setOpen(false)}
                 title={gT.title}
                 footer={
-                    showPagination ? (
+                    loading ? (
+                        <div className="flex w-full items-center justify-center gap-1" aria-hidden>
+                            <div className="h-8 w-8 animate-pulse rounded-md bg-text-main/10" />
+                            <div className="mx-2 h-3 w-24 animate-pulse rounded bg-text-main/10" />
+                            <div className="h-8 w-8 animate-pulse rounded-md bg-text-main/10" />
+                        </div>
+                    ) : showPagination ? (
                         <div className="flex w-full items-center justify-center gap-1">
                             <button
                                 type="button"

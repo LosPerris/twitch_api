@@ -134,6 +134,7 @@ common: {
             syncing: 'Syncing…',
             realtime: 'Realtime'
         },
+        docs: 'View docs',
         aria: {
             close: 'Close',
             closePanel: 'Close panel',
@@ -165,6 +166,7 @@ modals: {
             point2: 'You will not be able to recover the previous key.',
             disclaimer: 'This action cannot be undone.',
             confirm: 'Regenerate',
+            confirmWord: 'REGENERATE',
             regenerating: 'Regenerating...',
             cancel: 'Cancel',
         },

@@ -27,6 +27,9 @@ import {
     type ServerNotification
 } from '@/features/reports/reportsApi';
 import { navigateDashboard } from '@/features/dashboard/lib/tabs/dashboardPanelEvents';
+import { appPath } from '@/core/config/paths';
+import { useChangelogNotes } from '@/features/changelog/useChangelogNotes';
+import type { ChangelogEntry } from '@/features/changelog/changelog';
 import { useDashboardRealtime } from '@/features/dashboard/hooks/useDashboardRealtime';
 import { formatMonthLabel } from '@/core/utils/formatYearMonth';
 
@@ -34,6 +37,11 @@ const ICON_MAP: Partial<Record<AnnouncementIcon, ComponentType<{ className?: str
     sparkles: Sparkles,
     download: Download
 };
+
+function localeKey(locale: string): 'es' | 'en' | 'pt' {
+    if (locale === 'en' || locale === 'pt') return locale;
+    return 'es';
+}
 
 function announcementCopy(
     items: Record<string, { title: string; body: string }>,
@@ -48,6 +56,7 @@ export function NotificationsBell() {
     const rT = t.reports;
     const session = useRequiredSession();
     const { announcements, count: announceCount, dismiss, dismissAll } = useAnnouncements();
+    const { notes, dismissAll: dismissNotes } = useChangelogNotes();
     const [serverNotifications, setServerNotifications] = useState<ServerNotification[]>([]);
     const bcp47 = getBcp47(locale);
     const sessionRef = useRef(session);
@@ -86,7 +95,7 @@ export function NotificationsBell() {
     });
 
     const unreadServer = serverNotifications.filter((n) => !n.read_at);
-    const count = announceCount + unreadServer.length;
+    const count = announceCount + unreadServer.length + notes.length;
 
     const onOpenReport = async (notification: ServerNotification) => {
         const yearMonth =
@@ -143,10 +152,14 @@ export function NotificationsBell() {
             >
                 <BellPanel
                     announcements={announcements}
+                    notes={notes}
                     serverNotifications={unreadServer}
                     count={count}
                     dismiss={dismiss}
-                    dismissAll={dismissAll}
+                    dismissAll={() => {
+                        dismissAll();
+                        dismissNotes();
+                    }}
                     onOpenReport={(n) => void onOpenReport(n)}
                     onDismissNotification={(n) => void onDismissNotification(n)}
                     onMarkAllServerRead={() => void onMarkAllServerRead()}
@@ -163,6 +176,7 @@ export function NotificationsBell() {
 
 function BellPanel({
     announcements,
+    notes,
     serverNotifications,
     count,
     dismiss,
@@ -175,6 +189,7 @@ function BellPanel({
     openLabel
 }: {
     announcements: AnnouncementDef[];
+    notes: ChangelogEntry[];
     serverNotifications: ServerNotification[];
     count: number;
     dismiss: (id: AnnouncementId) => void;
@@ -186,8 +201,9 @@ function BellPanel({
     reportBody: string;
     openLabel: string;
 }) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const aT = t.announcements;
+    const cT = t.changelog;
     const { close } = useDropdown();
     const { scopes } = useTwitchScopes();
     const [pendingPermissions, setPendingPermissions] = useState<AnnouncementDef | null>(null);
@@ -211,7 +227,7 @@ function BellPanel({
                 <p className="min-w-0 flex-1 text-[0.8125rem] font-semibold text-text-main">
                     {count > 0
                         ? aT.countLabel.replace('{count}', String(count))
-                        : announcements.length > 0 || serverNotifications.length > 0
+                        : announcements.length > 0 || notes.length > 0 || serverNotifications.length > 0
                           ? aT.inboxTitle
                           : aT.emptyTitle}
                 </p>
@@ -226,7 +242,7 @@ function BellPanel({
             </header>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
-                {announcements.length === 0 && serverNotifications.length === 0 ? (
+                {announcements.length === 0 && notes.length === 0 && serverNotifications.length === 0 ? (
                     <p className="px-3 py-7 text-center text-[0.75rem] text-text-muted">
                         {aT.emptyBody}
                     </p>
@@ -293,6 +309,40 @@ function BellPanel({
                                 </li>
                             );
                         })}
+                        {notes.map((item) => {
+                            const key = localeKey(locale);
+                            return (
+                                <li
+                                    key={item.id}
+                                    className="border-b border-border-subtle/60 last:border-b-0"
+                                >
+                                    <div className="flex gap-2.5 px-3 py-3">
+                                        <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-bg-secondary text-text-muted">
+                                            <Sparkles className="size-3.5" aria-hidden />
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <p className="text-[0.8125rem] font-semibold leading-snug text-text-main">
+                                                    {item.title[key]}
+                                                </p>
+                                                <span className="shrink-0 pt-0.5 text-[0.65rem] text-text-muted">
+                                                    {aT.timeNew}
+                                                </span>
+                                            </div>
+                                            <p className="mt-0.5 text-[0.75rem] leading-snug text-text-muted">
+                                                {item.summary[key]}
+                                            </p>
+                                            <a
+                                                href={`${appPath('/changelog/')}#${item.id}`}
+                                                className="mt-1.5 inline-block text-[0.7rem] font-semibold text-brand-text transition hover:underline"
+                                            >
+                                                {cT.view}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </li>
+                            );
+                        })}
                         {announcements.map((item) => {
                             const copy = announcementCopy(aT.items, item.id);
                             if (!copy) return null;
@@ -339,8 +389,8 @@ function BellPanel({
                 )}
             </div>
 
-            {count > 0 && (
-                <footer className="shrink-0 border-t border-border-subtle px-3 py-2">
+            <footer className="shrink-0 border-t border-border-subtle px-3 py-2">
+                {count > 0 ? (
                     <button
                         type="button"
                         onClick={markAll}
@@ -348,8 +398,14 @@ function BellPanel({
                     >
                         {aT.markAllRead}
                     </button>
-                </footer>
-            )}
+                ) : null}
+                <a
+                    href={appPath('/changelog/')}
+                    className="mt-0.5 block w-full rounded-lg px-2 py-1.5 text-center text-[0.7rem] font-medium text-text-muted transition hover:bg-white/[0.02] hover:text-text-main"
+                >
+                    {cT.open}
+                </a>
+            </footer>
 
             <UpdateTwitchPermissionsSheet
                 open={pendingPermissions !== null}

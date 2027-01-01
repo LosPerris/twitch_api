@@ -132,7 +132,7 @@ Devuelve clips recientes de un canal en **JSON**. Sirve para widgets, carruseles
 
 Campos principales de cada clip: `id`, `url`, `embed_url`, `broadcaster_name`, `creator_name`, `title`, `view_count`, `created_at`, `thumbnail_url`, `duration`, `video_id`, `vod_offset`.
 
-En el panel ([Clips](/dashboard/clips)) puedes **descargar el MP4** (desde el CDN de Twitch, en el navegador), exportar la galería a **CSV** y abrir el **VOD** en el offset del clip.
+En el panel, [Clips](/dashboard/clips) → **Ver clips** abre la galería en `/dashboard/clips/list/`. Ahí puedes **descargar el MP4** (desde el CDN de Twitch, en el navegador), exportar a **CSV** y abrir el **VOD** en el offset del clip. El campo `duration` de cada clip es la duración ya publicada, en segundos.
 
 <Aside type="tip" title="CORS">
   Las peticiones GET incluyen cabeceras CORS abiertas. Puedes consumir el endpoint con `fetch()` desde el frontend.

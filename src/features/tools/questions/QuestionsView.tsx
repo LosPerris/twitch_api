@@ -8,6 +8,9 @@ import {
     Trash2
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useDashboardScreen } from '@/features/dashboard/lib/tabs/useDashboardScreen';
+import { appPath } from '@/core/config/paths';
+import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import { useQuestions } from './hooks/useQuestions';
 import { QuestionsList } from './components/QuestionsList';
 import { QuestionsHistoryModal } from './components/QuestionsHistoryModal';
@@ -38,7 +41,8 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
     const cT = t.tools.overlayConfig;
     const { focusMode } = useToolFocus();
     const [historyOpen, setHistoryOpen] = useState(false);
-    const [configOpen, setConfigOpen] = useState(false);
+    const screen = useDashboardScreen('appearance');
+    const configOpen = screen.open;
 
     useEffect(() => {
         const el = document.querySelector<HTMLElement>('[data-dashboard-scroll]');
@@ -121,7 +125,7 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
     if (configOpen) {
         return (
             <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
-                <ToolOverlayConfigPanel tool="questions" onBack={() => setConfigOpen(false)} />
+                <ToolOverlayConfigPanel tool="questions" onBack={screen.hide} />
             </div>
         );
     }
@@ -136,6 +140,12 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
                 icon={MessageCircleQuestion}
                 title={`${qT.title} (${session.login})`}
                 description={qT.description}
+                trailing={
+                    <InfoTooltip
+                        text={qT.description}
+                        docsHref={appPath('/docs/herramientas/questions/')}
+                    />
+                }
                 status={
                     <span
                         className={`inline-flex items-center gap-1.5 text-[0.8125rem] ${
@@ -199,7 +209,7 @@ export function QuestionsView({ active = true }: { active?: boolean }) {
                         <OverlayHeaderActions
                             tool="questions"
                             configLabel={cT.openConfig}
-                            onOpenConfig={() => setConfigOpen(true)}
+                            onOpenConfig={screen.show}
                         />
                         <ToolMoreMenu items={moreItems} helpText={qT.tooltip} />
                     </>

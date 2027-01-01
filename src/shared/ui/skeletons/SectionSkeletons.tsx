@@ -1,6 +1,13 @@
 import type { CSSProperties } from 'react';
 import { Skeleton } from './SkeletonPrimitives';
 
+/**
+ * Alto forzado al viewport. Las secciones ya no lo usan: cada skeleton copia
+ * la caja de su vista (altura fija, max-h o el alto del contenido).
+ */
+export const SKELETON_HEIGHT = 'h-[calc(100dvh-10.5rem)] min-h-0 overflow-hidden';
+export const SKELETON_FRAME = `flex flex-col ${SKELETON_HEIGHT}`;
+
 /** Fila Nightbot: icono + título/desc + control. */
 export function SettingsRowSkeleton({
     controlWidth = '5.5rem',
@@ -111,27 +118,24 @@ export function ToolPanelHeaderSkeleton({ withConfigBar = true }: { withConfigBa
 
 export function ActivityListRowsSkeleton({ rows = 5 }: { rows?: number }) {
     return (
-        <div className="flex flex-col gap-1 py-2" aria-hidden>
+        <div className="flex flex-col" aria-hidden>
             {Array.from({ length: rows }, (_, i) => {
                 const style: CSSProperties = { animationDelay: `${i * 80}ms` };
                 return (
                     <div
                         key={i}
-                        className="flex items-center gap-3 border-b border-border-subtle py-2.5"
+                        className="flex items-center gap-3 rounded-lg px-3 py-2"
                         style={style}
                     >
                         <Skeleton className="size-7 shrink-0 rounded-md" />
-                        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                            <Skeleton
-                                className="h-3.5"
-                                style={{ width: `${42 + (i % 3) * 10}%` }}
-                            />
-                            <Skeleton
-                                className="h-3 opacity-70"
-                                style={{ width: `${55 + (i % 2) * 15}%` }}
-                            />
+                        <Skeleton
+                            className="h-3.5 min-w-0 flex-1"
+                            style={{ maxWidth: `${42 + (i % 3) * 10}%` }}
+                        />
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                            <Skeleton className="h-3 w-10" />
+                            <Skeleton className="h-2.5 w-8" />
                         </div>
-                        <Skeleton className="h-3 w-10 shrink-0" />
                     </div>
                 );
             })}

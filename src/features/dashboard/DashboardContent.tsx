@@ -90,13 +90,15 @@ function TabFallback({ tab }: { tab: DashboardTab }) {
     if (tab === 'stalker') return <StalkerViewSkeleton />;
     if (tab === 'clips') return <ClipsViewSkeleton />;
     if (tab === 'home') return <HomeViewSkeleton />;
-    if (tab === 'bitsRoulette') return <BitsRouletteSkeleton />;
-    if (tab === 'timers') return <BitsRouletteSkeleton />;
-    if (tab === 'alertFollow' || tab === 'alertSub' || tab === 'alertRaid') {
-        return <BitsRouletteSkeleton />;
+    if (tab === 'questions') return <BitsRouletteSkeleton variant="questions" />;
+    if (tab === 'roulette') return <BitsRouletteSkeleton variant="panel" />;
+    if (tab === 'bitsRoulette' || tab === 'timers' || tab === 'alertFollow' || tab === 'alertSub' || tab === 'alertRaid') {
+        return <BitsRouletteSkeleton variant="alert" />;
     }
-    
-    // Fallback genérico para vistas de comandos y minijuegos (Overlay, Magic8, Followage, etc.)
+    if (tab === 'magic8' || tab === 'duel' || tab === 'russian' || tab === 'slots') {
+        return <CommandViewSkeleton minigame />;
+    }
+
     return <CommandViewSkeleton />;
 }
 

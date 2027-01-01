@@ -3,6 +3,7 @@ import { panelCard } from '@/core/utils/tw';
 import { Skeleton } from './SkeletonPrimitives';
 
 const panel = panelCard;
+const CHART_H = 220;
 
 export function AnalyticsSkeleton() {
     const { t } = useTranslation();
@@ -42,17 +43,17 @@ export function AnalyticsSkeleton() {
                 </div>
             </section>
 
-            <section className={`${panel} flex h-[280px] flex-col`}>
+            <section className={`${panel} flex flex-col`}>
                 <header className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-2.5">
                     <Skeleton className="h-4 w-40" />
                     <Skeleton className="size-3.5 rounded-full" />
                 </header>
-                <div className="flex min-h-0 flex-1 items-end justify-center gap-2.5 px-5 pb-4 pt-5">
+                <div className="flex items-end justify-center gap-2.5 px-5 pb-4 pt-5" style={{ height: CHART_H }}>
                     {[38, 62, 45, 78, 52, 70, 40, 58].map((h, i) => (
                         <Skeleton
                             key={i}
                             className="w-[22px] shrink-0 rounded-t-md"
-                            style={{ height: `${h}%` }}
+                            style={{ height: Math.round((h / 100) * CHART_H) }}
                         />
                     ))}
                 </div>

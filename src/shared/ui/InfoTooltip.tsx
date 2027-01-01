@@ -1,40 +1,66 @@
 import { useId, type ReactNode } from 'react';
-import { HelpCircle } from 'lucide-react';
+import { ArrowUpRight, BookOpen, HelpCircle } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/I18nContext';
+import { saveDocsReturnPath } from '@/core/config/paths';
 
 interface InfoTooltipProps {
-    text: ReactNode;
+    text?: ReactNode;
     className?: string;
     /** `bottom` por defecto; usa `top` si hay espacio arriba. */
     placement?: 'top' | 'bottom';
+    /** Guía de la acción, cuando no se entiende solo con el panel. */
+    docsHref?: string;
 }
 
-export function InfoTooltip({ text, className, placement = 'bottom' }: InfoTooltipProps) {
+export function InfoTooltip({ text, className, placement = 'bottom', docsHref }: InfoTooltipProps) {
     const opensBelow = placement === 'bottom';
     const tipId = useId();
     const { t } = useTranslation();
 
+    if (!text && !docsHref) return null;
+
     return (
-        <button
-            type="button"
-            aria-label={t.common.aria.moreInfo}
-            aria-describedby={tipId}
-            className={`group/info relative cursor-help border-0 bg-transparent p-0 text-[1.1rem] text-text-muted transition hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-main${
-                className ? ` ${className}` : ''
-            }`}
-        >
-            <HelpCircle className="w-5 h-5" aria-hidden="true" />
+        <span className={`group/info relative inline-flex${className ? ` ${className}` : ''}`}>
+            <button
+                type="button"
+                aria-label={t.common.aria.moreInfo}
+                aria-describedby={tipId}
+                className="inline-flex size-5 cursor-help items-center justify-center border-0 bg-transparent p-0 text-text-muted transition-colors hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-main"
+            >
+                <HelpCircle className="size-4" aria-hidden="true" />
+            </button>
             <span
-                id={tipId}
-                role="tooltip"
-                className={`pointer-events-none absolute right-0 z-[200] w-[min(260px,calc(100vw-2rem))] rounded-md border border-border-strong bg-bg-modal p-3 text-left font-[Outfit,sans-serif] text-[0.82rem] leading-snug font-normal text-text-main opacity-0 shadow-[0_8px_28px_rgba(0,0,0,0.55)] transition group-hover/info:opacity-100 group-focus-visible/info:opacity-100 ${
-                    opensBelow
-                        ? 'top-[calc(100%+8px)] group-hover/info:translate-y-0.5 group-focus-visible/info:translate-y-0.5'
-                        : 'bottom-[calc(100%+10px)] group-hover/info:-translate-y-0.5 group-focus-visible/info:-translate-y-0.5'
+                className={`invisible absolute right-0 z-[200] w-[min(17.5rem,calc(100vw-2rem))] opacity-0 transition duration-150 group-hover/info:visible group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:opacity-100 ${
+                    opensBelow ? 'top-full pt-1.5' : 'bottom-full pb-1.5'
                 }`}
             >
-                {text}
+                <span
+                    id={tipId}
+                    role="tooltip"
+                    className="relative block rounded-xl border border-border-strong bg-bg-modal text-left text-[0.8125rem] leading-5 font-normal text-text-main shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+                >
+                    <span
+                        aria-hidden="true"
+                        className={`absolute right-1.5 size-2 rotate-45 border-border-strong bg-bg-modal ${
+                            opensBelow ? '-top-1 border-t border-l' : '-bottom-1 border-r border-b'
+                        }`}
+                    />
+                    {text ? <span className="block px-3 py-2.5">{text}</span> : null}
+                    {docsHref ? (
+                        <a
+                            href={docsHref}
+                            onClick={saveDocsReturnPath}
+                            className={`flex items-center gap-2 rounded-b-xl border-border-subtle px-3 py-2 text-[0.75rem] text-text-muted transition-colors hover:bg-text-main/5 hover:text-text-main ${
+                                text ? 'border-t' : 'rounded-xl'
+                            }`}
+                        >
+                            <BookOpen className="size-3.5 shrink-0" aria-hidden />
+                            <span className="min-w-0 flex-1">{t.common.docs}</span>
+                            <ArrowUpRight className="size-3.5 shrink-0 opacity-70" aria-hidden />
+                        </a>
+                    ) : null}
+                </span>
             </span>
-        </button>
+        </span>
     );
 }

@@ -160,6 +160,89 @@ describe('commandsController', () => {
             );
         });
 
+        it('keeps the previous clip when no duration is sent', async () => {
+            const req = mockReq({ query: { channel: 'testchannel', q: 'Como antes' } });
+            const res = mockRes();
+            (apiService.createClip as jest.Mock).mockResolvedValue('https://clips.twitch.tv/test');
+
+            await createClip(req, res);
+
+            expect(apiService.createClip).toHaveBeenCalledWith(
+                'testchannel',
+                'mock_token',
+                'Como antes',
+                undefined
+            );
+        });
+
+        it('forwards a custom duration in seconds', async () => {
+            const req = mockReq({
+                query: { channel: 'testchannel', q: 'Jugada', duration: '15' }
+            });
+            const res = mockRes();
+            (apiService.createClip as jest.Mock).mockResolvedValue('https://clips.twitch.tv/test');
+
+            await createClip(req, res);
+
+            expect(apiService.createClip).toHaveBeenCalledWith(
+                'testchannel',
+                'mock_token',
+                'Jugada',
+                15
+            );
+        });
+
+        it('reads !clip hola 15 as title plus seconds', async () => {
+            const req = mockReq({
+                query: { channel: 'testchannel', q: 'hola 15' }
+            });
+            const res = mockRes();
+            (apiService.createClip as jest.Mock).mockResolvedValue('https://clips.twitch.tv/test');
+
+            await createClip(req, res);
+
+            expect(apiService.createClip).toHaveBeenCalledWith(
+                'testchannel',
+                'mock_token',
+                'hola',
+                15
+            );
+        });
+
+        it('keeps a title that ends in a number outside 5-60', async () => {
+            const req = mockReq({
+                query: { channel: 'testchannel', q: 'ronda 3' }
+            });
+            const res = mockRes();
+            (apiService.createClip as jest.Mock).mockResolvedValue('https://clips.twitch.tv/test');
+
+            await createClip(req, res);
+
+            expect(apiService.createClip).toHaveBeenCalledWith(
+                'testchannel',
+                'mock_token',
+                'ronda 3',
+                undefined
+            );
+        });
+
+        it('ignores a duration outside 5-60 seconds', async () => {
+            const req = mockReq({
+                query: { channel: 'testchannel', q: 'Largo', duration: '90' }
+            });
+            const res = mockRes();
+            (apiService.createClip as jest.Mock).mockResolvedValue('https://clips.twitch.tv/test');
+
+            await createClip(req, res);
+
+            expect(apiService.createClip).toHaveBeenCalledWith(
+                'testchannel',
+                'mock_token',
+                'Largo',
+                undefined
+            );
+        });
+
         it('should fallback to stream title if no q/title provided', async () => {
             const req = mockReq({
                 query: {

@@ -8,13 +8,13 @@ export function TrendsSkeleton() {
     const { t } = useTranslation();
     return (
         <div
-            className={`${panelCard} mb-3 flex animate-fade-soft flex-col`}
+            className={`${panelCard} animate-fade-soft mb-3 flex flex-col`}
             aria-busy="true"
             aria-label={t.globals.loading.trends}
         >
             <ToolPanelHeaderSkeleton withConfigBar />
-            <div className="min-h-0 flex-1 space-y-2.5 overflow-hidden p-5">
-                {Array.from({ length: 8 }, (_, i) => (
+            <div className="space-y-2.5 p-5">
+                {Array.from({ length: 5 }, (_, i) => (
                     <div key={i} className="flex items-center gap-3 py-1.5">
                         <Skeleton className="h-3.5 w-5 shrink-0" />
                         <Skeleton className="size-8 shrink-0 rounded-full" />

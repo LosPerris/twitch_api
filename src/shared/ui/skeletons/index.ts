@@ -16,5 +16,7 @@ export {
     SettingsGroupSkeleton,
     PanelCardHeaderSkeleton,
     ToolPanelHeaderSkeleton,
-    ActivityListRowsSkeleton
+    ActivityListRowsSkeleton,
+    SKELETON_FRAME,
+    SKELETON_HEIGHT
 } from './SectionSkeletons';

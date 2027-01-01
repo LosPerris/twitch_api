@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useDashboardScreen } from '@/features/dashboard/lib/tabs/useDashboardScreen';
 import { Hourglass, Timer } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { BitsRouletteSkeleton } from '@/shared/ui/skeletons/BitsRouletteSkeleton';
@@ -21,7 +22,8 @@ export function TimersView({ active = true }: { active?: boolean }) {
     const { t } = useTranslation();
     const cT = t.tools.overlayConfig;
     const vm = useTimersView(active);
-    const [configOpen, setConfigOpen] = useState(false);
+    const screen = useDashboardScreen('appearance');
+    const configOpen = screen.open;
 
     useEffect(() => {
         if (active) scrollDashboardTop();
@@ -32,7 +34,7 @@ export function TimersView({ active = true }: { active?: boolean }) {
     if (configOpen) {
         return (
             <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
-                <TimersOverlayConfigPanel onBack={() => setConfigOpen(false)} />
+                <TimersOverlayConfigPanel onBack={screen.hide} />
             </div>
         );
     }
@@ -76,7 +78,7 @@ export function TimersView({ active = true }: { active?: boolean }) {
                         <OverlayHeaderActions
                             tool="timers"
                             configLabel={cT.openConfig}
-                            onOpenConfig={() => setConfigOpen(true)}
+                            onOpenConfig={screen.show}
                             trailing={<InfoTooltip text={vm.aT.triggerHint} />}
                         />
                     </>

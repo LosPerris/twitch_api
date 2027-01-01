@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ChangelogPage } from '@/features/changelog/ChangelogPage';
+---
+
+<BaseLayout
+    page="Cambios"
+    description="Novedades del panel y de la API de LosPerris."
+    canonical="https://ttv.losperris.dev/changelog/"
+    footer
+    brandTheme
+>
+    <ChangelogPage client:idle />
+</BaseLayout>

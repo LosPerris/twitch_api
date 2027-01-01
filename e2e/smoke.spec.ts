@@ -343,7 +343,7 @@ test.describe('dashboard', () => {
         await page.getByRole('button', { name: 'Abrir feedback' }).click();
         await expect(page.getByRole('heading', { name: 'Enviar Feedback' })).toBeVisible();
 
-        await page.getByRole('switch', { name: 'Enviar de forma anónima' }).click();
+        await page.getByRole('button', { name: 'Anónimo', exact: true }).click();
         await page.getByPlaceholder('Cuéntanos qué tienes en mente...').fill(
             'E2E feedback anónimo de prueba'
         );

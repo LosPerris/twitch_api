@@ -19,6 +19,7 @@ export interface SelectFieldOption {
     icon?: ReactNode;
     disabled?: boolean;
     title?: string;
+    dividerBefore?: boolean;
 }
 
 export interface SelectFieldProps {
@@ -213,7 +214,7 @@ export function SelectField({
                                   <li
                                       key={opt.value}
                                       role="presentation"
-                                      className="!m-0 !list-none !p-0"
+                                      className={`!m-0 !list-none !p-0 ${opt.dividerBefore ? 'mt-1 border-t border-border-subtle pt-1' : ''}`}
                                   >
                                       <button
                                           type="button"

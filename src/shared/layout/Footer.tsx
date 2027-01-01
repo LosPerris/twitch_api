@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { legalPath } from '@/core/config/paths';
+import { appPath, legalPath } from '@/core/config/paths';
 import { APP_BOTTOM_BAR, sidebarFooterOffset } from '@/core/utils/tw';
 
 const GITHUB_REPO_URL = 'https://github.com/LosPerris/twitch_api';
@@ -8,6 +8,7 @@ const LEGAL_LINKS = [
     { href: legalPath('terminos'), label: 'Términos' },
     { href: legalPath('privacidad'), label: 'Privacidad' },
     { href: '/docs', label: 'API Docs' },
+    { href: appPath('/changelog/'), label: 'Cambios' },
     { href: GITHUB_REPO_URL, label: 'GitHub', external: true }
 ] as const;
 
@@ -28,20 +29,20 @@ export function Footer({ isDashboard = false }: FooterProps) {
                     : 'shrink-0 border-t border-border-subtle py-6'
             }`}
         >
-            <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-2 px-6 text-[0.75rem] md:flex-row md:items-center md:justify-between md:gap-6">
-                <p className="flex min-w-0 flex-1 items-center justify-center gap-1.5 font-medium text-text-main md:justify-start">
+            <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-2 px-6 text-[0.75rem] md:flex-row md:items-center md:justify-between md:gap-4">
+                <p className="flex shrink-0 items-center justify-center gap-1.5 font-medium text-text-main md:justify-start">
                     <span>
                         &copy; {year}{' '}
                         <span className="font-bold text-text-main">LosPerrisAPI</span>
                     </span>
                 </p>
 
-                <p className="flex min-w-0 flex-1 items-center justify-center text-text-muted md:truncate md:whitespace-nowrap">
+                <p className="min-w-0 flex-1 text-center leading-snug text-text-muted">
                     Creado para la comunidad. No afiliado con Twitch o Amazon.
                 </p>
 
                 <nav
-                    className="flex min-w-0 flex-1 items-center justify-center gap-x-3 md:justify-end"
+                    className="flex shrink-0 items-center justify-center gap-x-3 md:justify-end"
                     aria-label="Enlaces legales"
                 >
                     {LEGAL_LINKS.map((link, i) => (

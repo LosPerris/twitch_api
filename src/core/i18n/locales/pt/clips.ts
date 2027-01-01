@@ -3,9 +3,13 @@ export const clips = {
 clips: {
         title: 'Clips',
         info: 'Explore e gerencie seus clips da Twitch.',
+        openList: 'Ver clips',
+        backToCommand: 'Voltar ao comando',
         btnFavsOnly: 'Mostrar apenas favoritos',
         btnReload: 'Recarregar clips',
         btnExportCsv: 'Exportar galeria para CSV',
+        viewGrid: 'Grade',
+        viewList: 'Lista',
         tooltip: 'Procura clips do canal, descarrega-os e exporta a lista para CSV. O VOD é o vídeo longo da live; o clip é o recorte curto.',
         searchPlaceholder: 'Buscar por título ou criador...',
         sortLabel: 'Ordenar por',
@@ -29,6 +33,7 @@ clips: {
             dateAsc: 'Mais antigos',
             viewsDesc: 'Mais vistos',
             viewsAsc: 'Menos vistos',
+            favorites: 'Apenas favoritos',
         },
         toasts: {
             updated: 'Clips atualizados',

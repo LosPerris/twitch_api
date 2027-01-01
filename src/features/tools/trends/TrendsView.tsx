@@ -10,7 +10,9 @@ import {
     Clock,
     RotateCw
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useDashboardScreen } from '@/features/dashboard/lib/tabs/useDashboardScreen';
+import { appPath } from '@/core/config/paths';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useTrendsController } from '@/features/tools/trends/hooks/useTrendsController';
 import { TrendsLeaderboardDisplay } from '@/features/tools/trends/TrendsLeaderboardDisplay';
@@ -41,7 +43,8 @@ export function TrendsView({ active = true }: { active?: boolean }) {
     const cT = t.tools.overlayConfig;
     const { showToast } = useToast();
     const { focusMode } = useToolFocus();
-    const [configOpen, setConfigOpen] = useState(false);
+    const screen = useDashboardScreen('appearance');
+    const configOpen = screen.open;
 
     useEffect(() => {
         const el = document.querySelector<HTMLElement>('[data-dashboard-scroll]');
@@ -85,7 +88,7 @@ export function TrendsView({ active = true }: { active?: boolean }) {
     if (configOpen) {
         return (
             <div className="animate-fade-soft min-h-0" style={{ animationDuration: '0.28s' }}>
-                <ToolOverlayConfigPanel tool="trends" onBack={() => setConfigOpen(false)} />
+                <ToolOverlayConfigPanel tool="trends" onBack={screen.hide} />
             </div>
         );
     }
@@ -125,8 +128,14 @@ export function TrendsView({ active = true }: { active?: boolean }) {
                         <OverlayHeaderActions
                             tool="trends"
                             configLabel={cT.openConfig}
-                            onOpenConfig={() => setConfigOpen(true)}
-                            trailing={<InfoTooltip text={trends.tooltip} placement="bottom" />}
+                            onOpenConfig={screen.show}
+                            trailing={
+                                <InfoTooltip
+                                    text={trends.tooltip}
+                                    placement="bottom"
+                                    docsHref={appPath('/docs/herramientas/trends/')}
+                                />
+                            }
                         />
                     </>
                 }

@@ -1,6 +1,6 @@
 ---
 title: "Crear clip"
-description: "Captura los últimos 30 segundos del directo y devuelve el enlace del clip."
+description: "Crea un clip del directo. Por defecto son los últimos 30 segundos; en el chat se puede pedir otro largo."
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -12,7 +12,9 @@ import ApiFlowResponse from '@/components/docs/ApiFlowResponse.astro';
 import ApiRequestExample from '@/components/docs/ApiRequestExample.astro';
 import BotCommandAuthAside from '@/components/docs/BotCommandAuthAside.astro';
 
-Crea un clip del stream en vivo desde el chat.
+Crea un clip del stream en vivo desde el chat y devuelve el enlace.
+
+Sin duración, Twitch guarda los **últimos 30 segundos**. El largo se puede fijar entre **5 y 60** segundos.
 
 <ApiEndpoint path="/create-clip" />
 <AuthNotice />
@@ -34,7 +36,8 @@ Crea un clip del stream en vivo desde el chat.
   { name: 'channel', type: 'string', required: true, description: 'Canal en el que se crea el clip.' },
   { name: 'apiKey', type: 'string', required: true, description: 'Clave de API de tu cuenta.' },
   { name: 'user', type: 'string', required: false, description: 'Usuario que solicita el clip (para plantillas).' },
-  { name: 'title', type: 'string', required: false, description: 'Título opcional del clip.' },
+  { name: 'title', type: 'string', required: false, description: 'Título del clip. Si el texto del chat termina en un número de 5 a 60 (`hola 15`), ese número es la duración y el resto es el título. `hola` se queda en 30 s, o en el `duration` de la URL si lo hay.' },
+  { name: 'duration', type: 'number', required: false, description: 'Segundos del clip, de 5 a 60. Si se omite, Twitch usa 30. Un número válido al final de `title` lo reemplaza. Fuera de rango la API responde 400.' },
   { name: 'template', type: 'string', required: false, description: 'Plantilla con `{user}`, `{url}`, `{title}` y `{channel}`.' },
 ]} />
 
@@ -51,6 +54,35 @@ Crea un clip del stream en vivo desde el chat.
     user: 'viewer123',
   }}
 />
+
+## Duración
+
+| Qué escribe el chat | Qué se guarda |
+| :--- | :--- |
+| `!clip` | Últimos **30 s**, título del directo. |
+| `!clip hola` | Últimos **30 s** (o el `duration` de la URL), título **hola**. |
+| `!clip hola 10` | Últimos **10 s**, título **hola**. El número del chat gana al `duration` de la URL. |
+| `!clip hola 80` | El 80 no es una duración. Título **hola 80** y los segundos de siempre (30, o el `duration` de la URL). |
+| `!clip 15` | Últimos **15 s**, título del directo. |
+
+El comando del bot tiene que mandar el texto del chat en `title`. Si no, `!clip hola 15` no llega a la API.
+
+En el panel, **Clips** deja elegir **5 s**, **15 s**, **30 s** o **Personalizado** (de 5 a 60). 30 no añade `duration` a la URL, así que un comando viejo sigue igual. Otro valor sí la añade, y el chat puede pisarlo con `!clip hola 10`.
+
+La lista de clips no está en esa misma pantalla: **Ver clips** abre `/dashboard/clips/list/`. Ahí puedes verlos en cuadrícula o en lista. La flecha, o atrás del navegador, vuelve al comando.
+
+<ApiRequestExample
+  path="/create-clip"
+  query={{
+    channel: 'losperris',
+    apiKey: 'TU_API_KEY',
+    user: 'viewer123',
+    title: 'hola 10',
+    duration: '20',
+  }}
+/>
+
+Esa petición crea el clip de **10** segundos con título **hola**, porque el 10 del título reemplaza el `duration=20`.
 
 ## Plantillas personalizadas
 
@@ -115,17 +147,17 @@ Añade `template` para personalizar el mensaje del bot. Placeholders: `{user}`, 
 <Tabs>
   <TabItem label="Nightbot">
     ```text
-    !addcom !clip $(urlfetch https://ttv.losperris.dev/api/create-clip?channel=$(channel)&apiKey=TU_API_KEY)
+    !addcom !clip $(urlfetch https://ttv.losperris.dev/api/create-clip?channel=$(channel)&apiKey=TU_API_KEY&title=$(querystring)&user=$(user))
     ```
   </TabItem>
   <TabItem label="StreamElements">
     ```text
-    !command add !clip ${customapi.https://ttv.losperris.dev/api/create-clip?channel=${channel}&apiKey=TU_API_KEY}
+    !command add !clip ${customapi.https://ttv.losperris.dev/api/create-clip?channel=${channel}&apiKey=TU_API_KEY&title=$(queryescape ${1:})&user=${user}}
     ```
   </TabItem>
   <TabItem label="Streamlabs">
     ```text
-    {readapi.https://ttv.losperris.dev/api/create-clip?channel=TU_CANAL&apiKey=TU_API_KEY}
+    {readapi.https://ttv.losperris.dev/api/create-clip?channel=TU_CANAL&apiKey=TU_API_KEY&title={1:}&user={user.name}}
     ```
   </TabItem>
 </Tabs>

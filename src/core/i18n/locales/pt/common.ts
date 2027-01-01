@@ -134,6 +134,7 @@ common: {
             syncing: 'Sincronizando…',
             realtime: 'Realtime'
         },
+        docs: 'Ver docs',
         aria: {
             close: 'Fechar',
             closePanel: 'Fechar painel',
@@ -165,6 +166,7 @@ modals: {
             point2: 'Você não poderá recuperar a chave anterior.',
             disclaimer: 'Esta ação não pode ser desfeita.',
             confirm: 'Regenerar',
+            confirmWord: 'REGENERAR',
             regenerating: 'Regenerando...',
             cancel: 'Cancelar',
         },

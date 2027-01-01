@@ -10,6 +10,32 @@ import * as dbService from '../../core/database/dbService';
 import { fillTemplate } from './commandTemplates';
 import { timedCall, timedHandler } from '../../core/utils/timing';
 
+/** 5–60 s, un decimal. Vacío o inválido: Twitch usa sus 30 s. */
+export const clipDurationSeconds = (value: unknown): number | undefined => {
+    if (value === undefined || value === null || value === '') return undefined;
+    const n = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(n)) return undefined;
+    const rounded = Math.round(n * 10) / 10;
+    if (rounded < 5 || rounded > 60) return undefined;
+    return rounded;
+};
+
+/** `!clip hola 15` → título "hola" y 15 s. Sin número final, el título no se toca. */
+export const splitClipTitleAndSeconds = (
+    title: string
+): { title: string; duration?: number } => {
+    const match = title.match(/^(.*\S)\s+(\d{1,2}(?:\.\d)?)$/);
+    if (!match) {
+        const onlySeconds = title.match(/^(\d{1,2}(?:\.\d)?)$/);
+        const lone = onlySeconds ? clipDurationSeconds(onlySeconds[1]) : undefined;
+        if (lone === undefined) return { title };
+        return { title: '', duration: lone };
+    }
+    const duration = clipDurationSeconds(match[2]);
+    if (duration === undefined) return { title };
+    return { title: match[1].trim(), duration };
+};
+
 export const createClip = async (req: AuthenticatedRequest, res: Response) => {
     await timedHandler('createClip', req, async () => {
         const input = req.method === 'POST' ? req.body : req.query;
@@ -25,6 +51,10 @@ export const createClip = async (req: AuthenticatedRequest, res: Response) => {
         ) {
             customTitle = '';
         }
+
+        const fromTitle = splitClipTitleAndSeconds(customTitle);
+        customTitle = fromTitle.title;
+        const durationSeconds = fromTitle.duration ?? clipDurationSeconds(input.duration);
 
         const result = await trackRequest(
             userId,
@@ -57,7 +87,7 @@ export const createClip = async (req: AuthenticatedRequest, res: Response) => {
                                 }
                             }
 
-                            return await apiService.createClip(channel, token, finalTitle);
+                            return await apiService.createClip(channel, token, finalTitle, durationSeconds);
                         },
                         'create-clip'
                     )

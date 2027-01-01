@@ -57,6 +57,7 @@ interface SettingsRowProps {
     iconAccent?: SubtleAccent;
     /** Tooltip de ayuda alineado a la derecha de la fila. */
     info?: ReactNode;
+    docsHref?: string;
     /** Control alineado a la derecha (botón, dropdown, badge...). */
     control?: ReactNode;
     /** Contenido a ancho completo (inputs, bloques). Se apila bajo el título si lo hay. */
@@ -76,6 +77,7 @@ export function SettingsRow({
     iconClass,
     iconAccent,
     info,
+    docsHref,
     control,
     children,
     accent = 'primary'
@@ -118,7 +120,9 @@ export function SettingsRow({
                     {control || info ? (
                         <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:ml-auto sm:w-auto">
                             {control}
-                            {info ? <InfoTooltip text={info} placement="bottom" /> : null}
+                            {info || docsHref ? (
+                                <InfoTooltip text={info} placement="bottom" docsHref={docsHref} />
+                            ) : null}
                         </div>
                     ) : null}
                 </div>

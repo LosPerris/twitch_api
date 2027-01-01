@@ -1,9 +1,10 @@
-import { Key, EyeOff, Eye, Check, RotateCw, Copy } from 'lucide-react';
+import { Key, EyeOff, Eye, Check, RotateCw, Copy, Loader2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SettingsRow } from '@/features/settings/components/SettingsGroup';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { readScopedPref, writeScopedPref } from '@/core/session/localPrefs';
 import { useRequiredSession } from '@/core/session/useSession';
+import { appPath } from '@/core/config/paths';
 import {
     formatAuditAbsoluteTime,
     formatAuditRelativeTime
@@ -89,6 +90,7 @@ export function SettingsSecuritySection({
             title={pT.apiKeyPrivate}
             icon={Key}
             info={pT.apiKeyInfo}
+            docsHref={appPath('/docs/auth/')}
             description={pT.apiKeyWarning}
         >
             <div className="flex flex-wrap items-stretch gap-2">
@@ -109,7 +111,9 @@ export function SettingsSecuritySection({
                         aria-label={pT.toggleVisibility}
                         className="flex items-center justify-center px-3 text-text-muted transition hover:bg-white/[0.02] hover:text-text-main"
                     >
-                        {keyVisible ? (
+                        {keyLoading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : keyVisible ? (
                             <EyeOff className="h-4 w-4" aria-hidden="true" />
                         ) : (
                             <Eye className="h-4 w-4" aria-hidden="true" />

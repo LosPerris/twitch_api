@@ -10,6 +10,7 @@ import { CommandGeneratorCard } from '@/features/commands/components/CommandGene
 import { SLOTS_ICON } from '@/features/minigames/lib/icons';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { MinigameCard } from '../components/MinigameCard';
+import { appPath } from '@/core/config/paths';
 import {
     createMinigameParams,
     GameResponse,
@@ -105,6 +106,7 @@ export function SlotsView() {
                 title={mgT.testTitle}
                 description={mgT.testDesc}
                 info={mgT.testInfo}
+                docsHref={appPath('/docs/minijuegos/slots/')}
                 staggered
                 centerBody
             >

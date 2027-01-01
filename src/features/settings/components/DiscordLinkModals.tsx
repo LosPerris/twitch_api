@@ -11,25 +11,40 @@ interface DiscordLinkConfirmModalProps {
 }
 
 export function DiscordLinkConfirmModal({ open, onClose, onConfirm }: DiscordLinkConfirmModalProps) {
+    const [loading, setLoading] = useState(false);
     const { t } = useTranslation();
     const dT = t.modals.discordLink;
 
     return (
         <Modal
             open={open}
-            onClose={onClose}
+            onClose={loading ? () => {} : onClose}
+            closeOnBackdrop={!loading}
             title={dT.title}
             footer={
                 <>
                     <button
                         type="button"
-                        onClick={onConfirm}
+                        disabled={loading}
+                        onClick={() => {
+                            setLoading(true);
+                            onConfirm();
+                        }}
                         data-modal-primary
                         className={modalBtnPrimary}
                     >
-                        {dT.continue}
+                        {loading ? (
+                            <>
+                                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                                {dT.continue}
+                            </>
+                        ) : (
+                            dT.continue
+                        )}
                     </button>
-                    <ModalCloseButton className={modalBtnSecondary}>{t.modals.login.cancel}</ModalCloseButton>
+                    <ModalCloseButton className={modalBtnSecondary} disabled={loading}>
+                        {t.modals.login.cancel}
+                    </ModalCloseButton>
                 </>
             }
         >

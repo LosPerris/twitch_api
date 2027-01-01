@@ -9,6 +9,7 @@ import { CommandGeneratorCard } from '@/features/commands/components/CommandGene
 import { RUSSIAN_ICON } from '@/features/minigames/lib/icons';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import { MinigameCard } from '../components/MinigameCard';
+import { appPath } from '@/core/config/paths';
 import {
     createMinigameParams,
     GameResponse,
@@ -67,6 +68,7 @@ export function RussianView() {
                 icon={RUSSIAN_ICON}
                 title={mgT.testTitle}
                 description={mgT.testDesc}
+                docsHref={appPath('/docs/minijuegos/russian/')}
                 staggered
                 centerBody
                 compactBody
