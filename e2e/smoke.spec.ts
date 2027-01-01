@@ -261,6 +261,7 @@ test.describe('dashboard', () => {
         );
         await page.getByRole('button', { name: 'Regenerar' }).click();
         await expect(page.getByRole('heading', { name: 'Regenerar API Key' })).toBeVisible();
+        await page.locator('#regen-key-confirm').fill('REGENERAR');
 
         const regen = page.waitForResponse(
             (response) => response.url().includes('/system/regenerate-key') && response.ok()
