@@ -1,10 +1,17 @@
 import type { LucideIcon } from 'lucide-react';
 import { forwardRef, type ReactNode } from 'react';
-import { fadeIn } from '@/core/utils/tw';
+import { btnSecondary, fadeIn } from '@/core/utils/tw';
 import { InfoTooltip } from '@/shared/ui/InfoTooltip';
 import { subtleIcon, type SubtleAccent } from '@/shared/ui/subtleAccents';
 
 type Accent = 'primary' | 'error';
+
+/** Caja de la columna derecha en Ajustes: mismo ancho y alto en cada fila. */
+export const settingsControlClass =
+    'flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-border-subtle bg-bg-secondary px-3 text-sm font-medium text-text-main transition-colors hover:border-border-strong hover:bg-white/[0.02] sm:w-[260px]';
+
+/** Botón de acción en esa misma columna: ancho fijo, texto centrado. */
+export const settingsActionClass = `${btnSecondary} h-10 w-full justify-center px-3 sm:w-[260px]`;
 
 /**
  * Sección estilo Nightbot: título suelto + una sola lista con divisores.
@@ -108,7 +115,17 @@ export function SettingsRow({
                         ) : null}
                         <div className="min-w-0">
                             {typeof title === 'string' && title.trim() ? (
-                                <h3 className="text-[0.875rem] font-medium text-text-main">{title}</h3>
+                                <h3 className="flex items-center gap-1.5 text-[0.875rem] font-medium text-text-main">
+                                    {title}
+                                    {info || docsHref ? (
+                                        <InfoTooltip
+                                            text={info}
+                                            placement="bottom"
+                                            align="start"
+                                            docsHref={docsHref}
+                                        />
+                                    ) : null}
+                                </h3>
                             ) : null}
                             {description ? (
                                 <p className="mt-0.5 max-w-xl text-[0.78rem] leading-snug text-text-muted">
@@ -117,12 +134,9 @@ export function SettingsRow({
                             ) : null}
                         </div>
                     </div>
-                    {control || info ? (
+                    {control ? (
                         <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:ml-auto sm:w-auto">
                             {control}
-                            {info || docsHref ? (
-                                <InfoTooltip text={info} placement="bottom" docsHref={docsHref} />
-                            ) : null}
                         </div>
                     ) : null}
                 </div>

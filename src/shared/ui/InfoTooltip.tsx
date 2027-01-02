@@ -8,11 +8,19 @@ interface InfoTooltipProps {
     className?: string;
     /** `bottom` por defecto; usa `top` si hay espacio arriba. */
     placement?: 'top' | 'bottom';
+    /** `end` abre el globo hacia la izquierda; `start` hacia la derecha. */
+    align?: 'start' | 'end';
     /** Guía de la acción, cuando no se entiende solo con el panel. */
     docsHref?: string;
 }
 
-export function InfoTooltip({ text, className, placement = 'bottom', docsHref }: InfoTooltipProps) {
+export function InfoTooltip({
+    text,
+    className,
+    placement = 'bottom',
+    align = 'end',
+    docsHref
+}: InfoTooltipProps) {
     const opensBelow = placement === 'bottom';
     const tipId = useId();
     const { t } = useTranslation();
@@ -30,9 +38,9 @@ export function InfoTooltip({ text, className, placement = 'bottom', docsHref }:
                 <HelpCircle className="size-4" aria-hidden="true" />
             </button>
             <span
-                className={`invisible absolute right-0 z-[200] w-[min(17.5rem,calc(100vw-2rem))] opacity-0 transition duration-150 group-hover/info:visible group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:opacity-100 ${
-                    opensBelow ? 'top-full pt-1.5' : 'bottom-full pb-1.5'
-                }`}
+                className={`invisible absolute z-[200] w-[min(17.5rem,calc(100vw-2rem))] opacity-0 transition duration-150 group-hover/info:visible group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:opacity-100 ${
+                    align === 'start' ? 'left-0' : 'right-0'
+                } ${opensBelow ? 'top-full pt-1.5' : 'bottom-full pb-1.5'}`}
             >
                 <span
                     id={tipId}
@@ -41,9 +49,9 @@ export function InfoTooltip({ text, className, placement = 'bottom', docsHref }:
                 >
                     <span
                         aria-hidden="true"
-                        className={`absolute right-1.5 size-2 rotate-45 border-border-strong bg-bg-modal ${
-                            opensBelow ? '-top-1 border-t border-l' : '-bottom-1 border-r border-b'
-                        }`}
+                        className={`absolute size-2 rotate-45 border-border-strong bg-bg-modal ${
+                            align === 'start' ? 'left-1.5' : 'right-1.5'
+                        } ${opensBelow ? '-top-1 border-t border-l' : '-bottom-1 border-r border-b'}`}
                     />
                     {text ? <span className="block px-3 py-2.5">{text}</span> : null}
                     {docsHref ? (

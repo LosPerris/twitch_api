@@ -25,6 +25,8 @@ export interface MonthlyReportSummary {
     successRate: number;
     avgLatencyMs: number;
     uniqueCommands: number;
+    rateLimit?: number;
+    heavyLimit?: number;
     commands: MonthlyReportCommandStat[];
     daily: MonthlyReportDailyPoint[];
     topViewers: MonthlyReportViewer[];

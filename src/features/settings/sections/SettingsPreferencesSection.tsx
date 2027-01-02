@@ -7,7 +7,7 @@ import { authHeaders, withApiCredentials } from '@/core/auth';
 import { fetchWithRetry } from '@/core/api/fetchWithRetry';
 import { useRequiredSession } from '@/core/session/useSession';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
-import { SettingsRow } from '@/features/settings/components/SettingsGroup';
+import { SettingsRow, settingsControlClass } from '@/features/settings/components/SettingsGroup';
 import { useTranslation } from '@/core/i18n/I18nContext';
 import type { Locale } from '@/core/i18n/I18nContext';
 import { useTheme, SUPPORTED_THEMES, THEME_DEFINITIONS } from '@/core/theme';
@@ -94,12 +94,12 @@ export function SettingsPreferencesSection({ currentTimezone, onSettingsChanged 
                 }
                 control={
                     <div className="flex w-full items-center gap-2 sm:w-auto">
-                        <Dropdown className="relative w-full sm:w-auto">
+                        <Dropdown className="relative w-full sm:w-[260px]">
                             <DropdownTrigger
                                 aria-labelledby="settings-timezone-label"
-                                className="flex w-full min-w-[200px] items-center justify-between gap-2 rounded-lg border border-border-subtle bg-bg-secondary px-3 py-2 text-sm font-medium text-text-main transition-colors hover:border-border-strong hover:bg-white/[0.02] aria-expanded:border-primary/25 aria-expanded:bg-primary/[0.08] sm:w-auto"
+                                className={`${settingsControlClass} aria-expanded:border-primary/25 aria-expanded:bg-primary/[0.08]`}
                             >
-                                <span className="truncate max-w-[180px] text-left">{selectedTz}</span>
+                                <span className="truncate text-left">{selectedTz}</span>
                                 <ChevronDown className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
                             </DropdownTrigger>
                             <DropdownPanel
@@ -171,12 +171,12 @@ export function SettingsPreferencesSection({ currentTimezone, onSettingsChanged 
                 }
                 control={
                     <div className="flex w-full sm:w-auto">
-                        <Dropdown className="relative w-full sm:w-auto">
+                        <Dropdown className="relative w-full sm:w-[260px]">
                             <DropdownTrigger
                                 aria-labelledby="settings-language-label"
-                                className="flex w-full min-w-[200px] items-center justify-between gap-2 rounded-lg border border-border-subtle bg-bg-secondary px-3 py-2 text-sm font-medium text-text-main transition-colors hover:border-border-strong hover:bg-white/[0.02] aria-expanded:border-primary/25 aria-expanded:bg-primary/[0.08] sm:w-auto"
+                                className={`${settingsControlClass} aria-expanded:border-primary/25 aria-expanded:bg-primary/[0.08]`}
                             >
-                                <span className="truncate max-w-[180px] text-left">
+                                <span className="truncate text-left">
                                     {LOCALE_OPTIONS.find(opt => opt.value === locale)?.label || 'Español'}
                                 </span>
                                 <ChevronDown className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
@@ -184,7 +184,7 @@ export function SettingsPreferencesSection({ currentTimezone, onSettingsChanged 
                             <DropdownPanel
                                 align="right"
                                 zIndex={1000}
-                                widthClassName="w-full sm:w-[200px]"
+                                widthClassName="w-full sm:w-[260px]"
                                 className="flex flex-col p-1"
                             >
                                 <div className="max-h-[240px] overflow-y-auto px-1 py-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong [&::-webkit-scrollbar]:w-1.5">
@@ -221,12 +221,12 @@ export function SettingsPreferencesSection({ currentTimezone, onSettingsChanged 
                 }
                 control={
                     <div className="flex w-full sm:w-auto">
-                        <Dropdown className="relative w-full sm:w-auto">
+                        <Dropdown className="relative w-full sm:w-[260px]">
                             <DropdownTrigger
                                 aria-labelledby="settings-theme-label"
-                                className="flex w-full min-w-[200px] items-center justify-between gap-2 rounded-lg border border-border-subtle bg-bg-secondary px-3 py-2 text-sm font-medium text-text-main transition-colors hover:border-border-strong hover:bg-white/[0.02] aria-expanded:border-primary/25 aria-expanded:bg-primary/[0.08] sm:w-auto"
+                                className={`${settingsControlClass} aria-expanded:border-primary/25 aria-expanded:bg-primary/[0.08]`}
                             >
-                                <span className="flex items-center gap-2 truncate max-w-[180px] text-left">
+                                <span className="flex min-w-0 items-center gap-2 truncate text-left">
                                     <span
                                         className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/20 shadow-sm"
                                         style={{ backgroundColor: THEME_DEFINITIONS[theme]?.accentColor ?? '#9146ff' }}
@@ -239,7 +239,7 @@ export function SettingsPreferencesSection({ currentTimezone, onSettingsChanged 
                             <DropdownPanel
                                 align="right"
                                 zIndex={1000}
-                                widthClassName="w-full sm:w-[200px]"
+                                widthClassName="w-full sm:w-[260px]"
                                 className="flex flex-col p-1"
                             >
                                 <div className="max-h-[240px] overflow-y-auto px-1 py-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong [&::-webkit-scrollbar]:w-1.5">

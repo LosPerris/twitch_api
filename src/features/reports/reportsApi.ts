@@ -10,6 +10,8 @@ export interface MonthlyReportSummary {
     successRate: number;
     avgLatencyMs: number;
     uniqueCommands: number;
+    rateLimit?: number;
+    heavyLimit?: number;
     commands: Array<{
         name: string;
         requests: number;

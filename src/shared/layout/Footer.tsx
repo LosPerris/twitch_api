@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { appPath, legalPath } from '@/core/config/paths';
+import { legalPath } from '@/core/config/paths';
 import { APP_BOTTOM_BAR, sidebarFooterOffset } from '@/core/utils/tw';
 
 const GITHUB_REPO_URL = 'https://github.com/LosPerris/twitch_api';
@@ -8,7 +8,6 @@ const LEGAL_LINKS = [
     { href: legalPath('terminos'), label: 'Términos' },
     { href: legalPath('privacidad'), label: 'Privacidad' },
     { href: '/docs', label: 'API Docs' },
-    { href: appPath('/changelog/'), label: 'Cambios' },
     { href: GITHUB_REPO_URL, label: 'GitHub', external: true }
 ] as const;
 

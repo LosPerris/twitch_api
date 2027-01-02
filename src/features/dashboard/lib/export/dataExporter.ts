@@ -1,13 +1,12 @@
-import { API_ENDPOINTS, STATUS_PAGE_URL } from '@/core/config/config';
+import { API_ENDPOINTS } from '@/core/config/config';
 import type { Session } from '@/core/config/config';
 import { withApiCredentials, fetchRevealApiKey } from '@/core/auth';
-import { absoluteAssetUrl, appPath, legalPath } from '@/core/config/paths';
 import { buildReportHtml } from './exporterTemplate';
 import type { Translations } from '@/core/i18n/locales/es';
 import { getBcp47 } from '@/core/i18n/I18nContext';
 import { buildCommandRows } from './exporterCommandRows';
 import type { AnalyticsData } from './exporterData';
-import { escapeHtml, getExportSiteOrigin, maskKey } from './exporterUtils';
+import { escapeHtml, maskKey } from './exporterUtils';
 import { buildAnalyticsCsv } from './exporterCsv';
 
 interface ExportUserInfo {
@@ -16,6 +15,7 @@ interface ExportUserInfo {
     created_at?: string;
     description?: string;
     rateLimit?: number;
+    roleLabel?: string;
     timezone?: string;
     discordId?: string | null;
     discordUsername?: string | null;
@@ -44,6 +44,43 @@ function downloadBlob(blob: Blob, filename: string) {
     URL.revokeObjectURL(url);
 }
 
+function buildActivitySection(
+    activity: unknown[],
+    bcp47: string,
+    e: Translations['exporter']
+): string {
+    const rows = Array.isArray(activity) ? activity : [];
+    const body = rows.length === 0
+        ? `<tr><td colspan="5" class="m">${escapeHtml(e.noRecentActivity)}</td></tr>`
+        : rows.map((item) => {
+            const row = item as {
+                timestamp?: string;
+                type?: string;
+                user?: string;
+                metadata?: Record<string, unknown>;
+            };
+            const date = row.timestamp ? new Date(row.timestamp) : null;
+            const when = date && !isNaN(date.getTime())
+                ? date.toLocaleString(bcp47, {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+                : '—';
+            const response = typeof row.metadata?.response === 'string' && row.metadata.response
+                ? row.metadata.response
+                : '—';
+            const latency = typeof row.metadata?.latencyMs === 'number'
+                ? `${row.metadata.latencyMs} ms`
+                : '—';
+            return `<tr><td>${escapeHtml(when)}</td><td>${escapeHtml(row.user || '—')}</td><td>${escapeHtml(row.type || '—')}</td><td>${escapeHtml(response)}</td><td>${escapeHtml(latency)}</td></tr>`;
+        }).join('');
+
+    return `<section class="b"><h2>${escapeHtml(e.recentActivity)}</h2><table><tr><th>${escapeHtml(e.colDate)}</th><th>${escapeHtml(e.user)}</th><th>${escapeHtml(e.command)}</th><th>${escapeHtml(e.colResponse)}</th><th>${escapeHtml(e.colLatency)}</th></tr>${body}</table></section>`;
+}
+
 const DataExport = {
     async fetchAnalytics(_session: Session): Promise<AnalyticsData> {
         try {
@@ -70,7 +107,12 @@ const DataExport = {
                     broadcaster_type: data.broadcaster_type as string | undefined,
                     created_at: (data.created_at ?? data.createdAt) as string | undefined,
                     description: data.description as string | undefined,
-                    rateLimit: (data.rateLimit ?? data.rate_limit ?? 120) as number,
+                    rateLimit: typeof data.rateLimit === 'number'
+                        ? data.rateLimit
+                        : typeof data.rate_limit === 'number'
+                            ? data.rate_limit
+                            : undefined,
+                    roleLabel: typeof data.roleLabel === 'string' ? data.roleLabel : undefined,
                     timezone: data.timezone as string | undefined,
                     discordId: data.discordId as string | null | undefined,
                     discordUsername: data.discordUsername as string | null | undefined,
@@ -84,7 +126,7 @@ const DataExport = {
             broadcaster_type: '---',
             created_at: '---',
             description: '---',
-            rateLimit: 120
+            rateLimit: undefined
         };
     },
 
@@ -116,13 +158,13 @@ const DataExport = {
         const safeUserId = escapeHtml(user.userId || '---');
         const safeAvatarUrl = escapeHtml(user.profile_image_url || '');
         const now = new Date();
-        const dateStr = now.toLocaleDateString(bcp47, {
-            weekday: 'long',
+        const exportedAt = escapeHtml(now.toLocaleString(bcp47, {
+            day: '2-digit',
+            month: '2-digit',
             year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-        const timeStr = now.toLocaleTimeString(bcp47);
+            hour: '2-digit',
+            minute: '2-digit'
+        }));
 
         const [userInfo, analytics, activity] = await Promise.all([
             this.fetchUserInfo(session),
@@ -135,104 +177,70 @@ const DataExport = {
             ? maskKey(apiKey)
             : t.settings.panels.exportApiKeyOmitted;
 
-        const todayRequests = Number((analytics.todayRequests ?? analytics.today_req_raw ?? 0));
-        let totalRequests = Number((analytics.totalRequests ?? analytics.total_requests ?? 0));
-        const averageLatency = (analytics.averageLatency as string) ?? '0ms';
-        const successRate = (analytics.successRate as string) ?? '100%';
-
-        const timeSeries = (analytics.timeSeries as Array<{ command_name: string; requests_count: number }>) ?? [];
-        const seriesCount: Record<string, number> = {};
-        for (const row of timeSeries) {
-            seriesCount[row.command_name] = (seriesCount[row.command_name] ?? 0) + Number(row.requests_count ?? 0);
-        }
-
-        const analyticsAggregated: AnalyticsData = { ...analytics, ...seriesCount };
-
-        const getCount = (key: string): number =>
-            Number((seriesCount[key] ?? 0) || (analytics[key] as number) || (analytics[`${key}_count`] as number) || 0);
-
-        const safeDescription = escapeHtml(userInfo.description || '—');
-
-        const channelType =
-            userInfo.broadcaster_type === 'partner'
-                ? 'Partner'
-                : userInfo.broadcaster_type === 'affiliate'
-                    ? 'Afiliado'
-                    : 'Estándar';
-
+        const e = t.exporter;
+        const planLabel = escapeHtml(userInfo.roleLabel || 'Default');
         const followerCount =
             typeof userInfo.followers === 'number'
                 ? userInfo.followers.toLocaleString(bcp47)
-                : (userInfo.followers ?? '—');
+                : escapeHtml(userInfo.followers ?? '—');
 
-        const createdAtDate = new Date(userInfo.created_at || now);
-        const createdAtStr = isNaN(createdAtDate.getTime())
-            ? '---'
-            : createdAtDate.toLocaleDateString(bcp47, {
+        const createdAtDate = new Date(userInfo.created_at || '');
+        const createdAtOk = !isNaN(createdAtDate.getTime());
+        const createdAtStr = createdAtOk
+            ? escapeHtml(createdAtDate.toLocaleDateString(bcp47, {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric'
-            });
-
-        const cmdTotal =
-            getCount('clips') + getCount('followage') +
-            getCount('watchtime') + getCount('so');
-        const toolTotal =
-            getCount('stalker') + getCount('trends') + getCount('roulette');
-        const gameTotal =
-            getCount('russian') + getCount('magic8') +
-            getCount('duel') + getCount('slots');
-
-        const computedTotal = cmdTotal + toolTotal + gameTotal;
-        if (totalRequests < computedTotal) {
-            totalRequests = computedTotal;
-        }
-        if (totalRequests < todayRequests) {
-            totalRequests = todayRequests;
-        }
-
-        const reportId = `${safeLogin}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-
-        const commandRows = buildCommandRows(analyticsAggregated, apiKey);
-        const siteOrigin = getExportSiteOrigin();
-        const homeUrl = `${siteOrigin}${appPath('/')}`;
-        const docsUrl = `${siteOrigin}${appPath('/docs')}`;
-        const dashboardUrl = `${siteOrigin}${appPath('/dashboard')}`;
-        const aboutUrl = `${siteOrigin}${appPath('/about')}`;
-        const logoUrl = absoluteAssetUrl('/img/logo.svg', siteOrigin);
-
-        const statusUrl = STATUS_PAGE_URL;
-        const siteLabel = 'www.losperris.dev';
-        const siteUrl = 'https://www.losperris.dev';
-        const discordUrl = 'https://discord.gg/PJbExZe7Tp';
-        const legalPrivacy = `${siteOrigin}${legalPath('privacidad')}`;
-        const legalTerms = `${siteOrigin}${legalPath('terminos')}`;
-        const legalStorage = `${siteOrigin}${legalPath('almacenamiento')}`;
-        const year = now.getFullYear();
+            }))
+            : '—';
+        const memberYear = createdAtOk ? String(createdAtDate.getFullYear()) : '—';
+        const rateLimitLabel = typeof userInfo.rateLimit === 'number'
+            ? escapeHtml(e.perMin.replace('{n}', String(userInfo.rateLimit)))
+            : '—';
+        const discord = userInfo.discordUsername
+            ? `${escapeHtml(userInfo.discordUsername)}${userInfo.discordId ? ` (${escapeHtml(userInfo.discordId)})` : ''}`
+            : '—';
+        const timezone = escapeHtml(userInfo.timezone || '—');
+        const activitySection = includeActivity
+            ? buildActivitySection(activity, bcp47, e)
+            : '';
+        const commandRows = buildCommandRows(apiKey, e.copy);
 
         const html = buildReportHtml({
-            name, safeLogin, safeUserId, safeAvatarUrl,
-            dateStr, timeStr, year, reportId, channelType,
-            followerCount, createdAtStr, safeDescription,
-            maskedKey, todayRequests, totalRequests, averageLatency,
-            successRate, cmdTotal, toolTotal, gameTotal,
-            rateLimit: userInfo.rateLimit || 120, commandRows,
-            homeUrl, docsUrl, dashboardUrl, aboutUrl, logoUrl,
-            faviconUrl: logoUrl, statusUrl, siteLabel, siteUrl,
-            discordUrl, legalPrivacy, legalTerms, legalStorage,
+            lang: locale === 'en' || locale === 'pt' ? locale : 'es',
+            name,
+            safeLogin,
+            safeUserId,
+            safeAvatarUrl,
+            planLabel,
+            memberYear,
+            createdAtStr,
+            followerCount,
+            rateLimitLabel,
+            discord,
+            timezone,
+            maskedKey: escapeHtml(maskedKey),
+            exportedAt,
+            activitySection,
+            commandRows,
+            copyLabel: escapeHtml(e.copy),
+            copiedLabel: escapeHtml(e.copied),
+            copyManualLabel: escapeHtml(e.copyManual),
             snapshotJson: JSON.stringify({
                 exportedAt: now.toISOString(),
+                includeActivity,
+                includeApiKey,
                 profile: {
                     login: user.login,
                     userId: user.userId,
                     displayName: user.displayName,
+                    plan: userInfo.roleLabel,
                     timezone: userInfo.timezone,
                     discordId: userInfo.discordId,
                     discordUsername: userInfo.discordUsername
                 },
                 analytics,
-                dailyStats: analytics.timeSeries ?? [],
-                activity
+                activity: includeActivity ? activity : []
             }).replace(/</g, '\\u003c')
         }, t);
 

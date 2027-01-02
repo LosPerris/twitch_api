@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Copy, ScrollText } from 'lucide-react';
-import { SettingsRow } from '@/features/settings/components/SettingsGroup';
+import { SettingsRow, settingsActionClass } from '@/features/settings/components/SettingsGroup';
 import { useSettingsAuditLogs } from '@/features/settings/hooks/useSettingsAuditLogs';
 import {
     auditActionLabel,
@@ -8,7 +8,7 @@ import {
     formatAuditAbsoluteTime,
     formatAuditRelativeTime
 } from '@/features/dashboard/lib/logs/auditLogDisplay';
-import { btnSecondary, hoverSubtleIconBtn } from '@/core/utils/tw';
+import { hoverSubtleIconBtn } from '@/core/utils/tw';
 import { Modal } from '@/shared/ui/modals/Modal';
 import { useTranslation } from '@/core/i18n/I18nContext';
 
@@ -93,7 +93,7 @@ export function SettingsAuditLogs({
                     <button
                         type="button"
                         onClick={() => setOpen(true)}
-                        className={`${btnSecondary} w-full min-w-[12.25rem] sm:w-auto`}
+                        className={settingsActionClass}
                     >
                         {aT.show}
                     </button>

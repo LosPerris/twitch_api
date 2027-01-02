@@ -146,5 +146,5 @@ export function docsReturnPath(): string {
 
 /** Enlaces internos del dashboard que deben recordar el origen al salir. */
 export function shouldSavePanelReturn(href: string): boolean {
-    return href === '/docs' || href === '/about';
+    return href === '/docs' || href === '/about' || href === '/changelog';
 }

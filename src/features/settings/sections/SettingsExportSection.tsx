@@ -103,6 +103,7 @@ export function SettingsExportSection({ onExport, loading = null }: SettingsExpo
                         disabled={busy}
                         busy={busy}
                         formatTriggerId="settings-export-format"
+                        boxClassName="flex h-10 w-full items-center overflow-hidden rounded-lg border border-border-subtle bg-bg-secondary transition-colors hover:border-border-strong sm:w-[260px]"
                     />
                 }
             />

@@ -1,12 +1,11 @@
-import { Clock, CalendarDays, RotateCcw } from 'lucide-react';
+import { CalendarDays, Clock, RotateCcw } from 'lucide-react';
 import type { DashboardProfile } from '@/features/dashboard/lib/data/dashboardSummary';
-import { SettingsGroup, SettingsRow } from '@/features/settings/components/SettingsGroup';
+import { SettingsGroup, SettingsRow, settingsActionClass } from '@/features/settings/components/SettingsGroup';
 import {
     SettingsExportSection,
     type SettingsExportOptions
 } from '@/features/settings/sections/SettingsExportSection';
 import { useTranslation, getBcp47 } from '@/core/i18n/I18nContext';
-import { btnSecondary } from '@/core/utils/tw';
 
 interface SettingsDataPanelProps {
     profile: DashboardProfile | null;
@@ -35,6 +34,8 @@ function formatDateTimeSplit(isoDate?: string, timezone?: string, locale = 'es-E
     }
 }
 
+const dataSlot = 'flex h-10 w-full items-center justify-between text-sm sm:w-[260px]';
+
 function DateTimeBadge({
     isoDate,
     timezone,
@@ -49,25 +50,20 @@ function DateTimeBadge({
     const split = formatDateTimeSplit(isoDate, timezone, locale);
 
     if (!split) {
-        return <span className="text-sm font-medium text-text-muted">{fallback}</span>;
+        return (
+            <div className={dataSlot}>
+                <span className="text-text-muted">{fallback}</span>
+            </div>
+        );
     }
 
     return (
-        <div className="flex items-center gap-4 text-[0.85rem]">
-            <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-text-muted" />
-                <span className="font-medium text-text-main">{split.date}</span>
-            </div>
-            <div className="h-4 w-px bg-border-strong" aria-hidden="true" />
-            <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-brand-text" />
-                <span className="font-medium text-text-main">{split.time}</span>
-            </div>
+        <div className={dataSlot}>
+            <span className="truncate text-text-main">{split.date}</span>
+            <span className="shrink-0 tabular-nums text-text-muted">{split.time}</span>
         </div>
     );
 }
-
-const resetBtn = `${btnSecondary} w-full min-w-[7.5rem] px-3.5 sm:w-auto`;
 
 export function SettingsDataPanel({
     profile,
@@ -119,7 +115,11 @@ export function SettingsDataPanel({
                     title={pT.resetStats}
                     description={pT.resetStatsDesc}
                     control={
-                        <button type="button" onClick={onClearData} className={resetBtn}>
+                        <button
+                            type="button"
+                            onClick={onClearData}
+                            className={settingsActionClass}
+                        >
                             {pT.resetStatsAction}
                         </button>
                     }

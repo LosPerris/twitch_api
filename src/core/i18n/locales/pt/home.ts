@@ -26,6 +26,7 @@ home: {
             links: 'Links úteis',
             about: 'Sobre a API',
             docs: 'Documentação',
+            changelog: 'Alterações',
             status: 'Status do Sistema'
         },
         activityFeed: {

@@ -1,4 +1,5 @@
 import * as dbService from '../../core/database/dbService';
+import { resolveUserHeavyLimit, resolveUserRateLimit } from '../../core/config/userRoles';
 import { getYearMonthBounds, shiftYearMonth } from '../../core/utils/yearMonth';
 import { fetchExistingReport } from './monthlyReports.queries';
 import type {
@@ -151,6 +152,12 @@ export async function buildMonthSummary(
     if (summary.previous) {
         summary.previous.requestsDelta =
             summary.totalRequests - summary.previous.totalRequests;
+    }
+
+    const user = await dbService.getUser(userId);
+    if (user) {
+        summary.rateLimit = resolveUserRateLimit(user);
+        summary.heavyLimit = resolveUserHeavyLimit(user);
     }
 
     return summary;

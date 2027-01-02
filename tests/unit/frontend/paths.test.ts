@@ -106,6 +106,7 @@ describe('paths (frontend)', () => {
     it('shouldSavePanelReturn incluye docs y about', () => {
         expect(shouldSavePanelReturn('/docs')).toBe(true);
         expect(shouldSavePanelReturn('/about')).toBe(true);
+        expect(shouldSavePanelReturn('/changelog')).toBe(true);
         expect(shouldSavePanelReturn('/legal')).toBe(false);
     });
 });

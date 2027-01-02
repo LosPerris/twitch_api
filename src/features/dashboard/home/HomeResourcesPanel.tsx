@@ -21,6 +21,7 @@ import {
     Cherry,
     Info,
     Book,
+    ScrollText,
     Server,
     LayoutGrid
 } from 'lucide-react';
@@ -112,6 +113,7 @@ const USEFUL_LINKS: Array<{
 }> = [
     { href: '/about', icon: Info, labelKey: 'about' },
     { href: '/docs', icon: Book, labelKey: 'docs' },
+    { href: '/changelog', icon: ScrollText, labelKey: 'changelog' },
     {
         href: STATUS_PAGE_URL,
         icon: Server,

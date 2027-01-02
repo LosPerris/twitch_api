@@ -1,15 +1,12 @@
 import { AlertTriangle, LogOut } from 'lucide-react';
-import { SettingsGroup, SettingsRow } from '@/features/settings/components/SettingsGroup';
+import { SettingsGroup, SettingsRow, settingsActionClass } from '@/features/settings/components/SettingsGroup';
 import { useTranslation } from '@/core/i18n/I18nContext';
-import { btnSecondary } from '@/core/utils/tw';
 import { appPath } from '@/core/config/paths';
 
 interface SettingsDangerZoneProps {
     onRevokeSessions: () => void;
     onDeleteAccount: () => void;
 }
-
-const actionBtn = `${btnSecondary} w-full min-w-[7.5rem] px-3.5 sm:w-auto`;
 
 /** Cerrar sesiones + eliminar cuenta. */
 export function SettingsDangerZone({ onRevokeSessions, onDeleteAccount }: SettingsDangerZoneProps) {
@@ -24,7 +21,7 @@ export function SettingsDangerZone({ onRevokeSessions, onDeleteAccount }: Settin
                 title={pT.revokeSessions}
                 description={pT.revokeSessionsDesc}
                 control={
-                    <button type="button" onClick={onRevokeSessions} className={actionBtn}>
+                    <button type="button" onClick={onRevokeSessions} className={settingsActionClass}>
                         {pT.revokeSessionsAction}
                     </button>
                 }
@@ -35,7 +32,7 @@ export function SettingsDangerZone({ onRevokeSessions, onDeleteAccount }: Settin
                 description={pT.deleteAccountDesc}
                 docsHref={appPath('/docs/profile/')}
                 control={
-                    <button type="button" onClick={onDeleteAccount} className={actionBtn}>
+                    <button type="button" onClick={onDeleteAccount} className={settingsActionClass}>
                         {pT.deleteAccountAction}
                     </button>
                 }

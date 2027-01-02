@@ -79,7 +79,7 @@ function RangeToggle({
             {pill ? (
                 <span
                     aria-hidden
-                    className={`pointer-events-none absolute z-0 rounded-md bg-bg-secondary motion-reduce:transition-none ${
+                    className={`pointer-events-none absolute z-0 rounded-md bg-primary-btn motion-reduce:transition-none ${
                         smoothPill
                             ? 'transition-[top,left,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
                             : ''
@@ -105,7 +105,7 @@ function RangeToggle({
                         aria-pressed={pressed}
                         className={`relative z-10 rounded-md px-2.5 py-1 text-xs transition-colors duration-200 ${
                             pressed
-                                ? 'font-semibold text-text-main'
+                                ? 'font-semibold text-white'
                                 : `font-medium text-text-muted ${hoverSubtleChip}`
                         }`}
                     >

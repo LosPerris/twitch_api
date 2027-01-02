@@ -59,6 +59,8 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     title: string;
+    /** Línea bajo el título. */
+    subtitle?: ReactNode;
     /** Opcional; por defecto los modales van sin icono de título. */
     titleIcon?: LucideIcon;
     /** Icono custom. `null` o omitido = sin icono. */
@@ -226,6 +228,7 @@ export function Modal({
     open,
     onClose,
     title,
+    subtitle,
     titleIcon,
     titleIconNode,
     titleBadge,
@@ -235,6 +238,7 @@ export function Modal({
     closeDisabled = false
 }: ModalProps) {
     const titleId = useId();
+    const subtitleId = useId();
     return (
         <BaseModal
             open={open}
@@ -243,10 +247,13 @@ export function Modal({
             closeDisabled={closeDisabled}
             className={modalPanel}
             aria-labelledby={titleId}
+            aria-describedby={subtitle ? subtitleId : undefined}
         >
             <ModalChrome
                 titleId={titleId}
+                subtitleId={subtitleId}
                 title={title}
+                subtitle={subtitle}
                 titleIcon={titleIcon}
                 titleIconNode={titleIconNode}
                 titleBadge={titleBadge}
@@ -262,7 +269,9 @@ export function Modal({
 
 function ModalChrome({
     titleId,
+    subtitleId,
     title,
+    subtitle,
     titleIcon: TitleIcon,
     titleIconNode,
     titleBadge,
@@ -272,7 +281,9 @@ function ModalChrome({
     closeDisabled
 }: {
     titleId: string;
+    subtitleId: string;
     title: string;
+    subtitle?: ReactNode;
     titleIcon?: LucideIcon;
     titleIconNode?: ReactNode | null;
     titleBadge?: string;
@@ -294,16 +305,23 @@ function ModalChrome({
 
     return (
         <>
-            <div className={modalHeader}>
-                <h3 id={titleId} className={modalTitle}>
-                    {titleIconEl}
-                    {title}
-                    {titleBadge ? (
-                        <span className="rounded-md border border-primary/35 bg-primary/15 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide text-primary">
-                            {titleBadge}
-                        </span>
+            <div className={subtitle ? 'flex items-start justify-between px-6 pt-6 pb-4' : modalHeader}>
+                <div className="min-w-0">
+                    <h3 id={titleId} className={modalTitle}>
+                        {titleIconEl}
+                        {title}
+                        {titleBadge ? (
+                            <span className="rounded-md border border-primary/35 bg-primary/15 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide text-primary">
+                                {titleBadge}
+                            </span>
+                        ) : null}
+                    </h3>
+                    {subtitle ? (
+                        <p id={subtitleId} className="mt-1 text-[0.8rem] font-normal leading-snug text-text-muted">
+                            {subtitle}
+                        </p>
                     ) : null}
-                </h3>
+                </div>
                 <button
                     type="button"
                     className={btnIcon}

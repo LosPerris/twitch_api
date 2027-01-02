@@ -25,9 +25,11 @@ export function SettingsGeneralPanel({
             <SettingsGroup title={gT.account.title} description={gT.account.desc} delay={40}>
                 <SettingsAccountSection
                     accountId={accountId}
+                    role={profile?.role}
                     rateLimit={profile?.rateLimit ?? 60}
                     heavyLimit={profile?.heavyLimit}
                     cacheTtl={profile?.cacheTtl ?? 60}
+                    rouletteMax={profile?.maxBitsRouletteOptions}
                     roleLabel={profile?.roleLabel ?? 'Default'}
                     hasCustomRateLimit={profile?.hasCustomRateLimit}
                     hasCustomCacheTtl={profile?.hasCustomCacheTtl}
